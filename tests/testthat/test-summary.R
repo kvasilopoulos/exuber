@@ -6,6 +6,7 @@ test_that("printing coverage", {
   expect_error(capture.output(diagnostics(radf_dta, mc)), regexp = NA)
   expect_error(capture.output(summary(radf_dta, sb)), NA) # Panel
   expect_error(capture.output(diagnostics(radf_dta, sb)), regexp = NA)
+  expect_true(any(grepl("nrep = 100", capture.output(summary(radf_dta, mc)))))
 })
 
 test_that("class checks", {

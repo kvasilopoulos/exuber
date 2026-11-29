@@ -79,7 +79,8 @@ summary_radf.sb_cv <- function(cv, object, ...) {
 #' @importFrom glue glue
 #' @export
 print.sm_radf <- function(x, ...) {
-  iter_char <- if (is_mc(x)) "nrep" else "nboot"
+  # a summary keeps the cv's method but not its class
+  iter_char <- if (identical(get_method(x), "Monte Carlo")) "nrep" else "nboot"
   cat_line()
   cat_rule(
     left = glue("Summary (minw = {get_minw(x)}, lag = {get_lag(x) %||% 0L})"),
