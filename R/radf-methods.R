@@ -193,7 +193,7 @@ diagnostics.radf_obj <- function(
 
 #' @export
 tidy.dg_radf <- function(x, ...) {
-  snames <- series_names(x)
+  snames <- if (attr(x, "panel")) "panel" else series_names(x)
   sig <- gsub("%", "", x$sig)
   tibble(
     "series" = snames,

@@ -60,3 +60,11 @@ test_that("tidy() and autoplot() work when min_duration removes every episode", 
   expect_named(td, names(tidy(datestamp(radf_dta, mc))))
   expect_error(autoplot(ds), regexp = NA)
 })
+
+test_that("tidy(diagnostics()) returns the panel row for a panel cv", {
+  dg <- diagnostics(radf_dta, sb)
+  td <- tidy(dg)
+  expect_equal(nrow(td), 1)
+  expect_equal(td$series, "panel")
+  expect_equal(td$positive, dg$dummy == 1)
+})

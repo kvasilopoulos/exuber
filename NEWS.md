@@ -99,6 +99,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `tidy()` and `autoplot()` of a `datestamp()` result with no episodes, for example after a `min_duration` that removes them all, failed with `object 'id' not found`. `tidy()` now returns a table with the usual columns and no rows, and `autoplot()` draws an empty plot.
 
+* `tidy()` of `diagnostics()` with a panel `cv` from `radf_sb_cv()` returned a table with no rows, because a panel result stores no series names. It now returns one row with `series = "panel"`.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to
