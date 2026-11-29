@@ -39,9 +39,11 @@ thresholds that depend only on the sample size, \code{log(t)/10} for
 origination and \code{log(t)/2} for collapse, so it needs no \code{cv}. See
 Caveats.}
 
-\item{nonrejected}{logical. Whether to apply the datestamping technique to the
-series that do not reject the null hypothesis. It is ignored when
-\code{option = "svadf"}.}
+\item{nonrejected}{logical. Whether to return a table for every series, also
+for those that do not reject the null hypothesis. A series that does not
+reject has no episodes, so its table is empty: without evidence of explosive
+behaviour over the whole sample, the crossings of the date-by-date critical
+value are taken as chance. It is ignored when \code{option = "svadf"}.}
 }
 \value{
 A list of class \code{ds_radf} with one table for each series that has

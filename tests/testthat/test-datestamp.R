@@ -37,7 +37,9 @@ test_that("option = 'sadf' dates the series that reject under SADF", {
   expect_equal(names(datestamp(radf_opt, mc_seed1, option = "sadf")), "a")
   expect_equal(names(datestamp(radf_opt, mc_seed1)), "b")
   ds_all <- datestamp(radf_opt, mc_seed1, option = "sadf", nonrejected = TRUE)
-  expect_equal(vapply(ds_all, function(d) d$Nonrejected[1], logical(1)), c(a = FALSE, b = TRUE))
+  expect_named(ds_all, c("a", "b"))
+  expect_false(ds_all$a$Nonrejected[1])
+  expect_equal(nrow(ds_all$b), 0)
   expect_error(autoplot(radf_opt, mc_seed1, option = "sadf"), regexp = NA)
 })
 
@@ -99,4 +101,18 @@ test_that("psy_ds(rule = 2) is the rule-1 minimum as a share of the sample", {
   expect_equal(psy_ds(100, rule = 2), log(100) / 100)
   expect_gt(psy_ds(100, rule = 2, delta = 2), 0)
   expect_equal(psy_ds(100), 5)
+})
+
+test_that("nonrejected = TRUE keeps the series that do not reject, with no episodes", {
+  neg <- diagnostics(radf_dta, mc)$negative
+  ds <- datestamp(radf_dta, mc, nonrejected = TRUE)
+  expect_named(ds, series_names(radf_dta))
+  for (nm in neg) {
+    expect_equal(nrow(ds[[nm]]), 0)
+    expect_equal(sum(attr(ds, "dummy")[, nm]), 0)
+  }
+  td <- tidy(ds)
+  expect_false(any(td$id %in% neg))
+  expect_false(any(td$Nonrejected))
+  expect_error(autoplot(radf_dta, mc, nonrejected = TRUE), regexp = NA)
 })

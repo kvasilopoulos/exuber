@@ -12,7 +12,8 @@
 #' = "gsadf"). Unlike \code{\link{datestamp}}, this function does not support
 #' \code{"svadf"}, because that option has no critical-value band to shade.
 #' @param nonrejected If TRUE, plot all series, whether or not they reject the null
-#' at the level set by \code{sig_lvl}.
+#' at the level set by \code{sig_lvl}. A series that does not reject is drawn
+#' without shading, because \code{\link{datestamp}} gives it no episodes.
 #' @param select_series A vector of column names or numbers that specifies the series to plot.
 #' The order of the series does not change the order used in the plot.
 #' @param shade_opt Shading options, typically set using \code{shade} function.

@@ -113,6 +113,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `print()` of `summary()` with Monte Carlo critical values labelled the number of replications `nboot`. It now says `nrep`, as `print()` of the critical values does.
 
+* `datestamp(nonrejected = TRUE)` and `autoplot(nonrejected = TRUE)` reported and shaded episodes for series that do not reject the null hypothesis. Such a series gives no evidence of explosive behaviour over the whole sample, so its crossings of the date-by-date critical value are most likely chance. These series now keep an empty table, an all-zero dummy column and an unshaded plot. With `nonrejected = TRUE`, a series that rejects but has no episode left after `min_duration` also keeps its (empty) table.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

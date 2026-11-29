@@ -60,7 +60,8 @@ above the origination threshold and to the run below the collapse threshold.}
 The order of the series does not change the order used in the plot.}
 
 \item{nonrejected}{If TRUE, plot all series, whether or not they reject the null
-at the level set by \code{sig_lvl}.}
+at the level set by \code{sig_lvl}. A series that does not reject is drawn
+without shading, because \code{\link{datestamp}} gives it no episodes.}
 
 \item{shade_opt}{Shading options, typically set using \code{shade} function.}
 

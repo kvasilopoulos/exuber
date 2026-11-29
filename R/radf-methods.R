@@ -262,9 +262,11 @@ print.dg_radf <- function(x, ...) {
 #' @param min_duration The minimum duration of an explosive period for it to be
 #' reported (default = 0). With \code{option = "svadf"} it applies both to the run
 #' above the origination threshold and to the run below the collapse threshold.
-#' @param nonrejected logical. Whether to apply the datestamping technique to the
-#' series that do not reject the null hypothesis. It is ignored when
-#' \code{option = "svadf"}.
+#' @param nonrejected logical. Whether to return a table for every series, also
+#' for those that do not reject the null hypothesis. A series that does not
+#' reject has no episodes, so its table is empty: without evidence of explosive
+#' behaviour over the whole sample, the crossings of the date-by-date critical
+#' value are taken as chance. It is ignored when \code{option = "svadf"}.
 #' @param sig_lvl Significance level, one of 90, 95 or 99. It is ignored when
 #' \code{option = "svadf"}.
 #' @param option One of \code{"gsadf"} or \code{"sadf"}, which date episodes
@@ -401,6 +403,12 @@ datestamp.radf_obj <- function(
       pull(ds_lgl) %>%
       which()
   )
+  if (isTRUE(nonrejected)) {
+    dg <- diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
+    # a series that does not reject the null has no evidence of explosive
+    # behaviour, so its crossings of the date-by-date critical value are not episodes
+    ds_basic[pos %in% dg] <- list(integer(0))
+  }
   # drop short runs before stamping, so the episode table and the dummy agree
   ds_basic <- map(ds_basic, drop_short_runs, min_duration)
   ds_stamp <- map(ds_basic, ~ stamp(.x) %>% as.matrix())
@@ -417,11 +425,11 @@ datestamp.radf_obj <- function(
   ds_full <- purrr::map(ds_stamp_index, add_ongoing, idx, cv)
 
   if (isTRUE(nonrejected)) {
-    dg <- diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
     ds_full <- map2(ds_full, pos %in% dg, ~ mutate(.x, Nonrejected = .y))
   }
 
-  min_reject <- map_lgl(ds_full, ~ nrow(.x) == 0)
+  # nonrejected = TRUE keeps every series, with or without episodes
+  min_reject <- map_lgl(ds_full, ~ nrow(.x) == 0 && !isTRUE(nonrejected))
   res <- ds_full[!min_reject]
   names(res) <- pos[!min_reject]
   if (length(res) == 0) {
@@ -615,14 +623,7 @@ drop_short_runs <- function(x, min_duration) {
 stamp_to_index <- function(x, idx, cv) {
   if (is_sb(cv)) {
     if (is.null(x)) {
-      na_df <- data.frame(
-        "Start" = NA,
-        "End" = NA,
-        "Duration" = NA,
-        row.names = NULL
-      )
-      na_df <- na_df[-1, ]
-      return(na_df)
+      return(data.frame(Start = idx[0], End = idx[0], Duration = numeric(0)))
     }
 
     data.frame(
@@ -633,16 +634,14 @@ stamp_to_index <- function(x, idx, cv) {
     )
   } else {
     if (is.null(x)) {
-      na_df <- data.frame(
-        "Start" = NA,
-        "Peak" = NA,
-        "End" = NA,
-        "Duration" = NA,
-        "Signal" = NA,
-        row.names = NULL
-      )
-      na_df <- na_df[-1, ]
-      return(na_df)
+      # typed like a non-empty table, so tidy() can bind it to the others
+      return(data.frame(
+        Start = idx[0],
+        Peak = idx[0],
+        End = idx[0],
+        Duration = numeric(0),
+        Signal = character(0)
+      ))
     }
 
     data.frame(
