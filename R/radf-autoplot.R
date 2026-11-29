@@ -295,15 +295,15 @@ shade <- function(
 
     if (is_panel) {
       ds_pos <- ds_data
-      ds_neg <- filter(ds_data, Duration == "notexist")
+      ds_neg <- ds_data[0, ]
     } else {
       ds_pos <- filter(ds_data, Signal == "positive")
       ds_neg <- filter(ds_data, Signal == "negative")
     }
 
     if (!is.null(fill_ongoing)) {
-      ds_pos <- filter(ds_data, !Ongoing)
-      ds_neg <- filter(ds_data, !Ongoing)
+      ds_pos <- filter(ds_pos, !Ongoing)
+      ds_neg <- filter(ds_neg, !Ongoing)
     }
 
     any_pos <- nrow(ds_pos) > 0
@@ -679,19 +679,19 @@ geom_ds_segment <- function(
 
   if (is_panel) {
     ds_pos <- ds_data
-    ds_neg <- filter(ds_data, Duration == "notexist")
+    ds_neg <- ds_data[0, ]
   } else {
     ds_pos <- filter(ds_data, Signal == "positive")
     ds_neg <- filter(ds_data, Signal == "negative")
   }
 
   if (!is.null(col_ongoing)) {
-    ds_pos <- filter(ds_data, !Ongoing)
-    ds_neg <- filter(ds_data, !Ongoing)
+    ds_pos <- filter(ds_pos, !Ongoing)
+    ds_neg <- filter(ds_neg, !Ongoing)
   }
 
-  any_pos <- any(ds_data$Signal == "positive")
-  x1 <- filter(ds_data, Signal == "positive") %>%
+  any_pos <- nrow(ds_pos) > 0
+  x1 <- ds_pos %>%
     geom_segment(
       data = .,
       linewidth = linewidth,
@@ -699,8 +699,8 @@ geom_ds_segment <- function(
       aes(x = Start, xend = End, y = id, yend = id)
     )
 
-  any_neg <- any(ds_data$Signal == "negative")
-  x2 <- filter(ds_data, Signal == "negative") %>%
+  any_neg <- nrow(ds_neg) > 0
+  x2 <- ds_neg %>%
     geom_segment(
       data = .,
       linewidth = linewidth,

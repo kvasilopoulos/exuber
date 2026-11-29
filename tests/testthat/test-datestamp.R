@@ -68,3 +68,21 @@ test_that("tidy(diagnostics()) returns the panel row for a panel cv", {
   expect_equal(td$series, "panel")
   expect_equal(td$positive, dg$dummy == 1)
 })
+
+test_that("shade(fill_ongoing) keeps the positive/negative split", {
+  ds_data <- tibble::tibble(
+    id = factor("a"),
+    Start = c(10, 30, 60),
+    End = c(20, 40, 100),
+    Duration = c(10, 10, 40),
+    Signal = c("positive", "negative", "positive"),
+    Ongoing = c(FALSE, FALSE, TRUE)
+  )
+  layers <- shade(fill_ongoing = "red")(ds_data, 0, FALSE)
+  expect_equal(vapply(layers, function(l) nrow(l$data), integer(1)), c(1L, 1L, 1L))
+})
+
+test_that("autoplot() of a panel datestamp works", {
+  expect_error(autoplot(datestamp(radf_dta, sb)), regexp = NA)
+  expect_error(autoplot(datestamp(radf_dta, mc), col_ongoing = "red"), regexp = NA)
+})

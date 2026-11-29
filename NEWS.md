@@ -101,6 +101,10 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `tidy()` of `diagnostics()` with a panel `cv` from `radf_sb_cv()` returned a table with no rows, because a panel result stores no series names. It now returns one row with `series = "panel"`.
 
+* `autoplot()` of a `datestamp()` result with a panel `cv` failed with `object 'Signal' not found`. The panel table has no `Signal` column, and the plotting code filtered on it anyway. It now draws the panel episodes.
+
+* `shade(fill_ongoing = ...)` and `autoplot(<ds_radf>, col_ongoing = ...)` dropped the split between positive and negative episodes. Every finished episode was drawn twice, once with `fill` and once with `fill_negative`. Each finished episode is now drawn once, in the colour of its `Signal`.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to
