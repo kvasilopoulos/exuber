@@ -95,6 +95,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `datestamp(option = "sadf")`, `autoplot(option = "sadf")` and `autoplot2(option = "sadf")` chose which series to date by the GSADF test. A series that rejected under SADF alone was left out, and a series that rejected under GSADF alone was dated with its `badf` sequence. These functions now pass `option` to `diagnostics()`, so the SADF test decides. With a panel `cv` from `radf_sb_cv()`, `option = "sadf"` now stops with the same error as `diagnostics()`. Before, it fell back to the panel GSADF without saying so.
 
+* The `dummy` attribute of `datestamp()` ignored `min_duration`. It marked every period above the critical value, including the episodes that `min_duration` removed from the table. It now marks exactly the periods of the episodes in the table. A series that rejects the null but has no episode long enough keeps its column, which is then all zeros.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

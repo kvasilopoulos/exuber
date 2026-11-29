@@ -379,6 +379,8 @@ datestamp.radf_obj <- function(
       pull(ds_lgl) %>%
       which()
   )
+  # drop short runs before stamping, so the episode table and the dummy agree
+  ds_basic <- map(ds_basic, drop_short_runs, min_duration)
   ds_stamp <- map(ds_basic, ~ stamp(.x) %>% as.matrix())
 
   if (!is_panel) {
@@ -398,9 +400,8 @@ datestamp.radf_obj <- function(
     ds_full <- map2(ds_full, pos %in% dg, ~ mutate(.x, Nonrejected = .y))
   }
 
-  ds <- map(ds_full, ~ filter(.x, Duration >= min_duration))
-  min_reject <- map_lgl(ds, ~ nrow(.x) == 0)
-  res <- ds[!min_reject]
+  min_reject <- map_lgl(ds_full, ~ nrow(.x) == 0)
+  res <- ds_full[!min_reject]
   names(res) <- pos[!min_reject]
   if (length(res) == 0) {
     warning_glue("Argument 'min_duration' excludes all explosive periods")
@@ -579,6 +580,16 @@ stamp <- function(x) {
   end[end - start == 0] <- end[end - start == 0]
   duration <- end - start
   tibble("Start" = start, "End" = end, "Duration" = duration)
+}
+
+# Keep only the indices that belong to runs of at least `min_duration`.
+drop_short_runs <- function(x, min_duration) {
+  if (length(x) == 0) {
+    return(x)
+  }
+  runs <- stamp(x)
+  keep <- runs$Duration >= min_duration
+  as.integer(unlist(map2(runs$Start[keep], runs$End[keep] - 1, seq)))
 }
 
 stamp_to_index <- function(x, idx, cv) {

@@ -40,3 +40,14 @@ test_that("option = 'sadf' dates the series that reject under SADF", {
   expect_equal(vapply(ds_all, function(d) d$Nonrejected[1], logical(1)), c(a = FALSE, b = TRUE))
   expect_error(autoplot(radf_opt, mc_seed1, option = "sadf"), regexp = NA)
 })
+
+test_that("the dummy marks the same periods as the episode table", {
+  for (md in c(0, 3, 6)) {
+    ds <- suppressWarnings(datestamp(radf_dta, mc, min_duration = md))
+    dummy <- attr(ds, "dummy")
+    for (nm in colnames(dummy)) {
+      n_eps <- if (nm %in% names(ds)) sum(ds[[nm]]$Duration) else 0
+      expect_equal(sum(dummy[, nm]), n_eps)
+    }
+  }
+})
