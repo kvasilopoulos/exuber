@@ -8,8 +8,9 @@
 #'
 #' @inheritParams radf_mc_cv
 #' @return \code{psy_minw}: a single integer, the minimum window length.
-#'   \code{psy_ds}: a single integer, the minimum episode duration in
-#'   observations.
+#'   \code{psy_ds}: with \code{rule = 1}, a single integer, the minimum episode
+#'   duration in observations (the value to pass to \code{min_duration}). With
+#'   \code{rule = 2}, the same minimum as a fraction of the sample.
 #' @export
 #' @importFrom rlang is_scalar_atomic
 #' @examples
@@ -34,6 +35,11 @@ psy_minw <- function(n) {
 #'
 #' \code{delta } depends on the frequency of the data and the minimal duration condition.
 #'
+#' The two rules describe one threshold. Rule 1 counts observations and rule 2
+#' gives the share of the sample that PSY (2015) write as
+#' \eqn{\hat{r}_e + \delta \log(T)/T}{r_e + d*log(T)/T}. Rule 2 is not rounded,
+#' because a rounded share is 0 for every sample size.
+#'
 #' @references Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for
 #' Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the
 #' S&P 500. International Economic Review, 56(4), 1043-1078.
@@ -50,7 +56,7 @@ psy_ds <- function(n, rule = 1, delta = 1) {
   if (rule == 1) {
     round(delta * log(n))
   } else if (rule == 2) {
-    round(delta * log(n) / n)
+    delta * log(n) / n
   }
 }
 

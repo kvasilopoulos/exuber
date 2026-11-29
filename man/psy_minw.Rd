@@ -20,8 +20,9 @@ See details.}
 }
 \value{
 \code{psy_minw}: a single integer, the minimum window length.
-\code{psy_ds}: a single integer, the minimum episode duration in
-observations.
+\code{psy_ds}: with \code{rule = 1}, a single integer, the minimum episode
+duration in observations (the value to pass to \code{min_duration}). With
+\code{rule = 2}, the same minimum as a fraction of the sample.
 }
 \description{
 \code{psy_minw} and \code{psy_ds} use the rules of thumb proposed by Phillips
@@ -34,6 +35,11 @@ For the minimum duration period, \code{psy_ds} allows the user to choose from tw
 \deqn{\text{rule}_1 = \delta \log(n) \quad \text{and} \quad \text{rule}_2 = \delta \log(n)/n}{rule_1 = d*log(n) & rule 2 = d*log(n)/n}
 
 \code{delta } depends on the frequency of the data and the minimal duration condition.
+
+The two rules describe one threshold. Rule 1 counts observations and rule 2
+gives the share of the sample that PSY (2015) write as
+\eqn{\hat{r}_e + \delta \log(T)/T}{r_e + d*log(T)/T}. Rule 2 is not rounded,
+because a rounded share is 0 for every sample size.
 }
 \examples{
 psy_minw(100)

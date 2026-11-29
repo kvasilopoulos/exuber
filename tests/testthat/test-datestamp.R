@@ -94,3 +94,9 @@ test_that("autoplot() stops when no selected series rejects", {
   expect_error(autoplot2(radf_dta, mc, select_series = neg), "nonrejected = TRUE")
   expect_error(autoplot(radf_dta, mc, select_series = neg, nonrejected = TRUE), regexp = NA)
 })
+
+test_that("psy_ds(rule = 2) is the rule-1 minimum as a share of the sample", {
+  expect_equal(psy_ds(100, rule = 2), log(100) / 100)
+  expect_gt(psy_ds(100, rule = 2, delta = 2), 0)
+  expect_equal(psy_ds(100), 5)
+})

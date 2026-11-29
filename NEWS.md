@@ -107,6 +107,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `autoplot()` and `autoplot2()` returned an empty plot when `select_series` named only series that do not reject the null. They now stop with an error that suggests `nonrejected = TRUE`.
 
+* `psy_ds(n, rule = 2)` rounded the share `delta * log(n) / n` to the nearest integer, so it returned 0 for every `n` and imposed no minimum duration. It now returns the share without rounding. Rule 1 is unchanged and is still the value to pass to `min_duration`.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to
