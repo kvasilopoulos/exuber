@@ -43,6 +43,9 @@ test_that("ts", {
   expect_equal(index(radf(ts_w)), dating_w, tolerance = 1e-2)
   ts_d <- ts(dta, frequency = 365, start = c(1997, 1))
   expect_equal(index(radf(ts_d)), dating_d)
+
+  # a ts without a start date keeps the plain 1..n index
+  expect_equal(index(radf(ts(dta))), seq(1, nrow(dta), 1))
 })
 
 

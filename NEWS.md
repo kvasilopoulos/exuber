@@ -109,6 +109,10 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `psy_ds(n, rule = 2)` rounded the share `delta * log(n) / n` to the nearest integer, so it returned 0 for every `n` and imposed no minimum duration. It now returns the share without rounding. Rule 1 is unchanged and is still the value to pass to `min_duration`.
 
+* `radf()` of a `ts` without a start date, such as `ts(x)`, used the years 1, 2, 3, ... as a `Date` index. It now keeps the plain index 1, 2, 3, ..., as for a numeric vector.
+
+* `print()` of `summary()` with Monte Carlo critical values labelled the number of replications `nboot`. It now says `nrep`, as `print()` of the critical values does.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

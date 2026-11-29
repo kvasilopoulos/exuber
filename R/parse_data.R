@@ -46,7 +46,8 @@ parse_dt.data.frame <- function(x) {
 #' @export
 parse_dt.ts <- function(x) {
   sim_index <- idx_seq(x)
-  if (identical(time(x), sim_index)) {
+  # time() keeps the tsp attribute, so compare the bare values
+  if (identical(as.numeric(time(x)), sim_index)) {
     index <- sim_index
   } else {
     index <- time(x) %>%
