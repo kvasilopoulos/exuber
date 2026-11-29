@@ -51,3 +51,12 @@ test_that("the dummy marks the same periods as the episode table", {
     }
   }
 })
+
+test_that("tidy() and autoplot() work when min_duration removes every episode", {
+  ds <- suppressWarnings(datestamp(radf_dta, mc, min_duration = 90))
+  expect_length(ds, 0)
+  td <- tidy(ds)
+  expect_equal(nrow(td), 0)
+  expect_named(td, names(tidy(datestamp(radf_dta, mc))))
+  expect_error(autoplot(ds), regexp = NA)
+})

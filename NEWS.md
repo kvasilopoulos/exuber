@@ -97,6 +97,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * The `dummy` attribute of `datestamp()` ignored `min_duration`. It marked every period above the critical value, including the episodes that `min_duration` removed from the table. It now marks exactly the periods of the episodes in the table. A series that rejects the null but has no episode long enough keeps its column, which is then all zeros.
 
+* `tidy()` and `autoplot()` of a `datestamp()` result with no episodes, for example after a `min_duration` that removes them all, failed with `object 'id' not found`. `tidy()` now returns a table with the usual columns and no rows, and `autoplot()` draws an empty plot.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

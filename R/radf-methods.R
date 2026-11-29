@@ -730,6 +730,23 @@ print.ds_radf <- function(x, ...) {
 #' @export
 tidy.ds_radf <- function(x, ...) {
   fct_lvls <- if (attr(x, "panel")) "panel" else series_names(x)
+  if (length(x) == 0) {
+    # min_duration removed every episode: return the usual columns with no rows
+    idx0 <- index(x)[0]
+    ds <- tibble(
+      id = factor(character(0), levels = fct_lvls),
+      Start = idx0,
+      Peak = idx0,
+      End = idx0,
+      Duration = numeric(0),
+      Signal = character(0),
+      Ongoing = logical(0)
+    )
+    if (attr(x, "panel")) {
+      ds <- ds[setdiff(names(ds), c("Peak", "Signal"))]
+    }
+    return(ds)
+  }
   ds <- bind_rows(!!!x, .id = "id") %>%
     as_tibble() %>%
     mutate(id = factor(id, levels = fct_lvls))
