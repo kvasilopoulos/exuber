@@ -259,7 +259,6 @@ importFrom(purrr,
   map_lgl,
   pluck,
   pmap,
-  possibly,
   reduce,
   when
 )

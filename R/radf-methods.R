@@ -317,7 +317,7 @@ datestamp <- function(object, cv = NULL, min_duration = 0L, ...) {
 #' @inheritParams diagnostics.radf_obj
 #' @importFrom rlang sym !! %||%
 #' @importFrom dplyr filter pull
-#' @importFrom purrr map map_lgl possibly
+#' @importFrom purrr map map_lgl
 #' @export
 #'
 #' @examples
@@ -371,7 +371,7 @@ datestamp.radf_obj <- function(
   filter_option <- if (option == "gsadf") c("bsadf_panel", "bsadf") else c("bsadf_panel", "badf")
   ds_tbl <- augment_join(object, cv) %>%
     filter(sig == sig_lvl, stat %in% filter_option) %>% # either {bsadf, badf} or bsadf_panel
-    mutate(ds_lgl = tstat > crit)
+    mutate(ds_lgl = tstat >= crit) # same rule as diagnostics()
 
   ds_basic <- map(
     pos,
@@ -386,8 +386,7 @@ datestamp.radf_obj <- function(
   if (!is_panel) {
     tstat <- map2(pos, ds_stamp, ~ filter(ds_tbl, id == .x) %>% pull(tstat))
     mat <- map(pos, ~ mat(object)[, .x])
-    possibly_add_peak <- possibly(add_peak, otherwise = NULL)
-    ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat, get_trunc(object)), possibly_add_peak)
+    ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat, get_trunc(object)), add_peak)
   }
 
   idx <- if (is_panel) index(cv) else index(object)
@@ -480,8 +479,6 @@ datestamp_svadf <- function(object, min_duration) {
   ds_basic <- ds_stamp <- vector("list", length(pos))
   for (j in seq_along(pos)) {
     above_idx <- which(badf[, j] > orig_thresh)
-    # stamp(integer(0)) returns one NA-filled row, not zero rows -- guard
-    # explicitly rather than filtering its output by Duration.
     if (length(above_idx) == 0L) {
       ds_basic[[j]] <- integer(0)
       ds_stamp[[j]] <- no_episode
@@ -518,8 +515,7 @@ datestamp_svadf <- function(object, min_duration) {
 
   tstat <- map(pos, ~ badf[, .x])
   mat_l <- map(pos, ~ mat(object)[, .x])
-  possibly_add_peak <- possibly(add_peak, otherwise = NULL)
-  ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat_l, trunc_n), possibly_add_peak)
+  ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat_l, trunc_n), add_peak)
 
   idx <- index(object)
   idx_trunc <- index(object, trunc = TRUE)
@@ -575,9 +571,11 @@ datestamp_svadf <- function(object, min_duration) {
 
 
 stamp <- function(x) {
+  if (length(x) == 0) {
+    return(tibble("Start" = integer(0), "End" = numeric(0), "Duration" = numeric(0)))
+  }
   start <- x[c(TRUE, diff(x) != 1)] # diff reduces length by 1
   end <- x[c(diff(x) != 1, TRUE)] + 1
-  end[end - start == 0] <- end[end - start == 0]
   duration <- end - start
   tibble("Start" = start, "End" = end, "Duration" = duration)
 }
@@ -640,18 +638,22 @@ stamp_to_index <- function(x, idx, cv) {
 # episode starts. Measuring from Start itself would compare Peak with itself
 # in a one-period episode and always report "positive".
 add_peak <- function(ds, tstat, mat, minw) {
+  if (nrow(ds) == 0) {
+    return(NULL)
+  }
   start <- ds[, "Start"]
   end <- ds[, "End"]
   np <- length(start)
   signal <- peak <- numeric(np)
-  for (i in 1:np) {
+  for (i in seq_len(np)) {
     ival <- start[i]:(end[i] - 1)
     tstat_ival <- tstat[ival]
     peak[i] <- start[i] + which.max(tstat_ival) - 1
     base <- mat[minw + start[i] - 1]
     if (is.na(base)) {
+      # the episode starts at the first valid observation of an uneven panel
       base <- mat[minw + start[i]]
-    } # first valid obs of an uneven panel
+    }
     diff_peak <- mat[minw + peak[i]] - base
     signal[i] <- ifelse(diff_peak >= 0, "positive", "negative")
   }
@@ -668,19 +670,9 @@ add_peak <- function(ds, tstat, mat, minw) {
 # NA-free by construction, so every episode comes back Ongoing = FALSE.
 add_ongoing <- function(ds, idx, cv) {
   n <- get_n(cv)
-  end <- ds[, "End"]
-  if (is_logical(end, 0)) {
-    return(data.frame(ds, Ongoing = character(0)))
-  } else {
-    ongoing <- is.na(end)
-  }
-  np <- length(end)
-  for (i in 1:np) {
-    if (ongoing[i]) {
-      end[i] <- idx[n]
-    }
-  }
-  ds[, "End"] <- end
+  # an episode still running at the last observation has End out of bounds (NA)
+  ongoing <- is.na(ds[, "End"])
+  ds[ongoing, "End"] <- idx[n]
   data.frame(ds, Ongoing = ongoing)
 }
 
