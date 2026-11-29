@@ -130,8 +130,11 @@ autoplot.radf_obj <- function(
     stop_glue("The series '{sel_series[not_exist][1]}' doesn't exist.") # only the first
   }
   series <- intersect(pos_series, sel_series)
-  if (rlang::is_bare_character(pos_series, n = 0)) {
-    stop_glue("available series are not acceptable for plotting")
+  if (length(series) == 0) {
+    stop_glue(
+      "None of the selected series rejects the null hypothesis; ",
+      "set 'nonrejected = TRUE' to plot them."
+    )
   }
 
   dots <- rlang::dots_list(...)
@@ -228,8 +231,11 @@ autoplot2.radf_obj <- function(
     stop_glue("The series '{sel_series[not_exist][1]}' doesn't exist.") # only the first
   }
   series <- intersect(pos_series, sel_series)
-  if (rlang::is_bare_character(pos_series, n = 0)) {
-    stop_glue("available series are not acceptable for plotting")
+  if (length(series) == 0) {
+    stop_glue(
+      "None of the selected series rejects the null hypothesis; ",
+      "set 'nonrejected = TRUE' to plot them."
+    )
   }
 
   dots <- rlang::dots_list(...)

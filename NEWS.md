@@ -105,6 +105,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `shade(fill_ongoing = ...)` and `autoplot(<ds_radf>, col_ongoing = ...)` dropped the split between positive and negative episodes. Every finished episode was drawn twice, once with `fill` and once with `fill_negative`. Each finished episode is now drawn once, in the colour of its `Signal`.
 
+* `autoplot()` and `autoplot2()` returned an empty plot when `select_series` named only series that do not reject the null. They now stop with an error that suggests `nonrejected = TRUE`.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

@@ -86,3 +86,11 @@ test_that("autoplot() of a panel datestamp works", {
   expect_error(autoplot(datestamp(radf_dta, sb)), regexp = NA)
   expect_error(autoplot(datestamp(radf_dta, mc), col_ongoing = "red"), regexp = NA)
 })
+
+test_that("autoplot() stops when no selected series rejects", {
+  dg <- diagnostics(radf_dta, mc)
+  neg <- dg$negative[1]
+  expect_error(autoplot(radf_dta, mc, select_series = neg), "nonrejected = TRUE")
+  expect_error(autoplot2(radf_dta, mc, select_series = neg), "nonrejected = TRUE")
+  expect_error(autoplot(radf_dta, mc, select_series = neg, nonrejected = TRUE), regexp = NA)
+})
