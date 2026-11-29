@@ -625,6 +625,9 @@ stamp_to_index <- function(x, idx, cv) {
   }
 }
 
+# Signal compares the series at the peak with the last observation before the
+# episode starts. Measuring from Start itself would compare Peak with itself
+# in a one-period episode and always report "positive".
 add_peak <- function(ds, tstat, mat, minw) {
   start <- ds[, "Start"]
   end <- ds[, "End"]
@@ -634,7 +637,11 @@ add_peak <- function(ds, tstat, mat, minw) {
     ival <- start[i]:(end[i] - 1)
     tstat_ival <- tstat[ival]
     peak[i] <- start[i] + which.max(tstat_ival) - 1
-    diff_peak <- mat[minw + peak[i]] - mat[minw + start[i]]
+    base <- mat[minw + start[i] - 1]
+    if (is.na(base)) {
+      base <- mat[minw + start[i]]
+    } # first valid obs of an uneven panel
+    diff_peak <- mat[minw + peak[i]] - base
     signal[i] <- ifelse(diff_peak >= 0, "positive", "negative")
   }
   data.frame(

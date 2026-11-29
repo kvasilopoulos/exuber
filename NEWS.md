@@ -91,6 +91,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * The `seed` argument of `sim_psy1()` now also covers a generator passed lazily to `e` or `coef_noise`, for example `sim_psy1(n, seed = 1, e = sim_vol_break(n - 1))`. Before, those arguments were evaluated before the seed was set.
 
+* The `Signal` column of `datestamp()` reported every one-period episode as `"positive"`. It compared the series at `Peak` with its value at `Start`, and in a one-period episode those are the same observation. `Signal` now compares `Peak` with the last observation before the episode starts, so a one-period explosive fall is reported as `"negative"`. Longer episodes are affected only when the move from that last observation reverses the sign of the move from `Start`.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to
