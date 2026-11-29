@@ -21,3 +21,22 @@ test_that("a one-period episode gets the sign of the move into it", {
   expect_equal(exuber:::add_peak(ds, tstat, 12:1, minw)$Signal, "negative")
   expect_equal(exuber:::add_peak(ds, tstat, 1:12, minw)$Signal, "positive")
 })
+
+# `a` rejects under SADF only and `b` under GSADF only (at this cv)
+mc_seed1 <- radf_mc_cv(100, nrep = 100, seed = 1)
+suppressMessages({
+  radf_opt <- radf(data.frame(
+    a = sim_psy1(100, te = 50, tf = 60, c = 1, alpha = 0.55, seed = 3),
+    b = sim_psy1(100, te = 50, tf = 60, c = 1, alpha = 0.55, seed = 20)
+  ))
+})
+
+test_that("option = 'sadf' dates the series that reject under SADF", {
+  expect_equal(diagnostics(radf_opt, mc_seed1, option = "sadf")$positive, "a")
+  expect_equal(diagnostics(radf_opt, mc_seed1)$positive, "b")
+  expect_equal(names(datestamp(radf_opt, mc_seed1, option = "sadf")), "a")
+  expect_equal(names(datestamp(radf_opt, mc_seed1)), "b")
+  ds_all <- datestamp(radf_opt, mc_seed1, option = "sadf", nonrejected = TRUE)
+  expect_equal(vapply(ds_all, function(d) d$Nonrejected[1], logical(1)), c(a = FALSE, b = TRUE))
+  expect_error(autoplot(radf_opt, mc_seed1, option = "sadf"), regexp = NA)
+})

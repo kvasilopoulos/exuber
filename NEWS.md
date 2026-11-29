@@ -93,6 +93,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * The `Signal` column of `datestamp()` reported every one-period episode as `"positive"`. It compared the series at `Peak` with its value at `Start`, and in a one-period episode those are the same observation. `Signal` now compares `Peak` with the last observation before the episode starts, so a one-period explosive fall is reported as `"negative"`. Longer episodes are affected only when the move from that last observation reverses the sign of the move from `Start`.
 
+* `datestamp(option = "sadf")`, `autoplot(option = "sadf")` and `autoplot2(option = "sadf")` chose which series to date by the GSADF test. A series that rejected under SADF alone was left out, and a series that rejected under GSADF alone was dated with its `badf` sequence. These functions now pass `option` to `diagnostics()`, so the SADF test decides. With a panel `cv` from `radf_sb_cv()`, `option = "sadf"` now stops with the same error as `diagnostics()`. Before, it fell back to the panel GSADF without saying so.
+
 # exuber 1.1.0
 
 * Fixed \link{} targets not in the package itself nor in the base packages to

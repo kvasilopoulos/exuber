@@ -365,7 +365,7 @@ datestamp.radf_obj <- function(
   pos <- if (isTRUE(nonrejected)) {
     if (is_panel) "panel" else snames
   } else {
-    diagnostics_internal(object, cv, sig_lvl = sig_lvl)$positive # internal to make the check here
+    diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive # internal to make the check here
   }
 
   filter_option <- if (option == "gsadf") c("bsadf_panel", "bsadf") else c("bsadf_panel", "badf")
@@ -394,7 +394,7 @@ datestamp.radf_obj <- function(
   ds_full <- purrr::map(ds_stamp_index, add_ongoing, idx, cv)
 
   if (isTRUE(nonrejected)) {
-    dg <- diagnostics(object, cv, sig_lvl = sig_lvl)$negative
+    dg <- diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
     ds_full <- map2(ds_full, pos %in% dg, ~ mutate(.x, Nonrejected = .y))
   }
 
