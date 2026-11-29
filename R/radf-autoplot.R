@@ -11,7 +11,8 @@
 #' @param option Whether to apply the "gsadf" or the "sadf" methodology (default
 #' = "gsadf"). Unlike \code{\link{datestamp}}, this function does not support
 #' \code{"svadf"}, because that option has no critical-value band to shade.
-#' @param nonrejected If TRUE, plot all series, whether or not they reject the null at the 5 percent significance level.
+#' @param nonrejected If TRUE, plot all series, whether or not they reject the null
+#' at the level set by \code{sig_lvl}.
 #' @param select_series A vector of column names or numbers that specifies the series to plot.
 #' The order of the series does not change the order used in the plot.
 #' @param shade_opt Shading options, typically set using \code{shade} function.
@@ -281,10 +282,14 @@ autoplot2.radf_obj <- function(
 
 #' @rdname autoplot.radf_obj
 #' @inheritParams datestamp
-#' @param fill The shade color for the exuberance periods with a positive signal.
-#' @param fill_negative The shade color for the exuberance periods with a negative
-#' signal, that is, from series that do not reject the null hypothesis.
-#' @param fill_ongoing The shade color for the exuberance periods that are ongoing.
+#' @param fill The shade color for the episodes with a positive \code{Signal}, an
+#' explosive rise (see \code{\link{datestamp}}).
+#' @param fill_negative The shade color for the episodes with a negative
+#' \code{Signal}, an explosive fall. A panel has no \code{Signal}, and all its
+#' episodes use \code{fill}.
+#' @param fill_ongoing The shade color for the episodes that are still running at
+#' the end of the sample. When it is \code{NULL} (the default), those episodes
+#' take the color of their \code{Signal}.
 #'
 #' @param opacity The opacity of the shade color (alpha).
 #' @export

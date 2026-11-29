@@ -53,12 +53,14 @@ shade(
 \code{"svadf"}, because that option has no critical-value band to shade.}
 
 \item{min_duration}{The minimum duration of an explosive period for it to be
-reported (default = 0).}
+reported (default = 0). With \code{option = "svadf"} it applies both to the run
+above the origination threshold and to the run below the collapse threshold.}
 
 \item{select_series}{A vector of column names or numbers that specifies the series to plot.
 The order of the series does not change the order used in the plot.}
 
-\item{nonrejected}{If TRUE, plot all series, whether or not they reject the null at the 5 percent significance level.}
+\item{nonrejected}{If TRUE, plot all series, whether or not they reject the null
+at the level set by \code{sig_lvl}.}
 
 \item{shade_opt}{Shading options, typically set using \code{shade} function.}
 
@@ -68,12 +70,16 @@ The order of the series does not change the order used in the plot.}
 
 \item{...}{Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.}
 
-\item{fill}{The shade color for the exuberance periods with a positive signal.}
+\item{fill}{The shade color for the episodes with a positive \code{Signal}, an
+explosive rise (see \code{\link{datestamp}}).}
 
-\item{fill_negative}{The shade color for the exuberance periods with a negative
-signal, that is, from series that do not reject the null hypothesis.}
+\item{fill_negative}{The shade color for the episodes with a negative
+\code{Signal}, an explosive fall. A panel has no \code{Signal}, and all its
+episodes use \code{fill}.}
 
-\item{fill_ongoing}{The shade color for the exuberance periods that are ongoing.}
+\item{fill_ongoing}{The shade color for the episodes that are still running at
+the end of the sample. When it is \code{NULL} (the default), those episodes
+take the color of their \code{Signal}.}
 
 \item{opacity}{The opacity of the shade color (alpha).}
 }

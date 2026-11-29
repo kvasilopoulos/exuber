@@ -259,7 +259,8 @@ print.dg_radf <- function(x, ...) {
 #'
 #' @inheritParams diagnostics
 #' @param min_duration The minimum duration of an explosive period for it to be
-#' reported (default = 0).
+#' reported (default = 0). With \code{option = "svadf"} it applies both to the run
+#' above the origination threshold and to the run below the collapse threshold.
 #' @param nonrejected logical. Whether to apply the datestamping technique to the
 #' series that do not reject the null hypothesis. It is ignored when
 #' \code{option = "svadf"}.
@@ -274,22 +275,37 @@ print.dg_radf <- function(x, ...) {
 #' Caveats.
 #' @param ... Further arguments passed to methods.
 #'
-#' @return A table with the following columns:
+#' @return A list of class \code{ds_radf} with one table for each series that has
+#' at least one episode. With a panel \code{cv} from \code{\link{radf_sb_cv}} there
+#' is a single table named \code{"panel"}, which has no \code{Peak} or
+#' \code{Signal} column. Each row of a table is one episode:
 #'
 #' \itemize{
-#'  \item Start:
-#'  \item Peak:
-#'  \item End:
-#'  \item Duration:
-#'  \item Signal:
-#'  \item Ongoing:
+#'  \item Start: the first date at which the statistic exceeds its critical value
+#'  (for \code{"svadf"}, the origination threshold).
+#'  \item Peak: the date at which the statistic reaches its highest value within
+#'  the episode.
+#'  \item End: the first date at which the statistic is back below its critical
+#'  value (for \code{"svadf"}, the collapse date). For an episode that is still
+#'  running at the end of the sample, it is the last date of the sample.
+#'  \item Duration: the number of periods in the episode, from \code{Start} up to
+#'  the period before \code{End}. An ongoing episode counts its last date too.
+#'  \item Signal: the direction of the explosive move. It is \code{"positive"}
+#'  when the series is higher at \code{Peak} than in the period just before
+#'  \code{Start}, which is an explosive rise, and \code{"negative"} when it is
+#'  lower, which is an explosive fall. The test statistic is the same for a series
+#'  and its negative, so only \code{Signal} tells the two apart.
+#'  \item Ongoing: \code{TRUE} when the episode is still running at the end of the
+#'  sample.
 #' }
 #'
-#' @return A list with the estimated origination and termination dates of the
-#' episodes of explosive behavior and their duration.
+#' With \code{nonrejected = TRUE} each table also has a \code{Nonrejected} column,
+#' which is \code{TRUE} for a series that does not reject the null hypothesis.
 #' @details
-#' \code{datestamp} also stores a vector that takes the value 1 when there is a
-#' period of explosive behavior and 0 otherwise. You can use it as a dummy
+#' \code{datestamp} also stores a matrix in the attribute \code{"dummy"}, with one
+#' column for each series that was dated. It is 1 in the periods of the reported
+#' episodes and 0 otherwise, so it follows \code{min_duration}, and it is
+#' \code{NA} over the padded region of an uneven panel. You can use it as a dummy
 #' variable for the occurrence of exuberance.
 #'
 #' @section Caveats:
@@ -299,7 +315,12 @@ print.dg_radf <- function(x, ...) {
 #' implements. The function emits the same note as a message when you call it with
 #' this option. It detects at most one origination and collapse pair per series, as
 #' the procedure of the paper does, and it does not find every recurring episode as
-#' \code{"gsadf"} and \code{"sadf"} do.
+#' \code{"gsadf"} and \code{"sadf"} do. The paper dates an origination only when
+#' the statistic stays above the origination threshold for at least two
+#' consecutive periods. The default \code{min_duration = 0} does not impose this
+#' rule, and \code{min_duration = 2} does. The same value also applies to the
+#' collapse, so \code{min_duration = 2} asks for two periods below the collapse
+#' threshold where the paper asks for one.
 #'
 #' @references Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for
 #' Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the
