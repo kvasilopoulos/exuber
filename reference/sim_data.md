@@ -52,7 +52,6 @@ legend("topleft", legend = colnames(sim_data), col = 1:5, lty = 1, bty = "n")
 # \donttest{
 # The usual next step: run radf() and plot with the default critical values
 autoplot(radf(sim_data))
-#> Using precomputed critical values for `cv`.
-
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 # }
 ```

@@ -117,7 +117,7 @@ res_kp <- radf_kp(y, minw = 20)
 cv_kp <- radf_mc_cv(n = attr(res_kp, "n"), minw = 20)
 summary(res_kp, cv = cv_kp)
 #> 
-#> ── Summary (minw = 20, lag = 0) ────────────────── Monte Carlo (nboot = 1000) ──
+#> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
 #> 
 #> series1 :
 #> # A tibble: 3 × 5

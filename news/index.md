@@ -517,6 +517,99 @@ in the source paper. `docs/README.md` records what was checked and how.
   example `sim_psy1(n, seed = 1, e = sim_vol_break(n - 1))`. Before,
   those arguments were evaluated before the seed was set.
 
+- The `Signal` column of
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  reported every one-period episode as `"positive"`. It compared the
+  series at `Peak` with its value at `Start`, and in a one-period
+  episode those are the same observation. `Signal` now compares `Peak`
+  with the last observation before the episode starts, so a one-period
+  explosive fall is reported as `"negative"`. Longer episodes are
+  affected only when the move from that last observation reverses the
+  sign of the move from `Start`.
+
+- `datestamp(option = "sadf")`, `autoplot(option = "sadf")` and
+  `autoplot2(option = "sadf")` chose which series to date by the GSADF
+  test. A series that rejected under SADF alone was left out, and a
+  series that rejected under GSADF alone was dated with its `badf`
+  sequence. These functions now pass `option` to
+  [`diagnostics()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md),
+  so the SADF test decides. With a panel `cv` from
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md),
+  `option = "sadf"` now stops with the same error as
+  [`diagnostics()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md).
+  Before, it fell back to the panel GSADF without saying so.
+
+- The `dummy` attribute of
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  ignored `min_duration`. It marked every period above the critical
+  value, including the episodes that `min_duration` removed from the
+  table. It now marks exactly the periods of the episodes in the table.
+  A series that rejects the null but has no episode long enough keeps
+  its column, which is then all zeros.
+
+- [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result with no episodes, for example after a `min_duration` that
+  removes them all, failed with `object 'id' not found`.
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) now returns
+  a table with the usual columns and no rows, and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  draws an empty plot.
+
+- [`tidy()`](https://generics.r-lib.org/reference/tidy.html) of
+  [`diagnostics()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md)
+  with a panel `cv` from
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  returned a table with no rows, because a panel result stores no series
+  names. It now returns one row with `series = "panel"`.
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result with a panel `cv` failed with `object 'Signal' not found`. The
+  panel table has no `Signal` column, and the plotting code filtered on
+  it anyway. It now draws the panel episodes.
+
+- `shade(fill_ongoing = ...)` and
+  `autoplot(<ds_radf>, col_ongoing = ...)` dropped the split between
+  positive and negative episodes. Every finished episode was drawn
+  twice, once with `fill` and once with `fill_negative`. Each finished
+  episode is now drawn once, in the colour of its `Signal`.
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  returned an empty plot when `select_series` named only series that do
+  not reject the null. They now stop with an error that suggests
+  `nonrejected = TRUE`.
+
+- `psy_ds(n, rule = 2)` rounded the share `delta * log(n) / n` to the
+  nearest integer, so it returned 0 for every `n` and imposed no minimum
+  duration. It now returns the share without rounding. Rule 1 is
+  unchanged and is still the value to pass to `min_duration`.
+
+- [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  of a `ts` without a start date, such as `ts(x)`, used the years 1, 2,
+  3, … as a `Date` index. It now keeps the plain index 1, 2, 3, …, as
+  for a numeric vector.
+
+- [`print()`](https://rdrr.io/r/base/print.html) of
+  [`summary()`](https://rdrr.io/r/base/summary.html) with Monte Carlo
+  critical values labelled the number of replications `nboot`. It now
+  says `nrep`, as [`print()`](https://rdrr.io/r/base/print.html) of the
+  critical values does.
+
+- `datestamp(nonrejected = TRUE)` and `autoplot(nonrejected = TRUE)`
+  reported and shaded episodes for series that do not reject the null
+  hypothesis. Such a series gives no evidence of explosive behaviour
+  over the whole sample, so its crossings of the date-by-date critical
+  value are most likely chance. These series now keep an empty table, an
+  all-zero dummy column and an unshaded plot. With `nonrejected = TRUE`,
+  a series that rejects but has no episode left after `min_duration`
+  also keeps its (empty) table.
+
 ## exuber 1.1.0
 
 CRAN release: 2025-08-31

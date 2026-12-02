@@ -30,8 +30,10 @@ psy_ds(n, rule = 1, delta = 1)
 
 ## Value
 
-`psy_minw`: a single integer, the minimum window length. `psy_ds`: a
-single integer, the minimum episode duration in observations.
+`psy_minw`: a single integer, the minimum window length. `psy_ds`: with
+`rule = 1`, a single integer, the minimum episode duration in
+observations (the value to pass to `min_duration`). With `rule = 2`, the
+same minimum as a fraction of the sample.
 
 ## Details
 
@@ -43,6 +45,11 @@ two rules:
 
 `delta ` depends on the frequency of the data and the minimal duration
 condition.
+
+The two rules describe one threshold. Rule 1 counts observations and
+rule 2 gives the share of the sample that PSY (2015) write as
+\\\hat{r}\_e + \delta \log(T)/T\\. Rule 2 is not rounded, because a
+rounded share is 0 for every sample size.
 
 ## References
 

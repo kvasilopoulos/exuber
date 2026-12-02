@@ -41,8 +41,7 @@ sim_data_wdate %>%
   datestamp() %>%
   autoplot()
 #> Using `date` as index variable.
-#> Using precomputed critical values for `cv`.
-
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 
 # Change the colour manually
 sim_data_wdate %>%
@@ -51,7 +50,6 @@ sim_data_wdate %>%
   autoplot() +
   ggplot2::scale_colour_manual(values = rep("black", 4))
 #> Using `date` as index variable.
-#> Using precomputed critical values for `cv`.
-
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 # }
 ```

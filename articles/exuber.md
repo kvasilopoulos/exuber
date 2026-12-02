@@ -55,7 +55,7 @@ cv_stocks <- radf_mc_cv(NROW(stocks), lag = 1)
 
 summary(est_stocks, cv = cv_stocks)
 #> 
-#> ── Summary (minw = 38, lag = 1) ────────────────── Monte Carlo (nboot = 1000) ──
+#> ── Summary (minw = 38, lag = 1) ─────────────────── Monte Carlo (nrep = 1000) ──
 #> 
 #> DAX :
 #> # A tibble: 3 × 5
@@ -155,9 +155,9 @@ exuberance and 0 marks its absence.
 dummy <- attr(dstamp_stocks, "dummy")
 tail(dummy)
 #>     DAX SMI CAC FTSE
-#> 367   1   1   1    1
-#> 368   1   1   1    1
-#> 369   1   1   1    1
+#> 367   1   1   1    0
+#> 368   1   1   1    0
+#> 369   1   1   1    0
 #> 370   1   1   1    0
 #> 371   1   1   0    0
 #> 372   0   1   0    0

@@ -55,40 +55,13 @@ a period of explosive behavior and 0 otherwise.
 # (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline
 rsim_data <- radf(sim_data)
 diagnostics(rsim_data)
-#> Using precomputed critical values for `cv`.
-#> 
-#> ── Diagnostics (option = gsadf) ───────────────────────────────── Monte Carlo ──
-#> 
-#> psy1:     Rejects H0 at the 1% significance level
-#> psy2:     Rejects H0 at the 1% significance level
-#> evans:    Rejects H0 at the 1% significance level
-#> div:      Cannot reject H0 
-#> blan:     Rejects H0 at the 1% significance level
-#> 
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 
 diagnostics(rsim_data, option = "sadf")
-#> Using precomputed critical values for `cv`.
-#> 
-#> ── Diagnostics (option = sadf) ────────────────────────────────── Monte Carlo ──
-#> 
-#> psy1:     Rejects H0 at the 1% significance level
-#> psy2:     Rejects H0 at the 1% significance level
-#> evans:    Rejects H0 at the 1% significance level
-#> div:      Rejects H0 at the 10% significance level
-#> blan:     Rejects H0 at the 1% significance level
-#> 
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 
 # Gate on the 90% critical value instead of the 95% default
 diagnostics(rsim_data, sig_lvl = 90)
-#> Using precomputed critical values for `cv`.
-#> 
-#> ── Diagnostics (option = gsadf) ───────────────────────────────── Monte Carlo ──
-#> 
-#> psy1:     Rejects H0 at the 1% significance level
-#> psy2:     Rejects H0 at the 1% significance level
-#> evans:    Rejects H0 at the 1% significance level
-#> div:      Cannot reject H0 
-#> blan:     Rejects H0 at the 1% significance level
-#> 
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 # }
 ```

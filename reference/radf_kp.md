@@ -135,7 +135,7 @@ print(res)
 cv <- radf_mc_cv(n = attr(res, "n"), minw = 20)
 summary(res, cv = cv)
 #> 
-#> ── Summary (minw = 20, lag = 0) ────────────────── Monte Carlo (nboot = 1000) ──
+#> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
 #> 
 #> series1 :
 #> # A tibble: 3 × 5

@@ -111,7 +111,7 @@ cv <- radf_mc_cv(n = attr(res, "n"), minw = 20)
 
 summary(res, cv = cv)
 #> 
-#> ── Summary (minw = 20, lag = 0) ────────────────── Monte Carlo (nboot = 1000) ──
+#> ── Summary (minw = 20, lag = 0) ─────────────────── Monte Carlo (nrep = 1000) ──
 #> 
 #> series1 :
 #> # A tibble: 3 × 5
@@ -128,7 +128,7 @@ datestamp(res, cv = cv)
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    90   95 105       15 positive   FALSE
 #> 2   106  106 109        3 positive   FALSE
-#> 3   141  141 142        1 positive   FALSE
+#> 3   141  141 142        1 negative   FALSE
 #> 4   145  146 147        2 negative   FALSE
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4

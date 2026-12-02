@@ -57,8 +57,7 @@ class(index(rsim_wdate))
 
 # autoplot() uses index() internally for the x-axis
 autoplot(rsim_wdate)
-#> Using precomputed critical values for `cv`.
-
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 
 # Replace the index, e.g. with a custom Date sequence
 index(rsim) <- seq(as.Date("2000-01-01"), by = "month", length.out = length(index(rsim)))
@@ -66,7 +65,6 @@ head(index(rsim))
 #> [1] "2000-01-01" "2000-02-01" "2000-03-01" "2000-04-01" "2000-05-01"
 #> [6] "2000-06-01"
 autoplot(rsim)
-#> Using precomputed critical values for `cv`.
-
+#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 # }
 ```
