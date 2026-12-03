@@ -87,9 +87,10 @@ variable for the occurrence of exuberance.
 \section{Caveats}{
 
 \code{option = "svadf"}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Sarkar & Wells (2026) is a preprint that has not been peer reviewed, which is a
-weaker standard of evidence than for every other source this package
-implements. The function emits the same note as a message the first time you
+Sarkar & Wells (2026) is published, but the asymptotic theory it relies on
+is in a companion paper (arXiv:2512.06823) that has not been peer reviewed,
+which is a weaker standard of evidence than for every other source this
+package implements. The function emits the same note as a message the first time you
 call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 the procedure of the paper does, and it does not find every recurring episode as
 \code{"gsadf"} and \code{"sadf"} do. The paper dates an origination only when
@@ -125,5 +126,6 @@ S&P 500. International Economic Review, 56(4), 1043-1078.
 \doi{10.1111/iere.12132}
 
 Sarkar, A., & Wells, M. T. (2026). Is there an AI bubble?
-Robust date-stamping for periods of exuberance. arXiv:2604.12062.
+Robust date-stamping for periods of exuberance. Frontiers of Mathematical
+Finance, 10, 1-42. \doi{10.3934/fmf.2026005}
 }

@@ -15,7 +15,7 @@ This release adds new methods from the `docs/` research programme. We checked ea
 * `radf_sign()` and `radf_sign_cv()` implement the sign-based sGSADF of Harvey, Leybourne & Zu (2020), which is invariant to volatility and needs no bootstrap.
 * `ssu_test()` implements the stochastic explosive-coefficient tests of Kurozumi & Nishi (2025): SSU, and GSSU (`type = "gssu"`, the double recursion over window starts). With `union = TRUE` it adds the union of rejections of the paper (UR/GUR) with SADF/GSADF. All critical values come from Table I of the paper.
 * `cusum_test()` implements the retrospective CUSUM tests of Kurozumi & Nishi (2025) (`"cs"`, `"gcs"`) and the two-sided CUSUM-of-squares tests (`"cssq"`, `"gcssq"`).
-* `datestamp(..., option = "svadf")` implements the SV-ADF asymmetric-threshold dating of Sarkar & Wells (2026). We added it as an option of `datestamp()` and not as a separate `radf_svadf()` function. The source is a preprint that has not been peer reviewed. This caveat is shown the first time the option is used in an R session and in the Caveats section of `?datestamp`.
+* `datestamp(..., option = "svadf")` implements the SV-ADF asymmetric-threshold dating of Sarkar & Wells (2026). We added it as an option of `datestamp()` and not as a separate `radf_svadf()` function. The paper is published in *Frontiers of Mathematical Finance* (2026), but the asymptotic theory it relies on is in a companion paper that has not been peer reviewed. This caveat is shown the first time the option is used in an R session and in the Caveats section of `?datestamp`.
 
 ### Dating and root inference
 

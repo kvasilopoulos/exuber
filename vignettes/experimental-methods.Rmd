@@ -35,9 +35,9 @@ res
 
 The estimate `f_c` (crisis onset, 57) falls just before the true collapse start (61). The estimate `f_r` (recovery, 67) falls after it, inside the collapse regime and before the true recovery date (70). The two dates come out in the right order by construction, because the down-crossing search only starts at the up-crossing. The disclosed gap is that `f_c` and the overall false-detection rate are exploratory until they are validated further (see the Caveats section of `?radf_recovery`). The ordering of the dates is reliable, but the calibration of false alarms is not yet.
 
-## `datestamp(option = "svadf")`: a preprint
+## `datestamp(option = "svadf")`: theory not yet peer reviewed
 
-This option implements Sarkar & Wells (2026), an arXiv preprint that has not been peer reviewed. Every other paper implemented in the package has been, so the evidence behind this method is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
+This option implements Sarkar & Wells (2026), published in *Frontiers of Mathematical Finance*. The asymptotic theory the paper relies on is in a companion paper that is still an arXiv preprint and has not been peer reviewed. Every other method in the package rests on peer-reviewed theory, so the evidence behind this one is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
 
 ```{r svadf}
 res <- radf(sim_data, lag = 0)

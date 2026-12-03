@@ -1,12 +1,13 @@
-# Sarkar, A. & Wells, M.T. (2026, arXiv:2604.12062, "Is There an AI
-# Bubble? Robust Date-Stamping for Periods of Exuberance"; "SW"). See
-# docs/volatility-robustness.md, "SV-ADF", for the full
-# evaluation this implements.
+# Sarkar, A. & Wells, M.T. (2026, "Is There an AI Bubble? Robust
+# Date-Stamping for Periods of Exuberance", Frontiers of Mathematical
+# Finance 10, 1-42; "SW"). See docs/volatility-robustness.md, "SV-ADF", for
+# the full evaluation this implements.
 #
-# A non-peer-reviewed preprint (flagged explicitly, a different bar than
-# every other source implemented in this project). The point statistic
-# is radf()'s own `badf` sequence (proof appendix eq. A.13-A.14: the
-# "feasible" variance estimator is literally the standard within-window
+# The asymptotic theory SW rely on is in a companion paper (arXiv:2512.06823)
+# that has not been peer reviewed, so the option stays experimental.
+#
+# The point statistic is radf()'s own `badf` sequence (proof appendix
+# eq. A.13-A.14: the "feasible" variance estimator is literally the standard within-window
 # OLS residual variance radf()'s own recursive ADF t-statistic already
 # uses), compared against two closed-form, sample-size-only thresholds
 # from the paper's own applied methodology (Section 5.1):
@@ -26,7 +27,7 @@
 # `add_ongoing()` the same way the `"gsadf"`/`"sadf"` options do (see
 # `R/radf-methods.R`) rather than a bespoke print method.
 
-svadf_caveat <- "Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section."
+svadf_caveat <- "Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section."
 
 svadf_threshold <- function(t, type = c("origination", "collapse")) {
   type <- match.arg(type)
