@@ -69,6 +69,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `shade_exceedance()` is a new shading option for `autoplot()`. Passed as `shade_opt = shade_exceedance()`, it fills the area between the critical value and the statistic within each dated episode, in place of the shaded bands of `shade()`. It shows how far the statistic exceeds the critical value and not only when. `min_duration` and the rejection gate apply as they do for `shade()`. `autoplot2()` draws no critical value, so it stops with an error for this option.
 
+* `autoplot()` of a `datestamp()` result gained `col_peak`, which marks the `Peak` of each episode on its bar in the given colour (`autoplot(ds, col_peak = "black")`). It is off by default. A panel result has no `Peak`, so the option draws nothing there. The help page now documents the arguments that `...` passes to the bars (`col`, `col_negative`, `col_ongoing`, `col_peak` and `linewidth`), where it used to say that `...` was not used.
+
 * `rootstamp()` gives a confidence interval and a doubling time for the explosive root, using S3 dispatch. The default method fits a single sub-sample, and the `radf_obj` method runs every `datestamp()` episode at once. It consolidates three separate functions, `explosive_root()`, `root_ci()` and `root_ci_datestamp()`, before release.
 
 * Every `autoplot()` and `augment()` method now has its own help page and no longer shares one with the function it plots or tidies (`?autoplot.monitor_cusum_obj`, `?augment.radf_obj` and so on). The pkgdown reference index is reorganized into subsections for each function, so that each function is listed next to the methods that consume its output.

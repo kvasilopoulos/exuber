@@ -678,7 +678,13 @@ theme_exuber <- function(
 #'
 #' @param object An object of class \code{ds_radf}. The output of \code{\link{datestamp}}
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
-#' @param ... Further arguments passed to methods. Not used.
+#' @param ... Further arguments passed to the segment layer: \code{col} (the
+#' colour of the episodes with a positive \code{Signal}, default "grey75"),
+#' \code{col_negative} (episodes with a negative \code{Signal}),
+#' \code{col_ongoing} (episodes still running at the end of the sample),
+#' \code{col_peak} (the colour of a marker at the \code{Peak} of each episode;
+#' \code{NULL}, the default, draws no marker, and a panel has no \code{Peak})
+#' and \code{linewidth} (the thickness of the bars, default 3).
 #' @export
 #'
 #' @importFrom stats reorder
@@ -699,6 +705,12 @@ theme_exuber <- function(
 #'   datestamp() %>%
 #'   autoplot() +
 #'   ggplot2::scale_colour_manual(values = rep("black", 4))
+#'
+#' # Mark the peak of each episode
+#' sim_data_wdate %>%
+#'   radf() %>%
+#'   datestamp() %>%
+#'   autoplot(col_peak = "black")
 #' }
 autoplot.ds_radf <- function(object, trunc = TRUE, ...) {
   stopifnot(is.logical(trunc))
@@ -724,7 +736,8 @@ geom_ds_segment <- function(
   col = "grey75",
   linewidth = 3,
   col_negative = col, # "yellow2",
-  col_ongoing = NULL
+  col_ongoing = NULL,
+  col_peak = NULL
 ) {
   is_panel <- get_panel(object)
   idx <- index(object, trunc = trunc)
@@ -777,10 +790,22 @@ geom_ds_segment <- function(
     any_ongoing <- x3 <- NULL
   }
 
+  # A panel table has no Peak column, so col_peak does nothing there.
+  x4 <- if (!is.null(col_peak) && !is_panel && nrow(ds_data) > 0) {
+    geom_point(
+      data = ds_data,
+      aes(x = Peak, y = id),
+      shape = 18,
+      size = linewidth + 1,
+      colour = col_peak
+    )
+  }
+
   list(
     any_pos %NULL% x1,
     any_neg %NULL% x2,
     any_ongoing %NULL% x3,
+    x4,
     scale_custom(limits = c(idx[1L], idx[length(idx)]))
   )
 }

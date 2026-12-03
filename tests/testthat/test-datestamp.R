@@ -84,6 +84,16 @@ test_that("shade(fill_ongoing) keeps the positive/negative split", {
   expect_equal(vapply(layers, function(l) nrow(l$data), integer(1)), c(1L, 1L, 1L))
 })
 
+test_that("autoplot(<ds_radf>, col_peak) marks one peak per episode", {
+  ds <- datestamp(radf_dta, mc)
+  p <- autoplot(ds, col_peak = "black")
+  pts <- Filter(function(l) inherits(l$geom, "GeomPoint"), p$layers)
+  expect_length(pts, 1)
+  expect_equal(nrow(pts[[1]]$data), nrow(tidy(ds)))
+  expect_length(Filter(function(l) inherits(l$geom, "GeomPoint"), autoplot(ds)$layers), 0)
+  expect_error(autoplot(datestamp(radf_dta, sb), col_peak = "black"), regexp = NA)
+})
+
 test_that("autoplot() of a panel datestamp works", {
   expect_error(autoplot(datestamp(radf_dta, sb)), regexp = NA)
   expect_error(autoplot(datestamp(radf_dta, mc), col_ongoing = "red"), regexp = NA)

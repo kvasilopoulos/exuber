@@ -89,6 +89,13 @@ datestamp(est, cv) %>%
   autoplot()
 ```
 
+`col_peak` marks the date at which the statistic is highest within each episode:
+
+```{r autoplot-ds-peak, fig.height = 2}
+datestamp(est, cv) %>%
+  autoplot(col_peak = "black")
+```
+
 ### Changing the appearance
 
 Colors, line types and themes are handled by ggplot2. `autoplot()` maps the statistic and the critical value to `color`, `size` and `linetype`, so the ggplot2 `scale_*_manual()` functions can override them. `scale_exuber_manual()` sets all three at once. `theme_exuber()` is the default theme of the package, and it is exported so that you can apply it to your own plots too:

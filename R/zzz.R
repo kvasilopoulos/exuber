@@ -66,6 +66,7 @@ if (getRversion() >= "2.15.1") {
       "Signal",
       "Ongoing",
       "Start",
+      "Peak",
       "reject",
       # autoplot()/tidy() column names used via NSE in the newer methods
       "at",
