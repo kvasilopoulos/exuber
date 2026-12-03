@@ -98,6 +98,7 @@ test_that("monitor_quantile(type = 'qpsy') runs end to end", {
   expect_equal(attr(out, "type"), "qpsy")
   expect_output(print(out), "QPSY")
   expect_null(attr(out, "caveat"))
+  reset_message_once()
   expect_message(
     off <- monitor_quantile(y, tau = 0.8, nrep = 30, seed = 1, type = "qpsy"),
     "oversized"
@@ -228,6 +229,7 @@ test_that("QPSY with the bootstrap boundary does not emit the asymptotic
   caveat, and QPSY with the asymptotic boundary still does", {
   set.seed(7)
   y <- cumsum(rnorm(30))
+  reset_message_once()
   expect_message(
     res <- monitor_quantile(y, tau = 0.8, minw = 10, nrep = 5, seed = 1, type = "qpsy"),
     "oversized"

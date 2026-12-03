@@ -205,8 +205,8 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' \code{tau = 0.8} and \code{0.9}. The exception is QPSY with \eqn{t_3} innovations at
 #' \code{tau = 0.9}, which stays at 10\% when \code{nrep = 99}. A larger \code{nrep} and a
 #' less extreme \code{tau} help. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
-#' asymptotic boundary, the function emits a short pointer as a message (see
-#' \code{\link{suppressMessages}}) and stores it as \code{attr(x, "caveat")}. The
+#' asymptotic boundary, the function emits a short pointer as a message, once per R
+#' session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 #' numbers for both boundaries are in docs/alternative-paradigms.md.
 #'
 #' @note The function simulates the critical value (the boundary) internally in each
@@ -320,7 +320,7 @@ monitor_quantile <- function(
       "QPSY's asymptotic boundary is oversized away from the median in small samples",
       "(21% at tau = 0.8 with t3 data, n = 100, nominal 5%). Use boundary = \"bootstrap\" for a boundary that follows the finite-sample distribution; see ?monitor_quantile, Caveats section."
     )
-    message_glue(caveat)
+    message_once(caveat)
   }
 
   boundary <- setNames(rep(NA_real_, nc), snames)

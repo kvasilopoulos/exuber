@@ -23,6 +23,18 @@ message_glue <- function(..., .sep = "", .envir = parent.frame(), call. = FALSE,
   )
 }
 
+# Notices that do not depend on the data (caveats, "using precomputed ...")
+# are shown once per R session, so loops and simulations print them once.
+# The text is the key: a different message is still shown.
+message_once <- function(..., .sep = "", .envir = parent.frame(), .domain = NULL) {
+  msg <- glue(..., .sep = .sep, .envir = .envir)
+  if (isTRUE(.pkgenv$shown[[msg]])) {
+    return(invisible())
+  }
+  .pkgenv$shown[[msg]] <- TRUE
+  message(msg, domain = .domain)
+}
+
 # asserts ------ ------------------------------------------------------
 
 assert_positive_int <- function(arg, strictly = TRUE, greater_than = NULL) {

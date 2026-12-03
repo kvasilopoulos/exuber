@@ -315,8 +315,8 @@ print.dg_radf <- function(x, ...) {
 #' \code{option = "svadf"}: `r lifecycle::badge("experimental")`
 #' Sarkar & Wells (2026) is a preprint that has not been peer reviewed, which is a
 #' weaker standard of evidence than for every other source this package
-#' implements. The function emits the same note as a message when you call it with
-#' this option. It detects at most one origination and collapse pair per series, as
+#' implements. The function emits the same note as a message the first time you
+#' call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 #' the procedure of the paper does, and it does not find every recurring episode as
 #' \code{"gsadf"} and \code{"sadf"} do. The paper dates an origination only when
 #' the statistic stays above the origination threshold for at least two
@@ -489,7 +489,7 @@ datestamp.radf_obj <- function(
 # stamp()/add_peak()/stamp_to_index()/add_ongoing() the same way the
 # cv-based branch does so the two options return the same `ds_radf` shape.
 datestamp_svadf <- function(object, min_duration) {
-  message_glue(svadf_caveat)
+  message_once(svadf_caveat)
 
   snames <- series_names(object)
   pos <- snames

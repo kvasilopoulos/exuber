@@ -178,8 +178,8 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' have not ruled out a subtler implementation issue. Treat \code{f_c} and the
 #' overall detection rate as exploratory until they are validated further, and see
 #' docs/dating-and-root-inference.md for the full numbers. The function emits the
-#' same short pointer as a message when it is called (use
-#' \code{\link{suppressMessages}} to silence it) and stores it as
+#' same short pointer as a message the first time it is called in an R session
+#' (use \code{\link{suppressMessages}} to silence it) and stores it as
 #' \code{attr(x, "caveat")} on the returned object.
 #'
 #' @inheritParams radf
@@ -222,7 +222,7 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' @export
 radf_recovery <- function(data, minw = NULL, lag = 0, nrep = 1000L, sig_lvl = 95, seed = NULL) {
   caveat <- "Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section."
-  message_glue(caveat)
+  message_once(caveat)
 
   assert_sig_lvl(sig_lvl)
   x <- parse_data(data)

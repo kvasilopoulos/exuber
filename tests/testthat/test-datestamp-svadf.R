@@ -83,3 +83,14 @@ test_that("datestamp(option = 'svadf') has a low false-alarm rate under H0
   ))
   expect_lt(fa, 0.20)
 })
+
+test_that("the SV-ADF caveat is shown once per session", {
+  set.seed(5)
+  r <- radf(cumsum(rnorm(100)))
+  reset_message_once()
+  expect_message(
+    datestamp(r, option = "svadf", min_duration = psy_ds(100)),
+    "Sarkar & Wells"
+  )
+  expect_no_message(datestamp(r, option = "svadf", min_duration = psy_ds(100)))
+})

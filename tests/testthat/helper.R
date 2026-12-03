@@ -9,6 +9,13 @@ options(exuber.parallel = FALSE)
 # getOption("exuber.parallel")
 # getOption("exuber.show_progress")
 
+# message_once() shows each notice once per session; tests that expect one
+# clear the record first
+reset_message_once <- function() {
+  pkgenv <- exuber:::.pkgenv
+  pkgenv$shown <- list()
+}
+
 sim_data_mat <- as.matrix(sim_data)
 
 # not have helpers in interactive mode (take too much to load)

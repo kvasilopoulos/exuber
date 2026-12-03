@@ -90,8 +90,8 @@ transient dip below the boundary is enough to trigger a premature \code{f_c}. We
 have not ruled out a subtler implementation issue. Treat \code{f_c} and the
 overall detection rate as exploratory until they are validated further, and see
 docs/dating-and-root-inference.md for the full numbers. The function emits the
-same short pointer as a message when it is called (use
-\code{\link{suppressMessages}} to silence it) and stores it as
+same short pointer as a message the first time it is called in an R session
+(use \code{\link{suppressMessages}} to silence it) and stores it as
 \code{attr(x, "caveat")} on the returned object.
 }
 

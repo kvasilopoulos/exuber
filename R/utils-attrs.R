@@ -66,7 +66,7 @@ get_caveat <- function(x) {
 # Functions whose validation/source status isn't a clean "clean" (a
 # preprint source, a not-fully-resolved validation gap, ...) set a
 # `caveat` attribute (add_attr(..., caveat = ...)) and emit the same text
-# via message_glue() at call time -- one string, not two copies to keep in
+# via message_once() at call time -- one string, not two copies to keep in
 # sync. print.*_obj methods call this to surface it; the roxygen
 # `@section Caveats:` on the function itself remains the long-form doc.
 #' @importFrom cli cat_line col_yellow symbol

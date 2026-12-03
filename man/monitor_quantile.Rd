@@ -127,8 +127,8 @@ the cases above (\code{n = 100} for QPWY, \code{n = 60} for QPSY), including QPS
 \code{tau = 0.8} and \code{0.9}. The exception is QPSY with \eqn{t_3} innovations at
 \code{tau = 0.9}, which stays at 10\\% when \code{nrep = 99}. A larger \code{nrep} and a
 less extreme \code{tau} help. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
-asymptotic boundary, the function emits a short pointer as a message (see
-\code{\link{suppressMessages}}) and stores it as \code{attr(x, "caveat")}. The
+asymptotic boundary, the function emits a short pointer as a message, once per R
+session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 numbers for both boundaries are in docs/alternative-paradigms.md.
 }
 

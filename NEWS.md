@@ -15,12 +15,12 @@ This release adds new methods from the `docs/` research programme. We checked ea
 * `radf_sign()` and `radf_sign_cv()` implement the sign-based sGSADF of Harvey, Leybourne & Zu (2020), which is invariant to volatility and needs no bootstrap.
 * `ssu_test()` implements the stochastic explosive-coefficient tests of Kurozumi & Nishi (2025): SSU, and GSSU (`type = "gssu"`, the double recursion over window starts). With `union = TRUE` it adds the union of rejections of the paper (UR/GUR) with SADF/GSADF. All critical values come from Table I of the paper.
 * `cusum_test()` implements the retrospective CUSUM tests of Kurozumi & Nishi (2025) (`"cs"`, `"gcs"`) and the two-sided CUSUM-of-squares tests (`"cssq"`, `"gcssq"`).
-* `datestamp(..., option = "svadf")` implements the SV-ADF asymmetric-threshold dating of Sarkar & Wells (2026). We added it as an option of `datestamp()` and not as a separate `radf_svadf()` function. The source is a preprint that has not been peer reviewed. This caveat is shown when the function is called and in the Caveats section of `?datestamp`.
+* `datestamp(..., option = "svadf")` implements the SV-ADF asymmetric-threshold dating of Sarkar & Wells (2026). We added it as an option of `datestamp()` and not as a separate `radf_svadf()` function. The source is a preprint that has not been peer reviewed. This caveat is shown the first time the option is used in an R session and in the Caveats section of `?datestamp`.
 
 ### Dating and root inference
 
 * `dating_pdc()` implements the PDC/KS sequential sample-splitting dating. `type = "wls"` adds the correction of Kurozumi & Skrobotov (2023) for time-varying volatility.
-* `radf_recovery()` and `radf_recovery_cv()` implement the reverse-regression dating of crisis origination and recovery of Phillips & Shi (2014). `f_c` and the overall false-detection rate are exploratory until they are validated further. This is flagged when the function is called and in `?radf_recovery`.
+* `radf_recovery()` and `radf_recovery_cv()` implement the reverse-regression dating of crisis origination and recovery of Phillips & Shi (2014). `f_c` and the overall false-detection rate are exploratory until they are validated further. This is flagged the first time the function is called in an R session and in `?radf_recovery`.
 * `dating_hls()` implements the SSR/BIC single-bubble dating of Harvey, Leybourne & Sollis (2017).
 * `dating_hlw()` implements the two-step SSR/BIC multi-bubble wrapper of Harvey, Leybourne & Whitehouse (2020), including the run-joining rule of the paper for fragmented step-1 detections (`join = 3`; `0` disables it).
 * `dating_knp()` implements the bias-corrected dating of Kejriwal, Nguyen & Perron (2025). The `breaks` argument dates several bubbles at once with the dynamic programme of the paper, which finds the exact global minimizer in `O(breaks * n^2)`.

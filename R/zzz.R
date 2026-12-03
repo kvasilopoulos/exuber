@@ -1,5 +1,6 @@
 .pkgenv <- new.env(parent = emptyenv())
 .pkgenv$crit <- list() # per-session cache of parsed critical-value tables
+.pkgenv$shown <- list() # notices already shown by message_once()
 
 .onLoad <- function(libname, pkgname) {
   op <- options()

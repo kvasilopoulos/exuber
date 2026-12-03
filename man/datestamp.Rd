@@ -89,8 +89,8 @@ variable for the occurrence of exuberance.
 \code{option = "svadf"}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Sarkar & Wells (2026) is a preprint that has not been peer reviewed, which is a
 weaker standard of evidence than for every other source this package
-implements. The function emits the same note as a message when you call it with
-this option. It detects at most one origination and collapse pair per series, as
+implements. The function emits the same note as a message the first time you
+call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 the procedure of the paper does, and it does not find every recurring episode as
 \code{"gsadf"} and \code{"sadf"} do. The paper dates an origination only when
 the statistic stays above the origination threshold for at least two

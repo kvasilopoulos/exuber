@@ -76,7 +76,7 @@ retrieve_crit <- function(x) {
       "yet. Pass `cv` explicitly, e.g. `cv = radf_mc_cv({nr}, lag = {lag})`."
     )
   }
-  message_glue("Using precomputed critical values for `cv`.")
+  message_once("Using precomputed critical values for `cv`.")
   cv
 }
 
