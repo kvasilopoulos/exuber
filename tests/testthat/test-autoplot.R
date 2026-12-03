@@ -19,6 +19,28 @@ test_that("basic", {
   expect_equal(div$layers %>% length(), 1) # no geom_rect
 })
 
+test_that("shade_exceedance fills only inside dated episodes", {
+  p <- autoplot(radf_dta, cv = mc, select_series = "psy1", shade_opt = shade_exceedance())
+  rib <- p$layers[[length(p$layers)]]
+  expect_s3_class(rib$geom, "GeomRibbon")
+  d <- rib$data
+  expect_true(all(d$top >= d$crit, na.rm = TRUE))
+  expect_true(any(d$top > d$crit, na.rm = TRUE))
+
+  # a min_duration that removes every episode leaves no fill
+  p0 <- autoplot(
+    radf_dta,
+    cv = mc,
+    select_series = "psy1",
+    min_duration = 1000,
+    shade_opt = shade_exceedance()
+  )
+  d0 <- p0$layers[[length(p0$layers)]]$data
+  expect_true(all(d0$top == d0$crit, na.rm = TRUE))
+
+  expect_error(autoplot2(radf_dta, cv = mc, shade_opt = shade_exceedance()), "autoplot2")
+})
+
 withr::with_options(
   c(warn = 2),
   test_that("wb", {

@@ -42,6 +42,7 @@ if (getRversion() >= "2.15.1") {
       "Distribution",
       ".",
       "crit",
+      "top",
       "i",
       "id",
       "name",

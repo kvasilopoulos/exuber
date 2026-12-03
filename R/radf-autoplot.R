@@ -17,6 +17,9 @@
 #' @param select_series A vector of column names or numbers that specifies the series to plot.
 #' The order of the series does not change the order used in the plot.
 #' @param shade_opt Shading options, typically set using \code{shade} function.
+#' \code{shade_exceedance()} fills the area between the critical value and the
+#' statistic instead, only within the dated episodes; it works with
+#' \code{autoplot} and not with \code{autoplot2}, which draws no critical value.
 #' @param ... Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
 #' @param include_negative Argument name is deprecated and substituted with `nonrejected`.
@@ -44,6 +47,9 @@
 #'
 #' # Allow for nonrejected series to be plotted
 #' autoplot(rsim_data, nonrejected = TRUE)
+#'
+#' # Fill the area where the statistic exceeds the critical value
+#' autoplot(rsim_data, shade_opt = shade_exceedance())
 #'
 #' # Remove the shading completely (2 ways)
 #' autoplot(rsim_data, shade_opt = NULL)
@@ -140,9 +146,9 @@ autoplot.radf_obj <- function(
   }
 
   dots <- rlang::dots_list(...)
-  plot_data <- augment_join(object, cv, trunc = trunc) %>%
-    filter(id %in% series, sig == sig_lvl, stat == filter_option) %>%
-    pivot_longer(data = ., cols = c("tstat", "crit"), names_to = "tstat_crit")
+  plot_wide <- augment_join(object, cv, trunc = trunc) %>%
+    filter(id %in% series, sig == sig_lvl, stat == filter_option)
+  plot_data <- pivot_longer(plot_wide, cols = c("tstat", "crit"), names_to = "tstat_crit")
   gg <- plot_data %>%
     ggplot(aes(index, value, col = tstat_crit, linewidth = tstat_crit, linetype = tstat_crit)) +
     geom_line() +
@@ -165,7 +171,11 @@ autoplot.radf_obj <- function(
       nonrejected = nonrejected
     )) %>%
       filter(id %in% series)
-    gg <- gg + shade_opt(ds_data, min_duration, is_sb(cv))
+    gg <- if (inherits(shade_opt, "exceedance_shade")) {
+      gg + shade_opt(plot_wide, ds_data, min_duration)
+    } else {
+      gg + shade_opt(ds_data, min_duration, is_sb(cv))
+    }
   }
 
   if (length(series) > 1) {
@@ -199,6 +209,12 @@ autoplot2.radf_obj <- function(
   shade_opt = shade(),
   ...
 ) {
+  if (inherits(shade_opt, "exceedance_shade")) {
+    stop_glue(
+      "shade_exceedance() fills against the critical value, which autoplot2() ",
+      "does not draw; use autoplot() or shade()."
+    )
+  }
   cv <- cv %||% retrieve_crit(object)
   assert_class(cv, "radf_cv")
   snames <- series_names(object)
@@ -361,6 +377,34 @@ shade <- function(
       any_ongoing %NULL% x3
     )
   }
+}
+
+#' @rdname autoplot.radf_obj
+#' @export
+shade_exceedance <- function(fill = "#C44E52", opacity = 0.35, ...) {
+  fn <- function(plot_wide, ds_data, min_duration) {
+    ds_data <- filter(ds_data, Duration >= min_duration)
+    # Fill only inside dated episodes, so that min_duration and the
+    # rejection gate of datestamp() apply as they do for shade().
+    inside <- logical(nrow(plot_wide))
+    for (i in seq_len(nrow(ds_data))) {
+      inside <- inside |
+        (as.character(plot_wide$id) == as.character(ds_data$id[i]) &
+          plot_wide$index >= ds_data$Start[i] &
+          plot_wide$index <= ds_data$End[i])
+    }
+    plot_wide$top <- ifelse(inside, pmax(plot_wide$tstat, plot_wide$crit), plot_wide$crit)
+    geom_ribbon(
+      data = plot_wide,
+      aes(x = index, ymin = crit, ymax = top),
+      inherit.aes = FALSE,
+      fill = fill,
+      alpha = opacity,
+      na.rm = TRUE,
+      ...
+    )
+  }
+  structure(fn, class = c("exceedance_shade", "function"))
 }
 
 # Rectangles marking each series' leading/trailing NA-padded region (an

@@ -4,6 +4,7 @@
 \alias{autoplot.radf_obj}
 \alias{autoplot2.radf_obj}
 \alias{shade}
+\alias{shade_exceedance}
 \title{Plotting \code{radf} models}
 \usage{
 \method{autoplot}{radf_obj}(
@@ -40,6 +41,8 @@ shade(
   opacity = 0.3,
   ...
 )
+
+shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
 }
 \arguments{
 \item{object}{An object of class \code{obj}.}
@@ -63,7 +66,10 @@ The order of the series does not change the order used in the plot.}
 at the level set by \code{sig_lvl}. A series that does not reject is drawn
 without shading, because \code{\link{datestamp}} gives it no episodes.}
 
-\item{shade_opt}{Shading options, typically set using \code{shade} function.}
+\item{shade_opt}{Shading options, typically set using \code{shade} function.
+\code{shade_exceedance()} fills the area between the critical value and the
+statistic instead, only within the dated episodes; it works with
+\code{autoplot} and not with \code{autoplot2}, which draws no critical value.}
 
 \item{trunc}{Whether to remove the period of the minimum window from the plot (default = TRUE).}
 
@@ -107,6 +113,9 @@ autoplot(rsim_data, shade_opt = shade(fill = "pink", opacity = 0.5))
 
 # Allow for nonrejected series to be plotted
 autoplot(rsim_data, nonrejected = TRUE)
+
+# Fill the area where the statistic exceeds the critical value
+autoplot(rsim_data, shade_opt = shade_exceedance())
 
 # Remove the shading completely (2 ways)
 autoplot(rsim_data, shade_opt = NULL)

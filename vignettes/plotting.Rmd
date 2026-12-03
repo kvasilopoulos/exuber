@@ -72,6 +72,12 @@ autoplot(est, cv, select_series = "psy2",
          shade_opt = shade(fill = "pink", opacity = 0.3))
 ```
 
+`shade_exceedance()` replaces the shaded bands with a fill between the critical value and the statistic, so the plot shows how far the statistic rises above the critical value during each episode. Like `shade()`, it fills only the dated episodes and respects `min_duration`:
+
+```{r autoplot-exceedance, fig.height = 3}
+autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
+```
+
 `autoplot2()` draws the series itself instead of the statistic, with the same shading. This is often easier to read for a non-technical audience. The method for `datestamp()` objects reduces each series to its episodes:
 
 ```{r autoplot2, fig.height = 3}
