@@ -31,7 +31,7 @@ Description: Testing for and dating periods of explosive
     bubble processes. Details can be found in Vasilopoulos et al. (2022)
     <doi:10.18637/jss.v103.i10>.
 License: GPL-3
-URL: https://kvasilopoulos.github.io/exuber/, https://github.com/kvasilopoulos/exuber
+URL: https://exuber.kvasilopoulos.com, https://github.com/kvasilopoulos/exuber
 BugReports: https://github.com/kvasilopoulos/exuber/issues
 Depends:
     R (>= 4.0)
