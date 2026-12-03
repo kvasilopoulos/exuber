@@ -52,7 +52,7 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
 
 Useful links:
 
-- <https://kvasilopoulos.github.io/exuber/>
+- https://exuber.kvasilopoulos.com
 
 - <https://github.com/kvasilopoulos/exuber>
 

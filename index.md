@@ -324,5 +324,5 @@ citation("exuber")
 
 Please note that the ‘exuber’ project is released with a [Contributor
 Code of
-Conduct](https://kvasilopoulos.github.io/exuber/CODE_OF_CONDUCT). By
-contributing to this project, you agree to abide by its terms.
+Conduct](https://github.com/kvasilopoulos/exuber/blob/main/.github/CODE_OF_CONDUCT.md).
+By contributing to this project, you agree to abide by its terms.
