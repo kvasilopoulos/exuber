@@ -46,7 +46,7 @@ numbers. Default: NA
 \seealso{
 Useful links:
 \itemize{
-  \item \Rl{https://exuber.kvasilopoulos.com}
+  \item \url{https://exuber.kvasilopoulos.com}
   \item \url{https://github.com/kvasilopoulos/exuber}
   \item Report bugs at \url{https://github.com/kvasilopoulos/exuber/issues}
 }

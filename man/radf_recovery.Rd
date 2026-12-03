@@ -10,7 +10,8 @@ radf_recovery(
   lag = 0,
   nrep = 1000L,
   sig_lvl = 95,
-  seed = NULL
+  seed = NULL,
+  min_duration = 0L
 )
 }
 \arguments{
@@ -35,11 +36,14 @@ the function returns \code{NA} for them with a warning.}
 \item{sig_lvl}{Significance level, one of \code{90}, \code{95}, \code{99}.}
 
 \item{seed}{Optional seed for the Monte Carlo draws.}
+
+\item{min_duration}{Minimum number of consecutive periods above the boundary for
+a run to count as an episode. The default \code{0} keeps every run. See Details.}
 }
 \value{
 An object of class \code{radf_recovery_obj}: a list with \code{f_c} and
 \code{f_r} (the estimated dates, \code{NA} if not identified), \code{detected}
-(logical, whether an up-crossing was found at all) and \code{censored} (logical,
+(logical, whether the series was dated at all) and \code{censored} (logical,
 whether \code{f_c} is left-censored by the start of the reverse-time sample).
 }
 \description{
@@ -61,6 +65,22 @@ up-crossing. If no up-crossing is found, neither date is identified (\code{NA},
 occurs before the reverse-time sample ends, \code{f_c} is \code{NA} and
 \code{censored = TRUE}, which means that the crisis origination predates the
 observed sample.
+
+A series is dated only when the GSADF statistic of the reversed series exceeds
+its critical value from \code{\link{radf_recovery_cv}}. The date-by-date
+boundary is a pointwise critical value, so a random walk crosses it somewhere in
+the sample far more often than the nominal level (about 29\\% of the time at
+n = 100 and the 95\\% level, the same rate as the forward boundary of
+\code{\link{radf_mc_cv}}). Requiring the sample-wide test to reject first brings
+the false-detection rate back to the nominal level, in the same way as
+\code{\link{datestamp}} gives no episodes to a series that does not reject.
+
+\code{min_duration} is the minimum duration \eqn{L_T} that Phillips & Shi
+(2014, eq. 5-6) take from Phillips, Shi & Yu: a run of exceedances shorter than
+\code{min_duration} periods is treated as noise and skipped, and the dates come
+from the first run that lasts long enough. The default \code{0} applies the
+crossing rule of eq. 8-9 literally. \code{\link{psy_ds}} gives the usual
+choice, \eqn{\log(T)} rounded.
 }
 \note{
 The function returns its own class and not \code{radf_obj}, so it does not work
@@ -74,32 +94,27 @@ the shared pipeline and which do not.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-\strong{Validation status (2026-08-10).} \code{f_r} (the recovery date)
-validates well against synthetic collapse-then-recovery data. Its bias is in the
-same range as in the Monte Carlo study of the paper, a few observations early.
-\code{f_c} (the crisis origination date) shows a materially larger residual bias
-in Monte Carlo checks. The empirical false-detection rate under a pure
-random-walk null (n = 100, minw = 20, 95\\% level) is around 29\\%, which is higher
-than the comparable numbers for the forward tests elsewhere in this package. We
-found and fixed one artifact of the synthetic process during validation, where a
-level jump at a regime boundary produced a spurious spike. The remaining bias in
-\code{f_c} and the elevated false-detection rate are not fully explained. They
-may be genuine finite-sample noise from the literal first-down-crossing rule of
-the paper. The \code{inf} in its eq. 9 has no persistence requirement, so a
-transient dip below the boundary is enough to trigger a premature \code{f_c}. We
-have not ruled out a subtler implementation issue. Treat \code{f_c} and the
-overall detection rate as exploratory until they are validated further, and see
-docs/dating-and-root-inference.md for the full numbers. The function emits the
-same short pointer as a message the first time it is called in an R session
-(use \code{\link{suppressMessages}} to silence it) and stores it as
-\code{attr(x, "caveat")} on the returned object.
+\strong{Validation status (2026-12-03).} On synthetic
+collapse-then-recovery data (n = 100, 40 series) the recovery date \code{f_r}
+has a bias of a few observations, in line with the Monte Carlo study of the
+paper. With \code{min_duration = 0} the crisis origination date \code{f_c} is
+biased late, by 14 observations on average. A short run of exceedances caused
+by noise in the recovery segment counts as the first up-crossing, and the down
+crossing that ends it then falls inside the recovery period. With
+\code{min_duration = psy_ds(n)} the mean bias of \code{f_c} is under two
+observations and its mean absolute error falls from 19 to 8, close to that of
+\code{f_r}. The function emits a short pointer to this section as a message
+the first time it is called with \code{min_duration = 0} in an R session (use
+\code{\link{suppressMessages}} to silence it) and stores it as
+\code{attr(x, "caveat")} on the returned object. See
+docs/dating-and-root-inference.md for the full numbers.
 }
 
 \examples{
 \donttest{
 # The expansion, bubble, collapse and recovery process of sim_ps1()
 y <- sim_ps1(n = 100, seed = 1)
-res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)
+res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))
 print(res)
 
 # Plot the series with the estimated collapse (f_c) and recovery (f_r) points

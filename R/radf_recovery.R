@@ -69,8 +69,9 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 
   n_minw <- n - minw - lag
   badf_crit <- results[1:n_minw, ]
+  gsadf_crit <- results[n_minw + 3, ]
 
-  list(badf = badf_crit) %>%
+  list(badf = badf_crit, gsadf = gsadf_crit) %>%
     add_attr(
       index = 1:n,
       method = "Monte Carlo (reverse)",
@@ -95,18 +96,21 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 #'
 #' @inheritParams radf_mc_cv
 #'
-#' @return A list of class \code{radf_cv} with a single element, \code{bsadf_cv}. It
-#' is a matrix of critical values (columns \code{90\%}, \code{95\%}, \code{99\%})
-#' with one row for each reverse-time position, aligned in the same way as the
-#' \code{bsadf_cv} of \code{\link{radf_mc_cv}} is aligned to \code{radf()$bsadf}.
+#' @return A list of class \code{radf_cv} with two elements. \code{gsadf_cv} is a
+#' named vector of critical values (\code{90\%}, \code{95\%}, \code{99\%}) for the
+#' GSADF statistic of the reversed series, which \code{\link{radf_recovery}} uses
+#' to decide whether a series is dated at all. \code{bsadf_cv} is a matrix of
+#' critical values with the same columns and one row for each reverse-time
+#' position, aligned in the same way as the \code{bsadf_cv} of
+#' \code{\link{radf_mc_cv}} is aligned to \code{radf()$bsadf}.
 #'
 #' @note \code{print()} and \code{tidy()} are not yet implemented for the class of
 #' this object. \code{recovery_cv} has no \code{tidy_radf_cv} method. The objects
 #' from \code{radf_sign_cv()} and \code{radf_tt_cv()} fall back to the method of
-#' \code{mc_cv}, but that fallback does not apply here, because this object carries
-#' only \code{bsadf_cv} and not the \code{adf_cv}, \code{sadf_cv} and
-#' \code{gsadf_cv} fields that the method expects. Inspect \code{cv$bsadf_cv}
-#' directly. Calling \code{print(cv)} or \code{tidy(cv)} currently gives an error.
+#' \code{mc_cv}, but that fallback does not apply here, because this object has no
+#' \code{adf_cv} and \code{sadf_cv} fields. Inspect \code{cv$gsadf_cv} and
+#' \code{cv$bsadf_cv} directly. Calling \code{print(cv)} or \code{tidy(cv)}
+#' currently gives an error.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
@@ -132,8 +136,9 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
     apply(1, quantile, probs = pcnt) %>%
     t()
   colnames(bsadf_crit) <- paste0(pcnt * 100, "%")
+  gsadf_crit <- quantile(results$gsadf, probs = pcnt)
 
-  list(bsadf_cv = bsadf_crit) %>%
+  list(gsadf_cv = gsadf_crit, bsadf_cv = bsadf_crit) %>%
     inherit_attrs(results) %>%
     add_class("radf_cv", "recovery_cv")
 }
@@ -159,38 +164,51 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' \code{censored = TRUE}, which means that the crisis origination predates the
 #' observed sample.
 #'
+#' A series is dated only when the GSADF statistic of the reversed series exceeds
+#' its critical value from \code{\link{radf_recovery_cv}}. The date-by-date
+#' boundary is a pointwise critical value, so a random walk crosses it somewhere in
+#' the sample far more often than the nominal level (about 29\% of the time at
+#' n = 100 and the 95\% level, the same rate as the forward boundary of
+#' \code{\link{radf_mc_cv}}). Requiring the sample-wide test to reject first brings
+#' the false-detection rate back to the nominal level, in the same way as
+#' \code{\link{datestamp}} gives no episodes to a series that does not reject.
+#'
+#' \code{min_duration} is the minimum duration \eqn{L_T} that Phillips & Shi
+#' (2014, eq. 5-6) take from Phillips, Shi & Yu: a run of exceedances shorter than
+#' \code{min_duration} periods is treated as noise and skipped, and the dates come
+#' from the first run that lasts long enough. The default \code{0} applies the
+#' crossing rule of eq. 8-9 literally. \code{\link{psy_ds}} gives the usual
+#' choice, \eqn{\log(T)} rounded.
+#'
 #' @section Caveats:
 #' `r lifecycle::badge("experimental")`
 #'
-#' \strong{Validation status (2026-08-10).} \code{f_r} (the recovery date)
-#' validates well against synthetic collapse-then-recovery data. Its bias is in the
-#' same range as in the Monte Carlo study of the paper, a few observations early.
-#' \code{f_c} (the crisis origination date) shows a materially larger residual bias
-#' in Monte Carlo checks. The empirical false-detection rate under a pure
-#' random-walk null (n = 100, minw = 20, 95\% level) is around 29\%, which is higher
-#' than the comparable numbers for the forward tests elsewhere in this package. We
-#' found and fixed one artifact of the synthetic process during validation, where a
-#' level jump at a regime boundary produced a spurious spike. The remaining bias in
-#' \code{f_c} and the elevated false-detection rate are not fully explained. They
-#' may be genuine finite-sample noise from the literal first-down-crossing rule of
-#' the paper. The \code{inf} in its eq. 9 has no persistence requirement, so a
-#' transient dip below the boundary is enough to trigger a premature \code{f_c}. We
-#' have not ruled out a subtler implementation issue. Treat \code{f_c} and the
-#' overall detection rate as exploratory until they are validated further, and see
-#' docs/dating-and-root-inference.md for the full numbers. The function emits the
-#' same short pointer as a message the first time it is called in an R session
-#' (use \code{\link{suppressMessages}} to silence it) and stores it as
-#' \code{attr(x, "caveat")} on the returned object.
+#' \strong{Validation status (2026-12-03).} On synthetic
+#' collapse-then-recovery data (n = 100, 40 series) the recovery date \code{f_r}
+#' has a bias of a few observations, in line with the Monte Carlo study of the
+#' paper. With \code{min_duration = 0} the crisis origination date \code{f_c} is
+#' biased late, by 14 observations on average. A short run of exceedances caused
+#' by noise in the recovery segment counts as the first up-crossing, and the down
+#' crossing that ends it then falls inside the recovery period. With
+#' \code{min_duration = psy_ds(n)} the mean bias of \code{f_c} is under two
+#' observations and its mean absolute error falls from 19 to 8, close to that of
+#' \code{f_r}. The function emits a short pointer to this section as a message
+#' the first time it is called with \code{min_duration = 0} in an R session (use
+#' \code{\link{suppressMessages}} to silence it) and stores it as
+#' \code{attr(x, "caveat")} on the returned object. See
+#' docs/dating-and-root-inference.md for the full numbers.
 #'
 #' @inheritParams radf
 #' @param nrep Number of Monte Carlo replications for the critical value in
 #' \code{\link{radf_recovery_cv}}.
 #' @param sig_lvl Significance level, one of \code{90}, \code{95}, \code{99}.
 #' @param seed Optional seed for the Monte Carlo draws.
+#' @param min_duration Minimum number of consecutive periods above the boundary for
+#' a run to count as an episode. The default \code{0} keeps every run. See Details.
 #'
 #' @return An object of class \code{radf_recovery_obj}: a list with \code{f_c} and
 #' \code{f_r} (the estimated dates, \code{NA} if not identified), \code{detected}
-#' (logical, whether an up-crossing was found at all) and \code{censored} (logical,
+#' (logical, whether the series was dated at all) and \code{censored} (logical,
 #' whether \code{f_c} is left-censored by the start of the reverse-time sample).
 #'
 #' @references Phillips, P. C. B., & Shi, S. (2014). Financial Bubble
@@ -211,7 +229,7 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' \donttest{
 #' # The expansion, bubble, collapse and recovery process of sim_ps1()
 #' y <- sim_ps1(n = 100, seed = 1)
-#' res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)
+#' res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))
 #' print(res)
 #'
 #' # Plot the series with the estimated collapse (f_c) and recovery (f_r) points
@@ -220,9 +238,21 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #'
 #' @family dating
 #' @export
-radf_recovery <- function(data, minw = NULL, lag = 0, nrep = 1000L, sig_lvl = 95, seed = NULL) {
-  caveat <- "Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section."
-  message_once(caveat)
+radf_recovery <- function(
+  data,
+  minw = NULL,
+  lag = 0,
+  nrep = 1000L,
+  sig_lvl = 95,
+  seed = NULL,
+  min_duration = 0L
+) {
+  assert_positive_int(min_duration, strictly = FALSE)
+  caveat <- NULL
+  if (min_duration == 0) {
+    caveat <- "With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section."
+    message_once(caveat)
+  }
 
   assert_sig_lvl(sig_lvl)
   x <- parse_data(data)
@@ -245,20 +275,22 @@ radf_recovery <- function(data, minw = NULL, lag = 0, nrep = 1000L, sig_lvl = 95
   detected <- censored <- setNames(rep(FALSE, nc), snames)
 
   for (j in seq_len(nc)) {
+    # without a rejection over the whole reversed sample the crossings are chance
+    if (rev_fit$gsadf[j] <= cv$gsadf_cv[lvl_lab]) {
+      next
+    }
     exceed <- rev_fit$bsadf[, j] > cv$bsadf_cv[, lvl_lab]
-    g_e <- which(exceed)[1L]
-    if (is.na(g_e)) {
+    runs <- rle(exceed)
+    ends <- cumsum(runs$lengths)
+    first <- which(runs$values & runs$lengths >= max(min_duration, 1L))[1L]
+    if (is.na(first)) {
       next
     }
     detected[j] <- TRUE
 
-    after <- which(!exceed[g_e:length(exceed)])
-    if (length(after) == 0L) {
-      g_c <- length(exceed) + 1L
-      censored[j] <- TRUE
-    } else {
-      g_c <- g_e + after[1L] - 1L
-    }
+    g_e <- ends[first] - runs$lengths[first] + 1L
+    g_c <- ends[first] + 1L
+    censored[j] <- g_c > length(exceed)
 
     rev_pos_e <- g_e + zadj
     rev_pos_c <- min(g_c + zadj, n)
@@ -293,6 +325,7 @@ radf_recovery <- function(data, minw = NULL, lag = 0, nrep = 1000L, sig_lvl = 95
       lag = lag,
       n = n,
       sig_lvl = sig_lvl,
+      min_duration = min_duration,
       iter = nrep,
       caveat = caveat,
       mat = x

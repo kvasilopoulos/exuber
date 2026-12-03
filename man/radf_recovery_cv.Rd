@@ -26,10 +26,13 @@ same seed.}
 regression, as in \code{\link{radf}}.}
 }
 \value{
-A list of class \code{radf_cv} with a single element, \code{bsadf_cv}. It
-is a matrix of critical values (columns \code{90\%}, \code{95\%}, \code{99\%})
-with one row for each reverse-time position, aligned in the same way as the
-\code{bsadf_cv} of \code{\link{radf_mc_cv}} is aligned to \code{radf()$bsadf}.
+A list of class \code{radf_cv} with two elements. \code{gsadf_cv} is a
+named vector of critical values (\code{90\%}, \code{95\%}, \code{99\%}) for the
+GSADF statistic of the reversed series, which \code{\link{radf_recovery}} uses
+to decide whether a series is dated at all. \code{bsadf_cv} is a matrix of
+critical values with the same columns and one row for each reverse-time
+position, aligned in the same way as the \code{bsadf_cv} of
+\code{\link{radf_mc_cv}} is aligned to \code{radf()$bsadf}.
 }
 \description{
 Computes critical values for the reverse-regression BSADF statistic that
@@ -44,10 +47,10 @@ endogeneity that has no analogue in the forward regression (see the Details of
 \code{print()} and \code{tidy()} are not yet implemented for the class of
 this object. \code{recovery_cv} has no \code{tidy_radf_cv} method. The objects
 from \code{radf_sign_cv()} and \code{radf_tt_cv()} fall back to the method of
-\code{mc_cv}, but that fallback does not apply here, because this object carries
-only \code{bsadf_cv} and not the \code{adf_cv}, \code{sadf_cv} and
-\code{gsadf_cv} fields that the method expects. Inspect \code{cv$bsadf_cv}
-directly. Calling \code{print(cv)} or \code{tidy(cv)} currently gives an error.
+\code{mc_cv}, but that fallback does not apply here, because this object has no
+\code{adf_cv} and \code{sadf_cv} fields. Inspect \code{cv$gsadf_cv} and
+\code{cv$bsadf_cv} directly. Calling \code{print(cv)} or \code{tidy(cv)}
+currently gives an error.
 }
 \section{Status}{
 

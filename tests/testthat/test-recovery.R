@@ -7,6 +7,8 @@ test_that("radf_recovery_cv runs end to end and returns a well-formed object", {
   expect_true(is.matrix(cv$bsadf_cv))
   expect_equal(nrow(cv$bsadf_cv), 80)
   expect_equal(colnames(cv$bsadf_cv), c("90%", "95%", "99%"))
+  expect_equal(names(cv$gsadf_cv), c("90%", "95%", "99%"))
+  expect_true(all(cv$gsadf_cv >= cv$bsadf_cv[nrow(cv$bsadf_cv), ] - 1e-8))
 })
 
 test_that("radf_recovery runs end to end and returns a well-formed object", {
@@ -67,8 +69,8 @@ test_that("radf_recovery detects a genuine collapse-then-recovery episode
   expect_gt(mean(detected), 0.3)
 })
 
-test_that("radf_recovery false-detection rate under pure H0 is not wildly
-  inflated (loose bound, descriptive Monte Carlo check)", {
+test_that("radf_recovery false-detection rate under pure H0 stays near the
+  nominal level, because dating requires the reverse GSADF to reject", {
   skip_on_cran()
   run_null <- function(seed) {
     set.seed(seed)
@@ -77,5 +79,39 @@ test_that("radf_recovery false-detection rate under pure H0 is not wildly
     out$detected[["series1"]]
   }
   rate <- mean(sapply(1:30, run_null))
-  expect_true(rate <= 0.5)
+  expect_true(rate <= 0.2)
+})
+
+test_that("min_duration skips short noise runs and moves f_c towards the
+  true collapse date", {
+  skip_on_cran()
+  f_c_err <- function(seed, min_duration) {
+    set.seed(seed)
+    n1 <- 40
+    n2 <- 25
+    n3 <- 35
+    expansion <- 100 * 1.03^(1:n1) + cumsum(rnorm(n1))
+    target <- expansion[n1] * 0.5
+    collapse <- numeric(n2)
+    collapse[1] <- expansion[n1] + rnorm(1)
+    for (k in 2:n2) {
+      collapse[k] <- target + 0.9 * (collapse[k - 1] - target) + rnorm(1)
+    }
+    y <- c(expansion, collapse, collapse[n2] + cumsum(rnorm(n3)) + (1:n3) * 0.5)
+    out <- suppressMessages(
+      radf_recovery(y, minw = 20, nrep = 100, seed = 1, min_duration = min_duration)
+    )
+    abs(out$f_c[["series1"]] - n1)
+  }
+  err0 <- sapply(1:12, f_c_err, min_duration = 0)
+  err5 <- sapply(1:12, f_c_err, min_duration = psy_ds(100))
+  expect_lt(mean(err5, na.rm = TRUE), mean(err0, na.rm = TRUE))
+})
+
+test_that("radf_recovery only emits the caveat for the literal crossing rule", {
+  reset_message_once()
+  y <- cumsum(rnorm(100))
+  expect_message(radf_recovery(y, minw = 20, nrep = 20, seed = 1), "min_duration = 0")
+  expect_silent(out <- radf_recovery(y, minw = 20, nrep = 20, seed = 1, min_duration = 5))
+  expect_null(attr(out, "caveat"))
 })
