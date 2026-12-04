@@ -18,7 +18,8 @@ radf_recovery(
   lag = 0,
   nrep = 1000L,
   sig_lvl = 95,
-  seed = NULL
+  seed = NULL,
+  min_duration = 0L
 )
 ```
 
@@ -59,12 +60,17 @@ radf_recovery(
 
   Optional seed for the Monte Carlo draws.
 
+- min_duration:
+
+  Minimum number of consecutive periods above the boundary for a run to
+  count as an episode. The default `0` keeps every run. See Details.
+
 ## Value
 
 An object of class `radf_recovery_obj`: a list with `f_c` and `f_r` (the
 estimated dates, `NA` if not identified), `detected` (logical, whether
-an up-crossing was found at all) and `censored` (logical, whether `f_c`
-is left-censored by the start of the reverse-time sample).
+the series was dated at all) and `censored` (logical, whether `f_c` is
+left-censored by the start of the reverse-time sample).
 
 ## Details
 
@@ -79,6 +85,26 @@ neither date is identified (`NA`, `detected = FALSE`). If an up-crossing
 is found but no later down-crossing occurs before the reverse-time
 sample ends, `f_c` is `NA` and `censored = TRUE`, which means that the
 crisis origination predates the observed sample.
+
+A series is dated only when the GSADF statistic of the reversed series
+exceeds its critical value from
+[`radf_recovery_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md).
+The date-by-date boundary is a pointwise critical value, so a random
+walk crosses it somewhere in the sample far more often than the nominal
+level (about 29\\ n = 100 and the 95\\
+[`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)).
+Requiring the sample-wide test to reject first brings the
+false-detection rate back to the nominal level, in the same way as
+[`datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+gives no episodes to a series that does not reject.
+
+`min_duration` is the minimum duration \\L_T\\ that Phillips & Shi
+(2014, eq. 5-6) take from Phillips, Shi & Yu: a run of exceedances
+shorter than `min_duration` periods is treated as noise and skipped, and
+the dates come from the first run that lasts long enough. The default
+`0` applies the crossing rule of eq. 8-9 literally.
+[`psy_ds`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md)
+gives the usual choice, \\\log(T)\\ rounded.
 
 ## Note
 
@@ -96,26 +122,20 @@ for which functions fit the shared pipeline and which do not.
 
 **\[experimental\]**
 
-**Validation status (2026-08-10).** `f_r` (the recovery date) validates
-well against synthetic collapse-then-recovery data. Its bias is in the
-same range as in the Monte Carlo study of the paper, a few observations
-early. `f_c` (the crisis origination date) shows a materially larger
-residual bias in Monte Carlo checks. The empirical false-detection rate
-under a pure random-walk null (n = 100, minw = 20, 95\\ than the
-comparable numbers for the forward tests elsewhere in this package. We
-found and fixed one artifact of the synthetic process during validation,
-where a level jump at a regime boundary produced a spurious spike. The
-remaining bias in `f_c` and the elevated false-detection rate are not
-fully explained. They may be genuine finite-sample noise from the
-literal first-down-crossing rule of the paper. The `inf` in its eq. 9
-has no persistence requirement, so a transient dip below the boundary is
-enough to trigger a premature `f_c`. We have not ruled out a subtler
-implementation issue. Treat `f_c` and the overall detection rate as
-exploratory until they are validated further, and see
-docs/dating-and-root-inference.md for the full numbers. The function
-emits the same short pointer as a message when it is called (use
-[`suppressMessages`](https://rdrr.io/r/base/message.html) to silence it)
-and stores it as `attr(x, "caveat")` on the returned object.
+**Validation status (2026-12-03).** On synthetic collapse-then-recovery
+data (n = 100, 40 series) the recovery date `f_r` has a bias of a few
+observations, in line with the Monte Carlo study of the paper. With
+`min_duration = 0` the crisis origination date `f_c` is biased late, by
+14 observations on average. A short run of exceedances caused by noise
+in the recovery segment counts as the first up-crossing, and the down
+crossing that ends it then falls inside the recovery period. With
+`min_duration = psy_ds(n)` the mean bias of `f_c` is under two
+observations and its mean absolute error falls from 19 to 8, close to
+that of `f_r`. The function emits a short pointer to this section as a
+message the first time it is called with `min_duration = 0` in an R
+session (use [`suppressMessages`](https://rdrr.io/r/base/message.html)
+to silence it) and stores it as `attr(x, "caveat")` on the returned
+object. See docs/dating-and-root-inference.md for the full numbers.
 
 ## References
 
@@ -142,13 +162,10 @@ Other dating:
 # \donttest{
 # The expansion, bubble, collapse and recovery process of sim_ps1()
 y <- sim_ps1(n = 100, seed = 1)
-res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)
-#> Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.
+res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))
 print(res)
 #> 
 #> ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────
-#> 
-#> ℹ Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.
 #> 
 #>    series  f_c  f_r  detected  censored
 #>   series1   57   67      TRUE     FALSE

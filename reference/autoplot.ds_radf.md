@@ -25,7 +25,13 @@ autoplot(object, trunc = TRUE, ...)
 
 - ...:
 
-  Further arguments passed to methods. Not used.
+  Further arguments passed to the segment layer: `col` (the colour of
+  the episodes with a positive `Signal`, default "grey75"),
+  `col_negative` (episodes with a negative `Signal`), `col_ongoing`
+  (episodes still running at the end of the sample), `col_peak` (the
+  colour of a marker at the `Peak` of each episode; `NULL`, the default,
+  draws no marker, and a panel has no `Peak`) and `linewidth` (the
+  thickness of the bars, default 3).
 
 ## Value
 
@@ -41,7 +47,8 @@ sim_data_wdate %>%
   datestamp() %>%
   autoplot()
 #> Using `date` as index variable.
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+#> Using precomputed critical values for `cv`.
+
 
 # Change the colour manually
 sim_data_wdate %>%
@@ -50,6 +57,14 @@ sim_data_wdate %>%
   autoplot() +
   ggplot2::scale_colour_manual(values = rep("black", 4))
 #> Using `date` as index variable.
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
+
+# Mark the peak of each episode
+sim_data_wdate %>%
+  radf() %>%
+  datestamp() %>%
+  autoplot(col_peak = "black")
+#> Using `date` as index variable.
+
 # }
 ```

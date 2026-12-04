@@ -49,9 +49,13 @@ radf_recovery_cv(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 
 ## Value
 
-A list of class `radf_cv` with a single element, `bsadf_cv`. It is a
-matrix of critical values (columns `90%`, `95%`, `99%`) with one row for
-each reverse-time position, aligned in the same way as the `bsadf_cv` of
+A list of class `radf_cv` with two elements. `gsadf_cv` is a named
+vector of critical values (`90%`, `95%`, `99%`) for the GSADF statistic
+of the reversed series, which
+[`radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)
+uses to decide whether a series is dated at all. `bsadf_cv` is a matrix
+of critical values with the same columns and one row for each
+reverse-time position, aligned in the same way as the `bsadf_cv` of
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
 is aligned to `radf()$bsadf`.
 
@@ -65,10 +69,9 @@ implemented for the class of this object. `recovery_cv` has no
 and
 [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
 fall back to the method of `mc_cv`, but that fallback does not apply
-here, because this object carries only `bsadf_cv` and not the `adf_cv`,
-`sadf_cv` and `gsadf_cv` fields that the method expects. Inspect
-`cv$bsadf_cv` directly. Calling `print(cv)` or `tidy(cv)` currently
-gives an error.
+here, because this object has no `adf_cv` and `sadf_cv` fields. Inspect
+`cv$gsadf_cv` and `cv$bsadf_cv` directly. Calling `print(cv)` or
+`tidy(cv)` currently gives an error.
 
 ## Status
 

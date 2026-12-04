@@ -39,7 +39,7 @@ res
 #> 
 #> ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────
 #> 
-#> ℹ Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.
+#> ℹ With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section.
 #> 
 #>    series  f_c  f_r  detected  censored
 #>   series1   57   67      TRUE     FALSE
@@ -56,11 +56,13 @@ they are validated further (see the Caveats section of
 The ordering of the dates is reliable, but the calibration of false
 alarms is not yet.
 
-## `datestamp(option = "svadf")`: a preprint
+## `datestamp(option = "svadf")`: theory not yet peer reviewed
 
-This option implements Sarkar & Wells (2026), an arXiv preprint that has
-not been peer reviewed. Every other paper implemented in the package has
-been, so the evidence behind this method is weaker. Its statistic is the
+This option implements Sarkar & Wells (2026), published in *Frontiers of
+Mathematical Finance*. The asymptotic theory the paper relies on is in a
+companion paper that is still an arXiv preprint and has not been peer
+reviewed. Every other method in the package rests on peer-reviewed
+theory, so the evidence behind this one is weaker. Its statistic is the
 `badf` sequence that
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
 already computes, compared against two closed-form thresholds that
@@ -76,7 +78,7 @@ datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 #> 
 #> ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
 #> 
-#> ℹ Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.
+#> ℹ Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
 #> psy1 :
 #>   Start Peak End Duration   Signal Ongoing

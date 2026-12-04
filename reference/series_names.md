@@ -60,7 +60,7 @@ tidy(rfd)
 #> 4 Bubble D -1.95  1.11  1.34
 #> 5 Bubble E -5.15  3.93 11.0 
 autoplot(rfd)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 # }
 
 # Simulate bubble processes

@@ -43,6 +43,8 @@ shade(
   opacity = 0.3,
   ...
 )
+
+shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
 ```
 
 ## Arguments
@@ -90,6 +92,9 @@ shade(
 - shade_opt:
 
   Shading options, typically set using `shade` function.
+  `shade_exceedance()` fills the area between the critical value and the
+  statistic instead, only within the dated episodes; it works with
+  `autoplot` and not with `autoplot2`, which draws no critical value.
 
 - trunc:
 
@@ -142,31 +147,35 @@ rsim_data <- radf(sim_data_wdate)
 #> Using `date` as index variable.
 
 autoplot(rsim_data)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Modify facet_wrap options through ellipsis
 autoplot(rsim_data, scales = "free_y", dir = "v")
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Modify the shading options
 autoplot(rsim_data, shade_opt = shade(fill = "pink", opacity = 0.5))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Allow for nonrejected series to be plotted
 autoplot(rsim_data, nonrejected = TRUE)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
+
+# Fill the area where the statistic exceeds the critical value
+autoplot(rsim_data, shade_opt = shade_exceedance())
+
 
 # Remove the shading completely (2 ways)
 autoplot(rsim_data, shade_opt = NULL)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 autoplot(rsim_data, shade_opt = shade(opacity = 0))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Plot only the series with the shading options
 autoplot2(rsim_data)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 autoplot2(rsim_data, trunc = FALSE) # keep the minw period
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # We will need ggplot2 from here on out
 library(ggplot2)
@@ -176,28 +185,34 @@ autoplot(rsim_data) +
   scale_color_manual(values = c("black", "black")) +
   scale_linewidth_manual(values = c(0.9, 1)) +
   scale_linetype_manual(values = c("solid", "solid"))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+#> Scale for colour is already present.
+#> Adding another scale for colour, which will replace the existing scale.
+#> Scale for linewidth is already present.
+#> Adding another scale for linewidth, which will replace the existing scale.
+#> Scale for linetype is already present.
+#> Adding another scale for linetype, which will replace the existing scale.
+
 
 # Change names through labeller (first way)
 custom_labels <- c("psy1" = "new_name_for_psy1", "psy2" = "new_name_for_psy2")
 autoplot(rsim_data, labeller = labeller(.default = label_value, id = as_labeller(custom_labels)))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Change names through labeller (second way)
 custom_labels2 <- series_names(rsim_data)
 names(custom_labels2) <- custom_labels2
 custom_labels2[c(3, 5)] <- c("Evans", "Blanchard")
 autoplot(rsim_data, labeller = labeller(id = custom_labels2))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Or change names before plotting
 series_names(rsim_data) <- LETTERS[1:5]
 autoplot(rsim_data)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 
 # Change Theme options
 autoplot(rsim_data) +
   theme(legend.position = "right")
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+
 # }
 ```

@@ -155,9 +155,10 @@ between 4.5 and 6.5\\ the cases above (`n = 100` for QPWY, `n = 60` for
 QPSY), including QPSY at `tau = 0.8` and `0.9`. The exception is QPSY
 with \\t_3\\ innovations at `tau = 0.9`, which stays at 10\\ less
 extreme `tau` help. For `type = "qpsy"` with `tau` away from 0.5 and the
-asymptotic boundary, the function emits a short pointer as a message
-(see [`suppressMessages`](https://rdrr.io/r/base/message.html)) and
-stores it as `attr(x, "caveat")`. The numbers for both boundaries are in
+asymptotic boundary, the function emits a short pointer as a message,
+once per R session (see
+[`suppressMessages`](https://rdrr.io/r/base/message.html)), and stores
+it as `attr(x, "caveat")`. The numbers for both boundaries are in
 docs/alternative-paradigms.md.
 
 ## Status

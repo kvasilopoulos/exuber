@@ -115,20 +115,23 @@ regression, as in <code><a href="radf.html">radf</a></code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list of class <code>radf_cv</code> with a single element, <code>bsadf_cv</code>. It
-is a matrix of critical values (columns <code>90%</code>, <code>95%</code>, <code>99%</code>)
-with one row for each reverse-time position, aligned in the same way as the
-<code>bsadf_cv</code> of <code><a href="radf_mc_cv.html">radf_mc_cv</a></code> is aligned to <code>radf()$bsadf</code>.</p>
+    <p>A list of class <code>radf_cv</code> with two elements. <code>gsadf_cv</code> is a
+named vector of critical values (<code>90%</code>, <code>95%</code>, <code>99%</code>) for the
+GSADF statistic of the reversed series, which <code><a href="radf_recovery.html">radf_recovery</a></code> uses
+to decide whether a series is dated at all. <code>bsadf_cv</code> is a matrix of
+critical values with the same columns and one row for each reverse-time
+position, aligned in the same way as the <code>bsadf_cv</code> of
+<code><a href="radf_mc_cv.html">radf_mc_cv</a></code> is aligned to <code>radf()$bsadf</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
     <p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> are not yet implemented for the class of
 this object. <code>recovery_cv</code> has no <code>tidy_radf_cv</code> method. The objects
 from <code><a href="radf_sign_cv.html">radf_sign_cv()</a></code> and <code><a href="radf_tt_cv.html">radf_tt_cv()</a></code> fall back to the method of
-<code>mc_cv</code>, but that fallback does not apply here, because this object carries
-only <code>bsadf_cv</code> and not the <code>adf_cv</code>, <code>sadf_cv</code> and
-<code>gsadf_cv</code> fields that the method expects. Inspect <code>cv$bsadf_cv</code>
-directly. Calling <code>print(cv)</code> or <code>tidy(cv)</code> currently gives an error.</p>
+<code>mc_cv</code>, but that fallback does not apply here, because this object has no
+<code>adf_cv</code> and <code>sadf_cv</code> fields. Inspect <code>cv$gsadf_cv</code> and
+<code>cv$bsadf_cv</code> directly. Calling <code>print(cv)</code> or <code>tidy(cv)</code>
+currently gives an error.</p>
     </div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>

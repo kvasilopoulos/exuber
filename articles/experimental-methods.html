@@ -123,7 +123,7 @@ dates both.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  f_c  f_r  detected  censored</span></span>
 <span><span class="co">#&gt;   series1   57   67      TRUE     FALSE</span></span></code></pre></div>
@@ -139,12 +139,15 @@ of the dates is reliable, but the calibration of false alarms is not
 yet.</p>
 </div>
 <div class="section level2">
-<h2 id="datestampoption-svadf-a-preprint">
-<code>datestamp(option = "svadf")</code>: a preprint<a class="anchor" aria-label="anchor" href="#datestampoption-svadf-a-preprint"></a>
+<h2 id="datestampoption-svadf-theory-not-yet-peer-reviewed">
+<code>datestamp(option = "svadf")</code>: theory not yet peer
+reviewed<a class="anchor" aria-label="anchor" href="#datestampoption-svadf-theory-not-yet-peer-reviewed"></a>
 </h2>
-<p>This option implements Sarkar &amp; Wells (2026), an arXiv preprint
-that has not been peer reviewed. Every other paper implemented in the
-package has been, so the evidence behind this method is weaker. Its
+<p>This option implements Sarkar &amp; Wells (2026), published in
+<em>Frontiers of Mathematical Finance</em>. The asymptotic theory the
+paper relies on is in a companion paper that is still an arXiv preprint
+and has not been peer reviewed. Every other method in the package rests
+on peer-reviewed theory, so the evidence behind this one is weaker. Its
 statistic is the <code>badf</code> sequence that <code><a href="../reference/radf.html">radf()</a></code>
 already computes, compared against two closed-form thresholds that
 depend only on the sample size and come from the applied methodology of
@@ -156,7 +159,7 @@ separate function.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar &amp; Wells 2026) ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> Experimental. Sarkar &amp; Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> Experimental. The theory behind Sarkar &amp; Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; psy1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>

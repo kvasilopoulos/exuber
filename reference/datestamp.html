@@ -160,10 +160,11 @@ variable for the occurrence of exuberance.</p>
 
 
 <p><code>option = "svadf"</code>: <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
-Sarkar &amp; Wells (2026) is a preprint that has not been peer reviewed, which is a
-weaker standard of evidence than for every other source this package
-implements. The function emits the same note as a message when you call it with
-this option. It detects at most one origination and collapse pair per series, as
+Sarkar &amp; Wells (2026) is published, but the asymptotic theory it relies on
+is in a companion paper (arXiv:2512.06823) that has not been peer reviewed,
+which is a weaker standard of evidence than for every other source this
+package implements. The function emits the same note as a message the first time you
+call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 the procedure of the paper does, and it does not find every recurring episode as
 <code>"gsadf"</code> and <code>"sadf"</code> do. The paper dates an origination only when
 the statistic stays above the origination threshold for at least two
@@ -179,7 +180,8 @@ Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the
 S&amp;P 500. International Economic Review, 56(4), 1043-1078.
 <a href="https://doi.org/10.1111/iere.12132" class="external-link">doi:10.1111/iere.12132</a></p>
 <p>Sarkar, A., &amp; Wells, M. T. (2026). Is there an AI bubble?
-Robust date-stamping for periods of exuberance. arXiv:2604.12062.</p>
+Robust date-stamping for periods of exuberance. Frontiers of Mathematical
+Finance, 10, 1-42. <a href="https://doi.org/10.3934/fmf.2026005" class="external-link">doi:10.3934/fmf.2026005</a></p>
     </div>
 
     <div class="section level2">
@@ -188,11 +190,11 @@ Robust date-stamping for periods of exuberance. arXiv:2604.12062.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># SV-ADF asymmetric-threshold dating (no critical values needed)</span></span></span>
 <span class="r-in"><span><span class="fu">datestamp</span><span class="op">(</span><span class="va">rsim_data</span>, option <span class="op">=</span> <span class="st">"svadf"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Experimental. Sarkar &amp; Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Experimental. The theory behind Sarkar &amp; Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Datestamp (min_duration = 0) ──────────────── SV-ADF (Sarkar &amp; Wells 2026) ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Experimental. Sarkar &amp; Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Experimental. The theory behind Sarkar &amp; Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psy1 :</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
@@ -219,16 +221,48 @@ Robust date-stamping for periods of exuberance. arXiv:2604.12062.</p>
 <span class="r-in"><span><span class="co"># The default `cv` is fetched from the shared critical-value store</span></span></span>
 <span class="r-in"><span><span class="co"># (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline</span></span></span>
 <span class="r-in"><span><span class="va">ds_data</span> <span class="op">&lt;-</span> <span class="fu">datestamp</span><span class="op">(</span><span class="va">rsim_data</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.</span>
 <span class="r-in"><span><span class="va">ds_data</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'ds_data' not found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psy1 :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    44   48  56       12 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psy2 :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    23   40  41       18 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    62   70  71        9 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> evans :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    20   20  21        1 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    44   44  45        1 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    66   67  68        2 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> blan :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    34   36  37        3 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    84   86  87        3 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Choose minimum window</span></span></span>
 <span class="r-in"><span><span class="fu">datestamp</span><span class="op">(</span><span class="va">rsim_data</span>, min_duration <span class="op">=</span> <span class="fu"><a href="psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── Datestamp (min_duration = 5) ───────────────────────────────── Monte Carlo ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psy1 :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    44   48  56       12 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psy2 :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Start Peak End Duration   Signal Ongoing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    23   40  41       18 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    62   70  71        9 positive   FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">ds_data</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'ds_data' not found</span>
+<span class="r-plt img"><img src="datestamp-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

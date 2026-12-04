@@ -109,18 +109,20 @@ dummy variable for the occurrence of exuberance.
 
 ## Caveats
 
-`option = "svadf"`: **\[experimental\]** Sarkar & Wells (2026) is a
-preprint that has not been peer reviewed, which is a weaker standard of
-evidence than for every other source this package implements. The
-function emits the same note as a message when you call it with this
-option. It detects at most one origination and collapse pair per series,
-as the procedure of the paper does, and it does not find every recurring
-episode as `"gsadf"` and `"sadf"` do. The paper dates an origination
-only when the statistic stays above the origination threshold for at
-least two consecutive periods. The default `min_duration = 0` does not
-impose this rule, and `min_duration = 2` does. The same value also
-applies to the collapse, so `min_duration = 2` asks for two periods
-below the collapse threshold where the paper asks for one.
+`option = "svadf"`: **\[experimental\]** Sarkar & Wells (2026) is
+published, but the asymptotic theory it relies on is in a companion
+paper (arXiv:2512.06823) that has not been peer reviewed, which is a
+weaker standard of evidence than for every other source this package
+implements. The function emits the same note as a message the first time
+you call it with this option in an R session. It detects at most one
+origination and collapse pair per series, as the procedure of the paper
+does, and it does not find every recurring episode as `"gsadf"` and
+`"sadf"` do. The paper dates an origination only when the statistic
+stays above the origination threshold for at least two consecutive
+periods. The default `min_duration = 0` does not impose this rule, and
+`min_duration = 2` does. The same value also applies to the collapse, so
+`min_duration = 2` asks for two periods below the collapse threshold
+where the paper asks for one.
 
 ## References
 
@@ -130,7 +132,9 @@ International Economic Review, 56(4), 1043-1078.
 [doi:10.1111/iere.12132](https://doi.org/10.1111/iere.12132)
 
 Sarkar, A., & Wells, M. T. (2026). Is there an AI bubble? Robust
-date-stamping for periods of exuberance. arXiv:2604.12062.
+date-stamping for periods of exuberance. Frontiers of Mathematical
+Finance, 10, 1-42.
+[doi:10.3934/fmf.2026005](https://doi.org/10.3934/fmf.2026005)
 
 ## Examples
 
@@ -139,11 +143,11 @@ rsim_data <- radf(sim_data)
 
 # SV-ADF asymmetric-threshold dating (no critical values needed)
 datestamp(rsim_data, option = "svadf")
-#> Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.
+#> Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
 #> ── Datestamp (min_duration = 0) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
 #> 
-#> ℹ Experimental. Sarkar & Wells (2026) is a non-peer-reviewed preprint; see ?datestamp, Caveats section.
+#> ℹ Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
 #> psy1 :
 #>   Start Peak End Duration   Signal Ongoing
@@ -170,15 +174,47 @@ datestamp(rsim_data, option = "svadf")
 # The default `cv` is fetched from the shared critical-value store
 # (network on first use); pass `cv = radf_mc_cv(nrow(sim_data))` to stay offline
 ds_data <- datestamp(rsim_data)
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
 ds_data
-#> Error: object 'ds_data' not found
+#> 
+#> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
+#> 
+#> psy1 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    44   48  56       12 positive   FALSE
+#> 
+#> psy2 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    23   40  41       18 positive   FALSE
+#> 2    62   70  71        9 positive   FALSE
+#> 
+#> evans :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    20   20  21        1 positive   FALSE
+#> 2    44   44  45        1 positive   FALSE
+#> 3    66   67  68        2 positive   FALSE
+#> 
+#> blan :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    34   36  37        3 positive   FALSE
+#> 2    84   86  87        3 positive   FALSE
+#> 
 
 # Choose minimum window
 datestamp(rsim_data, min_duration = psy_ds(nrow(sim_data)))
-#> Error: Cannot reach the critical-value store (cannot open URL 'https://exuber.up.railway.app/crit2/0/100': HTTP status was '500 Internal Server Error'). Check your network connection and try again.
+#> 
+#> ── Datestamp (min_duration = 5) ───────────────────────────────── Monte Carlo ──
+#> 
+#> psy1 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    44   48  56       12 positive   FALSE
+#> 
+#> psy2 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    23   40  41       18 positive   FALSE
+#> 2    62   70  71        9 positive   FALSE
+#> 
 
 autoplot(ds_data)
-#> Error: object 'ds_data' not found
+
 # }
 ```

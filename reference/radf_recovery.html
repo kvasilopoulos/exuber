@@ -81,7 +81,8 @@ original series. Both are mapped back to the original time index.</p>
 <span>  lag <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  nrep <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  sig_lvl <span class="op">=</span> <span class="fl">95</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_duration <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -122,12 +123,17 @@ the function returns <code>NA</code> for them with a warning.</p></dd>
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Optional seed for the Monte Carlo draws.</p></dd>
 
+
+<dt id="arg-min-duration">min_duration<a class="anchor" aria-label="anchor" href="#arg-min-duration"></a></dt>
+<dd><p>Minimum number of consecutive periods above the boundary for
+a run to count as an episode. The default <code>0</code> keeps every run. See Details.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>radf_recovery_obj</code>: a list with <code>f_c</code> and
 <code>f_r</code> (the estimated dates, <code>NA</code> if not identified), <code>detected</code>
-(logical, whether an up-crossing was found at all) and <code>censored</code> (logical,
+(logical, whether the series was dated at all) and <code>censored</code> (logical,
 whether <code>f_c</code> is left-censored by the start of the reverse-time sample).</p>
     </div>
     <div class="section level2">
@@ -142,6 +148,20 @@ up-crossing. If no up-crossing is found, neither date is identified (<code>NA</c
 occurs before the reverse-time sample ends, <code>f_c</code> is <code>NA</code> and
 <code>censored = TRUE</code>, which means that the crisis origination predates the
 observed sample.</p>
+<p>A series is dated only when the GSADF statistic of the reversed series exceeds
+its critical value from <code><a href="radf_recovery_cv.html">radf_recovery_cv</a></code>. The date-by-date
+boundary is a pointwise critical value, so a random walk crosses it somewhere in
+the sample far more often than the nominal level (about 29\<!-- % of the time at -->
+n = 100 and the 95\<!-- % level, the same rate as the forward boundary of -->
+<code><a href="radf_mc_cv.html">radf_mc_cv</a></code>). Requiring the sample-wide test to reject first brings
+the false-detection rate back to the nominal level, in the same way as
+<code><a href="datestamp.html">datestamp</a></code> gives no episodes to a series that does not reject.</p>
+<p><code>min_duration</code> is the minimum duration \(L_T\) that Phillips &amp; Shi
+(2014, eq. 5-6) take from Phillips, Shi &amp; Yu: a run of exceedances shorter than
+<code>min_duration</code> periods is treated as noise and skipped, and the dates come
+from the first run that lasts long enough. The default <code>0</code> applies the
+crossing rule of eq. 8-9 literally. <code><a href="psy_minw.html">psy_ds</a></code> gives the usual
+choice, \(\log(T)\) rounded.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -157,25 +177,20 @@ the shared pipeline and which do not.</p>
 
 
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="figures/lifecycle-experimental.svg" alt="[Experimental]"></a></p>
-<p><strong>Validation status (2026-08-10).</strong> <code>f_r</code> (the recovery date)
-validates well against synthetic collapse-then-recovery data. Its bias is in the
-same range as in the Monte Carlo study of the paper, a few observations early.
-<code>f_c</code> (the crisis origination date) shows a materially larger residual bias
-in Monte Carlo checks. The empirical false-detection rate under a pure
-random-walk null (n = 100, minw = 20, 95\<!-- % level) is around 29\\%, which is higher -->
-than the comparable numbers for the forward tests elsewhere in this package. We
-found and fixed one artifact of the synthetic process during validation, where a
-level jump at a regime boundary produced a spurious spike. The remaining bias in
-<code>f_c</code> and the elevated false-detection rate are not fully explained. They
-may be genuine finite-sample noise from the literal first-down-crossing rule of
-the paper. The <code>inf</code> in its eq. 9 has no persistence requirement, so a
-transient dip below the boundary is enough to trigger a premature <code>f_c</code>. We
-have not ruled out a subtler implementation issue. Treat <code>f_c</code> and the
-overall detection rate as exploratory until they are validated further, and see
-docs/dating-and-root-inference.md for the full numbers. The function emits the
-same short pointer as a message when it is called (use
+<p><strong>Validation status (2026-12-03).</strong> On synthetic
+collapse-then-recovery data (n = 100, 40 series) the recovery date <code>f_r</code>
+has a bias of a few observations, in line with the Monte Carlo study of the
+paper. With <code>min_duration = 0</code> the crisis origination date <code>f_c</code> is
+biased late, by 14 observations on average. A short run of exceedances caused
+by noise in the recovery segment counts as the first up-crossing, and the down
+crossing that ends it then falls inside the recovery period. With
+<code>min_duration = psy_ds(n)</code> the mean bias of <code>f_c</code> is under two
+observations and its mean absolute error falls from 19 to 8, close to that of
+<code>f_r</code>. The function emits a short pointer to this section as a message
+the first time it is called with <code>min_duration = 0</code> in an R session (use
 <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></code> to silence it) and stores it as
-<code>attr(x, "caveat")</code> on the returned object.</p>
+<code>attr(x, "caveat")</code> on the returned object. See
+docs/dating-and-root-inference.md for the full numbers.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -200,13 +215,10 @@ origination and collapse that this function complements.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># The expansion, bubble, collapse and recovery process of sim_ps1()</span></span></span>
 <span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_ps1.html">sim_ps1</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">radf_recovery</span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">15</span>, nrep <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.</span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">radf_recovery</span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">15</span>, nrep <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span>, min_duration <span class="op">=</span> <span class="fu"><a href="psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">ℹ</span> Experimental. f_c and the overall false-detection rate are exploratory pending further validation; see ?radf_recovery, Caveats section.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    series  f_c  f_r  detected  censored</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   series1   57   67      TRUE     FALSE</span>

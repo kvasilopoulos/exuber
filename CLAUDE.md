@@ -619,7 +619,8 @@ exported function.
   functions whose source or validation status is not clean, for example
   a preprint that has not been peer reviewed or a known validation gap
   that is unresolved. Set `add_attr(..., caveat = <string>)`, emit the
-  same string with `message_glue(caveat)` when the function is called,
+  same string with `message_once(caveat)` when the function is called
+  (shown once per R session, keyed by its text, so loops print it once),
   and call `cat_caveat(x)` in the `print.*_obj` method. One string is
   then kept in sync in three places and there are not three independent
   copies. For the established pattern, see `datestamp_svadf()` in

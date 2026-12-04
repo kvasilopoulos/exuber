@@ -215,8 +215,8 @@ the cases above (<code>n = 100</code> for QPWY, <code>n = 60</code> for QPSY), i
 <code>tau = 0.8</code> and <code>0.9</code>. The exception is QPSY with \(t_3\) innovations at
 <code>tau = 0.9</code>, which stays at 10\<!-- % when \code{nrep = 99}. A larger \code{nrep} and a -->
 less extreme <code>tau</code> help. For <code>type = "qpsy"</code> with <code>tau</code> away from 0.5 and the
-asymptotic boundary, the function emits a short pointer as a message (see
-<code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></code>) and stores it as <code>attr(x, "caveat")</code>. The
+asymptotic boundary, the function emits a short pointer as a message, once per R
+session (see <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></code>), and stores it as <code>attr(x, "caveat")</code>. The
 numbers for both boundaries are in docs/alternative-paradigms.md.</p>
     </div>
     <div class="section level2">

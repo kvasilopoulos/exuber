@@ -204,17 +204,31 @@ helper control it, and <code>shade_opt = NULL</code> removes it:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span>,</span>
 <span>         shade_opt <span class="op">=</span> <span class="fu"><a href="../reference/autoplot.radf_obj.html">shade</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"pink"</span>, opacity <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/autoplot-shade-1.png" class="r-plt" alt="" width="768"></p>
+<p><code><a href="../reference/autoplot.radf_obj.html">shade_exceedance()</a></code> replaces the shaded bands with a fill
+between the critical value and the statistic, so the plot shows how far
+the statistic rises above the critical value during each episode. Like
+<code><a href="../reference/autoplot.radf_obj.html">shade()</a></code>, it fills only the dated episodes and respects
+<code>min_duration</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span>, shade_opt <span class="op">=</span> <span class="fu"><a href="../reference/autoplot.radf_obj.html">shade_exceedance</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plotting_files/figure-html/autoplot-exceedance-1.png" class="r-plt" alt="" width="768"></p>
 <p><code><a href="../reference/autoplot2.html">autoplot2()</a></code> draws the series itself instead of the
 statistic, with the same shading. This is often easier to read for a
 non-technical audience. The method for <code><a href="../reference/datestamp.html">datestamp()</a></code> objects
 reduces each series to its episodes:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/autoplot2.html">autoplot2</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/autoplot2-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/autoplot-ds-1.png" class="r-plt" alt="" width="768"></p>
+<p><code>col_peak</code> marks the date at which the statistic is
+highest within each episode:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span>col_peak <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plotting_files/figure-html/autoplot-ds-peak-1.png" class="r-plt" alt="" width="768"></p>
 <div class="section level3">
 <h3 id="changing-the-appearance">Changing the appearance<a class="anchor" aria-label="anchor" href="#changing-the-appearance"></a>
 </h3>
@@ -225,7 +239,7 @@ ggplot2 <code>scale_*_manual()</code> functions can override them.
 <code><a href="../reference/scale_exuber_manual.html">scale_exuber_manual()</a></code> sets all three at once.
 <code><a href="../reference/scale_exuber_manual.html">theme_exuber()</a></code> is the default theme of the package, and it
 is exported so that you can apply it to your own plots too:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_exuber_manual.html">scale_exuber_manual</a></span><span class="op">(</span>color_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey40"</span>, <span class="st">"black"</span><span class="op">)</span>,</span>
 <span>                      linetype_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -247,7 +261,7 @@ a labeller example that renames the facets.</p>
 <code>radf_obj</code> with the critical-value sequences of a
 <code>radf_cv</code>. It returns one row per observation, series,
 statistic and significance level, which ggplot2 can use as it is:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">joined</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/augment_join.html">augment_join</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="va">joined</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1,920 × 8</span></span></span>
@@ -264,7 +278,7 @@ statistic and significance level, which ggplot2 can use as it is:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>    29    29 psy1   117. badf  -<span style="color: #BB0000;">1.68</span>  90    -<span style="color: #BB0000;">0.44</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>    30    30 psy1   114. badf  -<span style="color: #BB0000;">1.77</span>  90    -<span style="color: #BB0000;">0.44</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1,910 more rows</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">joined</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">index</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">tstat</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -285,14 +299,14 @@ part of this page describes the full pipeline.</p>
 critical-value functions. They return the whole simulated null
 distribution instead of its quantiles, and they have their own
 <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">distr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_mc_cv.html">radf_mc_distr</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, nrep <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">distr</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/distr-1.png" class="r-plt" alt="" width="768"></p>
 <p>As elsewhere, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> returns the underlying table, so an
 empirical CDF or any other summary takes only a few lines of
 ggplot2:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">distr</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"statistic"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>

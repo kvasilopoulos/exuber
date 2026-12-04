@@ -102,6 +102,20 @@ autoplot(est, cv, select_series = "psy2",
 
 ![](plotting_files/figure-html/autoplot-shade-1.png)
 
+[`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+replaces the shaded bands with a fill between the critical value and the
+statistic, so the plot shows how far the statistic rises above the
+critical value during each episode. Like
+[`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md),
+it fills only the dated episodes and respects `min_duration`:
+
+``` r
+
+autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
+```
+
+![](plotting_files/figure-html/autoplot-exceedance-1.png)
+
 [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
 draws the series itself instead of the statistic, with the same shading.
 This is often easier to read for a non-technical audience. The method
@@ -123,6 +137,17 @@ datestamp(est, cv) %>%
 ```
 
 ![](plotting_files/figure-html/autoplot-ds-1.png)
+
+`col_peak` marks the date at which the statistic is highest within each
+episode:
+
+``` r
+
+datestamp(est, cv) %>%
+  autoplot(col_peak = "black")
+```
+
+![](plotting_files/figure-html/autoplot-ds-peak-1.png)
 
 ### Changing the appearance
 

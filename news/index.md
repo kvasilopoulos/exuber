@@ -78,9 +78,11 @@ in the source paper. `docs/README.md` records what was checked and how.
   asymmetric-threshold dating of Sarkar & Wells (2026). We added it as
   an option of
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  and not as a separate `radf_svadf()` function. The source is a
-  preprint that has not been peer reviewed. This caveat is shown when
-  the function is called and in the Caveats section of
+  and not as a separate `radf_svadf()` function. The paper is published
+  in *Frontiers of Mathematical Finance* (2026), but the asymptotic
+  theory it relies on is in a companion paper that has not been peer
+  reviewed. This caveat is shown the first time the option is used in an
+  R session and in the Caveats section of
   [`?datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md).
 
 #### Dating and root inference
@@ -93,10 +95,16 @@ in the source paper. `docs/README.md` records what was checked and how.
   and
   [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
   implement the reverse-regression dating of crisis origination and
-  recovery of Phillips & Shi (2014). `f_c` and the overall
-  false-detection rate are exploratory until they are validated further.
-  This is flagged when the function is called and in
-  [`?radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md).
+  recovery of Phillips & Shi (2014). A series is dated only when the
+  GSADF statistic of the reversed series rejects, which keeps the
+  false-detection rate under a random walk at the nominal level (the
+  date-by-date boundary alone is crossed by 29% of random walks at n =
+  100). `min_duration` sets the minimum duration of Phillips & Shi’s eq.
+  5-6. With the default `min_duration = 0` the crisis origination date
+  `f_c` is biased late by short noise runs, which is flagged the first
+  time the function is called in an R session and in
+  [`?radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md);
+  `min_duration = psy_ds(n)` removes most of that bias.
 - [`dating_hls()`](https://kvasilopoulos.github.io/exuber/reference/dating_hls.md)
   implements the SSR/BIC single-bubble dating of Harvey, Leybourne &
   Sollis (2017).
@@ -366,6 +374,29 @@ in the source paper. `docs/README.md` records what was checked and how.
   method. The note now says so.
 
 #### Other
+
+- [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+  is a new shading option for
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
+  Passed as `shade_opt = shade_exceedance()`, it fills the area between
+  the critical value and the statistic within each dated episode, in
+  place of the shaded bands of
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  It shows how far the statistic exceeds the critical value and not only
+  when. `min_duration` and the rejection gate apply as they do for
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  draws no critical value, so it stops with an error for this option.
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gained `col_peak`, which marks the `Peak` of each episode on
+  its bar in the given colour (`autoplot(ds, col_peak = "black")`). It
+  is off by default. A panel result has no `Peak`, so the option draws
+  nothing there. The help page now documents the arguments that `...`
+  passes to the bars (`col`, `col_negative`, `col_ongoing`, `col_peak`
+  and `linewidth`), where it used to say that `...` was not used.
 
 - [`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
   gives a confidence interval and a doubling time for the explosive
