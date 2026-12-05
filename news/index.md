@@ -148,6 +148,9 @@ in the source paper. `docs/README.md` records what was checked and how.
 - [`contagion_reg()`](https://kvasilopoulos.github.io/exuber/reference/contagion_reg.md)
   implements the bubble contagion regression of Greenaway-McGrevy &
   Phillips (2016), as a minimal subset of the paper.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  draws the estimated coefficient together with the rolling AR(1)
+  coefficients of the two series, with a reference line at 1.
 
 #### Alternative paradigms
 

@@ -162,12 +162,12 @@ sample:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; delta_2(r) range: [0.948, 0.965]</span></span></code></pre></div>
 <p><code>cr$delta2</code> holds the whole estimated path over
-<code>cr$r_grid</code>, while <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows only its
-range:</p>
+<code>cr$r_grid</code>, while <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows only its range.
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws the path together with the rolling AR(1)
+coefficients it is built from. The dotted line at 1 marks a unit root in
+the top panel and one-for-one transmission in the bottom panel:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cr</span><span class="op">$</span><span class="va">r_grid</span>, <span class="va">cr</span><span class="op">$</span><span class="va">delta2</span>, type <span class="op">=</span> <span class="st">"l"</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"r (fraction of sample)"</span>, ylab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">delta</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">(</span><span class="va">r</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Estimated time-varying contagion coefficient"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">cr</span><span class="op">)</span></span></code></pre></div>
 <p><img src="co-explosivity_files/figure-html/contagion-plot-1.png" class="r-plt" alt="" width="576"></p>
 <p>For contrast, the two independent <code>sim_data</code> series give a
 coefficient path that stays far below one:</p>

@@ -52,12 +52,12 @@ monitor(sim_data, r_star = tb, boundary = "kurozumi")
 #> 
 #> ── monitor (T* = 42 / 100, minw = 19, sig_lvl = 95%, boundary = kurozumi) ──────
 #> 
-#>   series  boundary  alarm  alarm_date
-#>     psy1     1.038     50          50
-#>     psy2     1.038     NA        <NA>
-#>    evans     1.038     NA        <NA>
-#>      div     1.038     NA        <NA>
-#>     blan     1.038     NA        <NA>
+#>   series  alarm  alarm_date  boundary
+#>     psy1     50          50     1.038
+#>     psy2     NA        <NA>     1.038
+#>    evans     NA        <NA>     1.038
+#>      div     NA        <NA>     1.038
+#>     blan     NA        <NA>     1.038
 #> 
 # }
 ```

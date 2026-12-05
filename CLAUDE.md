@@ -670,3 +670,19 @@ the body of explanations.
 fact. This is a change of language, not of content. Vary sentence
 length. Prefer “we” or the imperative to the passive, and say what a
 function does and when to use it before how it works.
+
+## Knowledge wiki
+
+This repo’s wiki lives in `./wiki` (committed with the code; overview:
+`wiki/exuber.md`). It is linked into the shared vault at `./knowledge`
+(-\> C:), where `knowledge/CLAUDE.md` holds the rules (frontmatter,
+wikilinks, INGEST/QUERY/LINT). - Session start: read
+`knowledge/inbox/exuber.md`, act on items, move them under `## Done`. -
+Write the wiki to the repo wiki standard: `knowledge/REPO-WIKI.md`
+(layout, page types, frontmatter, links). Scaffold pages with
+`python knowledge/scripts/new_page.py exuber architecture|decision|runbook|integration|concept "<Title>"`. -
+Update the wiki page that describes a behaviour in the same change that
+alters it; then run `python knowledge/scripts/reindex.py` and
+`python knowledge/scripts/lint.py`. - Find things with
+`python knowledge/scripts/search.py "<terms>"` before browsing
+`knowledge/wiki/INDEX.md`. Never edit `knowledge/raw/`.

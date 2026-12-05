@@ -187,8 +187,8 @@ print(mon)
 #> 
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────
 #> 
-#>    series  boundary  alarm  alarm_date
-#>   series1     2.051    156         156
+#>    series  alarm  alarm_date  boundary
+#>   series1    156         156     2.051
 #> 
 autoplot(mon)
 #> Warning: Removed 2 rows containing missing values or values outside the scale range

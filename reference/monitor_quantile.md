@@ -195,8 +195,8 @@ print(res)
 #> 
 #> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto
 #> 
-#>    series  delta  boundary  alarm  alarm_date
-#>   series1  0.623     1.934    165         165
+#>    series  alarm  alarm_date  delta  boundary
+#>   series1    165         165  0.623     1.934
 #> 
 autoplot(res)
 #> Warning: Removed 1 row containing missing values or values outside the scale range
@@ -215,8 +215,8 @@ monitor_quantile(y[101:200], tau = 0.5, nrep = 100, seed = 1, type = "qpsy")
 #> 
 #> ── monitor_quantile (QPSY, n = 100, minw = 19, tau = 0.5, sig_lvl = 95%, asympto
 #> 
-#>    series  delta  boundary  alarm  alarm_date
-#>   series1  0.754     2.172     53          53
+#>    series  alarm  alarm_date  delta  boundary
+#>   series1     53          53  0.754     2.172
 #> 
 
 # Bootstrap boundary (Algorithm 1 of Wu, Shi & Wu): one full statistic path per
@@ -225,8 +225,8 @@ monitor_quantile(y, tau = 0.8, nrep = 49, seed = 1, boundary = "bootstrap")
 #> 
 #> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.8, sig_lvl = 95%, bootstr
 #> 
-#>    series  delta  boundary  alarm  alarm_date
-#>   series1  0.831     1.675    161         161
+#>    series  alarm  alarm_date  delta  boundary
+#>   series1    161         161  0.831     1.675
 #> 
 # }
 ```

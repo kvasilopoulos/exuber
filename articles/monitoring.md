@@ -76,20 +76,20 @@ monitor_quantile(y, tau = 0.5, nrep = 200, seed = 1)
 #> 
 #> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto
 #> 
-#>    series  delta  boundary  alarm  alarm_date
-#>   series1   0.64     1.909    161         161
+#>    series  alarm  alarm_date  delta  boundary
+#>   series1    161         161   0.64     1.909
 monitor(y, r_star = 0.5, nboot = 200, seed = 1)
 #> 
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────
 #> 
-#>    series  boundary  alarm  alarm_date
-#>   series1      2.17    156         156
+#>    series  alarm  alarm_date  boundary
+#>   series1    156         156      2.17
 monitor(y, r_star = 0.5, boundary = "kurozumi")
 #> 
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = kurozumi) ─────
 #> 
-#>    series  boundary  alarm  alarm_date
-#>   series1     1.038    159         159
+#>    series  alarm  alarm_date  boundary
+#>   series1    159         159     1.038
 ```
 
 [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)

@@ -81,13 +81,15 @@ cr
 ```
 
 `cr$delta2` holds the whole estimated path over `cr$r_grid`, while
-[`print()`](https://rdrr.io/r/base/print.html) shows only its range:
+[`print()`](https://rdrr.io/r/base/print.html) shows only its range.
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+draws the path together with the rolling AR(1) coefficients it is built
+from. The dotted line at 1 marks a unit root in the top panel and
+one-for-one transmission in the bottom panel:
 
 ``` r
 
-plot(cr$r_grid, cr$delta2, type = "l",
-     xlab = "r (fraction of sample)", ylab = expression(delta[2](r)),
-     main = "Estimated time-varying contagion coefficient")
+autoplot(cr)
 ```
 
 ![](co-explosivity_files/figure-html/contagion-plot-1.png)
