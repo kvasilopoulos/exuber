@@ -406,10 +406,10 @@ print.monitor_quantile_obj <- function(x, digits = max(3L, getOption("digits") -
   print(
     data.frame(
       series = names(x$alarm),
-      delta = round(x$delta, 3),
-      boundary = round(x$boundary, 3),
       alarm = x$alarm,
       alarm_date = x$alarm_date,
+      delta = round(x$delta, 3),
+      boundary = round(x$boundary, 3),
       row.names = NULL
     ),
     digits = digits,

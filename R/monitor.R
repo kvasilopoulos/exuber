@@ -527,9 +527,9 @@ print.monitor_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ...
     print(
       data.frame(
         series = names(x$boundary),
-        boundary = x$boundary,
         alarm = x$alarm,
         alarm_date = x$alarm_date,
+        boundary = x$boundary,
         row.names = NULL
       ),
       digits = digits,
