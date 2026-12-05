@@ -15,7 +15,12 @@
 A \link[ggplot2]{ggplot}
 }
 \description{
-Plots the time-varying contagion coefficient \eqn{\delta_2(r)} against the sample fraction \eqn{r}, with a zero reference line.
+Draws two panels against the sample fraction \eqn{r}. The top panel shows the
+rolling AR(1) coefficients of the core series and of \code{y}, which are the
+inputs of the regression. The bottom panel shows the estimated contagion
+coefficient \eqn{\delta_2(r)}. Both panels carry a dotted line at 1, which
+marks a unit root in the top panel and one-for-one transmission in the bottom
+panel, so the level of each curve can be read against it.
 }
 \seealso{
 \code{\link{contagion_reg}}

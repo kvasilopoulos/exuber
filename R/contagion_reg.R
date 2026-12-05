@@ -288,7 +288,12 @@ contagion_reg <- function(
 
 #' Plot method for contagion_reg() output
 #'
-#' Plots the time-varying contagion coefficient \eqn{\delta_2(r)} against the sample fraction \eqn{r}, with a zero reference line.
+#' Draws two panels against the sample fraction \eqn{r}. The top panel shows the
+#' rolling AR(1) coefficients of the core series and of \code{y}, which are the
+#' inputs of the regression. The bottom panel shows the estimated contagion
+#' coefficient \eqn{\delta_2(r)}. Both panels carry a dotted line at 1, which
+#' marks a unit root in the top panel and one-for-one transmission in the bottom
+#' panel, so the level of each curve can be read against it.
 #'
 #' @param object An object of class \code{contagion_reg_obj}, the output of \code{\link{contagion_reg}}.
 #' @param ... Further arguments passed to methods. Not used.
@@ -297,16 +302,28 @@ contagion_reg <- function(
 #' @seealso \code{\link{contagion_reg}}
 #' @export
 autoplot.contagion_reg_obj <- function(object, ...) {
-  tibble(r = object$r_grid, delta2 = object$delta2) %>%
-    ggplot(aes(r, delta2)) +
-    geom_line() +
-    geom_hline(yintercept = 0, color = "grey60", linetype = 3) +
-    labs(
-      x = "r (fraction of sample)",
-      y = expression(delta[2](r)),
-      title = "contagion_reg(): time-varying contagion"
-    ) +
-    theme_exuber()
+  panels <- c("Rolling AR(1) coefficient", "Contagion coefficient")
+  s <- as.integer(names(object$beta_j))
+  labs_series <- c("core", "y", "contagion")
+
+  df <- tibble(
+    r = c(s / attr(object, "n"), s / attr(object, "n"), object$r_grid),
+    value = c(object$beta_core, object$beta_j, object$delta2),
+    series = factor(rep(labs_series, c(length(s), length(s), length(object$r_grid))), labs_series),
+    panel = factor(rep(panels[c(1, 1, 2)], c(length(s), length(s), length(object$r_grid))), panels)
+  )
+
+  ggplot(df, aes(r, value, color = series)) +
+    geom_hline(yintercept = 1, color = "grey50", linetype = 3) +
+    geom_line(linewidth = 0.8) +
+    facet_wrap(~panel, ncol = 1, scales = "free_y") +
+    scale_color_manual(values = c(core = "grey40", y = "#C44E52", contagion = "black")) +
+    labs(x = "r (fraction of sample)", y = NULL) +
+    theme_exuber() +
+    theme(
+      axis.title.x = element_text(),
+      legend.position = "bottom"
+    )
 }
 
 #' @export

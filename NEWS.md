@@ -35,7 +35,7 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 * `radf_common()` and `radf_common_cv()` implement the common-bubble detection of Chen, Phillips & Shi (PCA followed by PSY).
 * `cobubble_test()` implements the co-explosivity test of Evripidou, Harvey, Leybourne & Sollis (2022).
-* `contagion_reg()` implements the bubble contagion regression of Greenaway-McGrevy & Phillips (2016), as a minimal subset of the paper.
+* `contagion_reg()` implements the bubble contagion regression of Greenaway-McGrevy & Phillips (2016), as a minimal subset of the paper. `autoplot()` draws the estimated coefficient together with the rolling AR(1) coefficients of the two series, with a reference line at 1.
 
 ### Alternative paradigms
 
