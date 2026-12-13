@@ -12,19 +12,19 @@ ggplot2::autoplot
 
 #' Create a complete ggplot appropriate to a particular data type
 #'
-#' `autoplot2()` uses ggplot2 to draw a particular plot for an object of a
-#' particular class in a single command. This defines the S3 generic that
-#' other classes and packages can extend.
+#' `autoplot_series()` draws the series of an object with its shaded episodes,
+#' in place of the test statistic that `autoplot()` draws. It is the S3
+#' generic that other classes and packages can extend.
 #'
-#' @param object an object, whose class will determine the behaviour of autoplot
+#' @param object an object, whose class will determine the behaviour of autoplot_series
 #' @param ... other arguments passed to specific methods
 #'
 #' @keywords internal
 #' @return A \code{\link[ggplot2]{ggplot}} object, produced by the method.
 #' @export
 #' @seealso `autoplot()`
-autoplot2 <- function(object, ...) {
-  UseMethod("autoplot2")
+autoplot_series <- function(object, ...) {
+  UseMethod("autoplot_series")
 }
 
 # ggplot2::autolayer

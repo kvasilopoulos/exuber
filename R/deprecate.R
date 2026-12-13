@@ -26,6 +26,13 @@ col_names <- function(x) {
 
 #' @rdname exuber-deprecated
 #' @export
+autoplot2 <- function(object, ...) {
+  .Deprecated(new = "autoplot_series()", package = "exuber")
+  autoplot_series(object, ...)
+}
+
+#' @rdname exuber-deprecated
+#' @export
 mc_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL) {
   .Deprecated(new = "radf_mc_cv()", package = "exuber")
   radf_mc_cv(n, minw = minw, nrep = nrep, seed = seed)

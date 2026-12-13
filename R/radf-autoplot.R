@@ -19,7 +19,7 @@
 #' @param shade_opt Shading options, typically set using \code{shade} function.
 #' \code{shade_exceedance()} fills the area between the critical value and the
 #' statistic instead, only within the dated episodes; it works with
-#' \code{autoplot} and not with \code{autoplot2}, which draws no critical value.
+#' \code{autoplot} and not with \code{autoplot_series}, which draws no critical value.
 #' @param ... Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
 #' @param include_negative Argument name is deprecated and substituted with `nonrejected`.
@@ -56,8 +56,8 @@
 #' autoplot(rsim_data, shade_opt = shade(opacity = 0))
 #'
 #' # Plot only the series with the shading options
-#' autoplot2(rsim_data)
-#' autoplot2(rsim_data, trunc = FALSE) # keep the minw period
+#' autoplot_series(rsim_data)
+#' autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
 #'
 #' # We will need ggplot2 from here on out
 #' library(ggplot2)
@@ -103,47 +103,11 @@ autoplot.radf_obj <- function(
   if (!identical(include_negative, "DEPRECATED")) {
     nonrejected <- include_negative
   }
-  cv <- cv %||% retrieve_crit(object)
-  assert_class(cv, "radf_cv")
-  snames <- series_names(object)
-
-  assert_sig_lvl(sig_lvl)
-
   option <- match.arg(option)
-  if (is_sb(cv)) {
-    if (!is.null(select_series)) {
-      stop_glue(
-        "argument 'select_series' have to be set to NULL ",
-        "when cv is of class 'sb_cv'"
-      )
-    }
-    filter_option <- "bsadf_panel" # overwrite option
-    select_series <- "panel"
-  } else {
-    filter_option <- if (option == "gsadf") "bsadf" else "badf"
-  }
-
-  pos_series <- if (nonrejected) {
-    if (is_sb(cv)) "panel" else snames
-  } else {
-    diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive # internal to make the check here
-  }
-
-  if (is.numeric(select_series)) {
-    select_series <- snames[select_series]
-  }
-  sel_series <- select_series %||% snames
-  not_exist <- sel_series %ni% c(snames, "panel")
-  if (any(not_exist)) {
-    stop_glue("The series '{sel_series[not_exist][1]}' doesn't exist.") # only the first
-  }
-  series <- intersect(pos_series, sel_series)
-  if (length(series) == 0) {
-    stop_glue(
-      "None of the selected series rejects the null hypothesis; ",
-      "set 'nonrejected = TRUE' to plot them."
-    )
-  }
+  sel <- plot_selection(object, cv, sig_lvl, option, select_series, nonrejected)
+  cv <- sel$cv
+  series <- sel$series
+  filter_option <- sel$filter_option
 
   dots <- rlang::dots_list(...)
   plot_wide <- augment_join(object, cv, trunc = trunc) %>%
@@ -197,7 +161,7 @@ autoplot.radf_obj <- function(
 
 #' @rdname autoplot.radf_obj
 #' @export
-autoplot2.radf_obj <- function(
+autoplot_series.radf_obj <- function(
   object,
   cv = NULL,
   sig_lvl = 95,
@@ -211,50 +175,15 @@ autoplot2.radf_obj <- function(
 ) {
   if (inherits(shade_opt, "exceedance_shade")) {
     stop_glue(
-      "shade_exceedance() fills against the critical value, which autoplot2() ",
+      "shade_exceedance() fills against the critical value, which autoplot_series() ",
       "does not draw; use autoplot() or shade()."
     )
   }
-  cv <- cv %||% retrieve_crit(object)
-  assert_class(cv, "radf_cv")
-  snames <- series_names(object)
-  assert_sig_lvl(sig_lvl)
-
   option <- match.arg(option)
-  if (is_sb(cv)) {
-    if (!is.null(select_series)) {
-      stop_glue(
-        "argument 'select_series' have to be set to NULL ",
-        "when cv is of class 'sb_cv'"
-      )
-    }
-    filter_option <- "bsadf_panel" # overwrite option
-    select_series <- "panel"
-  } else {
-    filter_option <- if (option == "gsadf") "bsadf" else "badf"
-  }
-
-  pos_series <- if (nonrejected) {
-    if (is_sb(cv)) "panel" else snames
-  } else {
-    diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive # internal to make the check here
-  }
-
-  if (is.numeric(select_series)) {
-    select_series <- snames[select_series]
-  }
-  sel_series <- select_series %||% snames
-  not_exist <- sel_series %ni% c(snames, "panel")
-  if (any(not_exist)) {
-    stop_glue("The series '{sel_series[not_exist][1]}' doesn't exist.") # only the first
-  }
-  series <- intersect(pos_series, sel_series)
-  if (length(series) == 0) {
-    stop_glue(
-      "None of the selected series rejects the null hypothesis; ",
-      "set 'nonrejected = TRUE' to plot them."
-    )
-  }
+  sel <- plot_selection(object, cv, sig_lvl, option, select_series, nonrejected)
+  cv <- sel$cv
+  series <- sel$series
+  filter_option <- sel$filter_option
 
   dots <- rlang::dots_list(...)
   plot_data <- augment_join(object, cv, trunc = trunc) %>%
@@ -449,6 +378,52 @@ na_pad_layer <- function(pad_rects) {
     alpha = 0.4,
     aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf)
   )
+}
+
+# Series selection shared by autoplot.radf_obj() and autoplot_series.radf_obj(). The
+# caller resolves `option` with match.arg(). Returns the critical values, the
+# series to draw and the statistic (`stat`) to filter on.
+plot_selection <- function(object, cv, sig_lvl, option, select_series, nonrejected) {
+  cv <- cv %||% retrieve_crit(object)
+  assert_class(cv, "radf_cv")
+  snames <- series_names(object)
+  assert_sig_lvl(sig_lvl)
+
+  if (is_sb(cv)) {
+    if (!is.null(select_series)) {
+      stop_glue(
+        "argument 'select_series' have to be set to NULL ",
+        "when cv is of class 'sb_cv'"
+      )
+    }
+    filter_option <- "bsadf_panel"
+    select_series <- "panel"
+  } else {
+    filter_option <- if (option == "gsadf") "bsadf" else "badf"
+  }
+
+  pos_series <- if (nonrejected) {
+    if (is_sb(cv)) "panel" else snames
+  } else {
+    diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive
+  }
+
+  if (is.numeric(select_series)) {
+    select_series <- snames[select_series]
+  }
+  sel_series <- select_series %||% snames
+  not_exist <- sel_series %ni% c(snames, "panel")
+  if (any(not_exist)) {
+    stop_glue("The series '{sel_series[not_exist][1]}' doesn't exist.") # only the first
+  }
+  series <- intersect(pos_series, sel_series)
+  if (length(series) == 0) {
+    stop_glue(
+      "None of the selected series rejects the null hypothesis; ",
+      "set 'nonrejected = TRUE' to plot them."
+    )
+  }
+  list(cv = cv, series = series, filter_option = filter_option)
 }
 
 # Shared plotting helpers for the dating_* autoplot methods below: these
@@ -796,7 +771,7 @@ geom_ds_segment <- function(
       data = ds_data,
       aes(x = Peak, y = id),
       shape = 18,
-      size = linewidth + 1,
+      size = linewidth / 2,
       colour = col_peak
     )
   }

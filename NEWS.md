@@ -1,5 +1,9 @@
 # exuber 2.0.0
 
+### Plotting
+
+* `autoplot2()` is renamed `autoplot_series()`. The new name says what the plot shows: the series itself, with its shaded episodes, in place of the test statistic. `autoplot2()` still works and gives a deprecation warning, because it shipped in 1.0.0.
+
 This release adds new methods from the `docs/` research programme. We checked each one against a published number, either by a formula-exact check, a table lookup or a direct Monte Carlo reproduction of a theorem in the source paper. `docs/README.md` records what was checked and how.
 
 ### Critical values

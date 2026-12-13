@@ -2,7 +2,7 @@
 % Please edit documentation in R/radf-autoplot.R
 \name{autoplot.radf_obj}
 \alias{autoplot.radf_obj}
-\alias{autoplot2.radf_obj}
+\alias{autoplot_series.radf_obj}
 \alias{shade}
 \alias{shade_exceedance}
 \title{Plotting \code{radf} models}
@@ -21,7 +21,7 @@
   ...
 )
 
-\method{autoplot2}{radf_obj}(
+\method{autoplot_series}{radf_obj}(
   object,
   cv = NULL,
   sig_lvl = 95,
@@ -69,7 +69,7 @@ without shading, because \code{\link{datestamp}} gives it no episodes.}
 \item{shade_opt}{Shading options, typically set using \code{shade} function.
 \code{shade_exceedance()} fills the area between the critical value and the
 statistic instead, only within the dated episodes; it works with
-\code{autoplot} and not with \code{autoplot2}, which draws no critical value.}
+\code{autoplot} and not with \code{autoplot_series}, which draws no critical value.}
 
 \item{trunc}{Whether to remove the period of the minimum window from the plot (default = TRUE).}
 
@@ -122,8 +122,8 @@ autoplot(rsim_data, shade_opt = NULL)
 autoplot(rsim_data, shade_opt = shade(opacity = 0))
 
 # Plot only the series with the shading options
-autoplot2(rsim_data)
-autoplot2(rsim_data, trunc = FALSE) # keep the minw period
+autoplot_series(rsim_data)
+autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
 
 # We will need ggplot2 from here on out
 library(ggplot2)

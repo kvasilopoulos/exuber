@@ -3,6 +3,7 @@
 \name{exuber-deprecated}
 \alias{exuber-deprecated}
 \alias{col_names}
+\alias{autoplot2}
 \alias{mc_cv}
 \alias{wb_cv}
 \alias{sb_cv}
@@ -11,6 +12,8 @@
 \title{Deprecated functions in package \pkg{exuber}.}
 \usage{
 col_names(x)
+
+autoplot2(object, ...)
 
 mc_cv(n, minw = NULL, nrep = 1000L, seed = NULL)
 
