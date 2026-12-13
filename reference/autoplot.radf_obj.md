@@ -23,7 +23,7 @@ autoplot(
 )
 
 # S3 method for class 'radf_obj'
-autoplot2(
+autoplot_series(
   object,
   cv = NULL,
   sig_lvl = 95,
@@ -94,7 +94,8 @@ shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
   Shading options, typically set using `shade` function.
   `shade_exceedance()` fills the area between the critical value and the
   statistic instead, only within the dated episodes; it works with
-  `autoplot` and not with `autoplot2`, which draws no critical value.
+  `autoplot` and not with `autoplot_series`, which draws no critical
+  value.
 
 - trunc:
 
@@ -172,9 +173,9 @@ autoplot(rsim_data, shade_opt = shade(opacity = 0))
 
 
 # Plot only the series with the shading options
-autoplot2(rsim_data)
+autoplot_series(rsim_data)
 
-autoplot2(rsim_data, trunc = FALSE) # keep the minw period
+autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
 
 
 # We will need ggplot2 from here on out

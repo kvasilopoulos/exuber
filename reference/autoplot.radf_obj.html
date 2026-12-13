@@ -85,7 +85,7 @@ periods.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'radf_obj'</span></span>
-<span><span class="fu"><a href="autoplot2.html">autoplot2</a></span><span class="op">(</span></span>
+<span><span class="fu"><a href="autoplot_series.html">autoplot_series</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
 <span>  cv <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sig_lvl <span class="op">=</span> <span class="fl">95</span>,</span>
@@ -152,7 +152,7 @@ without shading, because <code><a href="datestamp.html">datestamp</a></code> giv
 <dd><p>Shading options, typically set using <code>shade</code> function.
 <code>shade_exceedance()</code> fills the area between the critical value and the
 statistic instead, only within the dated episodes; it works with
-<code>autoplot</code> and not with <code>autoplot2</code>, which draws no critical value.</p></dd>
+<code>autoplot</code> and not with <code>autoplot_series</code>, which draws no critical value.</p></dd>
 
 
 <dt id="arg-trunc">trunc<a class="anchor" aria-label="anchor" href="#arg-trunc"></a></dt>
@@ -225,9 +225,9 @@ take the color of their <code>Signal</code>.</p></dd>
 <span class="r-plt img"><img src="autoplot.radf_obj-7.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Plot only the series with the shading options</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="autoplot2.html">autoplot2</a></span><span class="op">(</span><span class="va">rsim_data</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="autoplot_series.html">autoplot_series</a></span><span class="op">(</span><span class="va">rsim_data</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.radf_obj-8.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="autoplot2.html">autoplot2</a></span><span class="op">(</span><span class="va">rsim_data</span>, trunc <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co"># keep the minw period</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="autoplot_series.html">autoplot_series</a></span><span class="op">(</span><span class="va">rsim_data</span>, trunc <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="co"># keep the minw period</span></span></span>
 <span class="r-plt img"><img src="autoplot.radf_obj-9.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># We will need ggplot2 from here on out</span></span></span>

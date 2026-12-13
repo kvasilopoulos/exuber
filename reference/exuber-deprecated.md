@@ -10,6 +10,8 @@ are available at `help("exuber-deprecated")`.
 ``` r
 col_names(x)
 
+autoplot2(object, ...)
+
 mc_cv(n, minw = NULL, nrep = 1000L, seed = NULL)
 
 wb_cv(data, minw = NULL, nboot = 1000L, seed = NULL)

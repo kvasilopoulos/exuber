@@ -2,6 +2,17 @@
 
 ## exuber 2.0.0
 
+#### Plotting
+
+- [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  is renamed
+  [`autoplot_series()`](https://kvasilopoulos.github.io/exuber/reference/autoplot_series.md).
+  The new name says what the plot shows: the series itself, with its
+  shaded episodes, in place of the test statistic.
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  still works and gives a deprecation warning, because it shipped in
+  1.0.0.
+
 This release adds new methods from the `docs/` research programme. We
 checked each one against a published number, either by a formula-exact
 check, a table lookup or a direct Monte Carlo reproduction of a theorem
@@ -388,7 +399,7 @@ in the source paper. `docs/README.md` records what was checked and how.
   It shows how far the statistic exceeds the critical value and not only
   when. `min_duration` and the rejection gate apply as they do for
   [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   draws no critical value, so it stops with an error for this option.
 
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -513,7 +524,7 @@ in the source paper. `docs/README.md` records what was checked and how.
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   now controls whether a series counts as rejecting the null. Before,
   [`diagnostics.radf_obj()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md),
   which decides internally which series get dated or plotted, used the
@@ -529,7 +540,7 @@ in the source paper. `docs/README.md` records what was checked and how.
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   now pass their own `sig_lvl` to it.
 
 - [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
@@ -614,7 +625,7 @@ in the source paper. `docs/README.md` records what was checked and how.
 
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   returned an empty plot when `select_series` named only series that do
   not reject the null. They now stop with an error that suggests
   `nonrejected = TRUE`.

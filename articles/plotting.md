@@ -116,7 +116,7 @@ autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
 
 ![](plotting_files/figure-html/autoplot-exceedance-1.png)
 
-[`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/autoplot2.md)
+[`autoplot_series()`](https://kvasilopoulos.github.io/exuber/reference/autoplot_series.md)
 draws the series itself instead of the statistic, with the same shading.
 This is often easier to read for a non-technical audience. The method
 for
@@ -125,10 +125,10 @@ objects reduces each series to its episodes:
 
 ``` r
 
-autoplot2(est, cv, select_series = "psy2")
+autoplot_series(est, cv, select_series = "psy2")
 ```
 
-![](plotting_files/figure-html/autoplot2-1.png)
+![](plotting_files/figure-html/autoplot_series-1.png)
 
 ``` r
 
@@ -272,7 +272,7 @@ distr %>%
   `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series
   that do not reject.
 - To show the series itself with the episodes shaded, for a
-  non-technical reader, use `autoplot2(est, cv)`.
+  non-technical reader, use `autoplot_series(est, cv)`.
 - To show only the episodes of many series, use
   `autoplot(datestamp(est, cv))`.
 - For cosmetic changes, keep

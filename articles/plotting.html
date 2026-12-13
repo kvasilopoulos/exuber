@@ -217,13 +217,13 @@ the statistic rises above the critical value during each episode. Like
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span>, shade_opt <span class="op">=</span> <span class="fu"><a href="../reference/autoplot.radf_obj.html">shade_exceedance</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/autoplot-exceedance-1.png" class="r-plt" alt="" width="768"></p>
-<p><code><a href="../reference/autoplot2.html">autoplot2()</a></code> draws the series itself instead of the
+<p><code><a href="../reference/autoplot_series.html">autoplot_series()</a></code> draws the series itself instead of the
 statistic, with the same shading. This is often easier to read for a
 non-technical audience. The method for <code><a href="../reference/datestamp.html">datestamp()</a></code> objects
 reduces each series to its episodes:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/autoplot2.html">autoplot2</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="plotting_files/figure-html/autoplot2-1.png" class="r-plt" alt="" width="768"></p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/autoplot_series.html">autoplot_series</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="st">"psy2"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="plotting_files/figure-html/autoplot_series-1.png" class="r-plt" alt="" width="768"></p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -330,7 +330,7 @@ ggplot2:</p>
 <code>autoplot(est, cv)</code>. Add <code>nonrejected = TRUE</code> to
 include the series that do not reject.</li>
 <li>To show the series itself with the episodes shaded, for a
-non-technical reader, use <code>autoplot2(est, cv)</code>.</li>
+non-technical reader, use <code>autoplot_series(est, cv)</code>.</li>
 <li>To show only the episodes of many series, use
 <code>autoplot(datestamp(est, cv))</code>.</li>
 <li>For cosmetic changes, keep <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> and add ggplot2
