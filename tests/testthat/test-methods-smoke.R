@@ -55,7 +55,8 @@ test_that("every standalone class has an autoplot() method returning a ggplot", 
   }
   ds <- datestamp(radf_dta, cv = mc)
   expect_s3_class(autoplot(ds), "ggplot")
-  expect_s3_class(autoplot2(radf_dta, cv = mc), "ggplot")
+  expect_s3_class(autoplot_series(radf_dta, cv = mc), "ggplot")
+  expect_warning(autoplot2(radf_dta, cv = mc), "autoplot_series")
   expect_s3_class(autoplot(radf_mc_distr(50, nrep = 20, seed = 1)), "ggplot")
   expect_s3_class(autoplot(y_smoke), "ggplot")
 })

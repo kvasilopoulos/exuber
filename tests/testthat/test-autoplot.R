@@ -38,7 +38,10 @@ test_that("shade_exceedance fills only inside dated episodes", {
   d0 <- p0$layers[[length(p0$layers)]]$data
   expect_true(all(d0$top == d0$crit, na.rm = TRUE))
 
-  expect_error(autoplot2(radf_dta, cv = mc, shade_opt = shade_exceedance()), "autoplot2")
+  expect_error(
+    autoplot_series(radf_dta, cv = mc, shade_opt = shade_exceedance()),
+    "autoplot_series"
+  )
 })
 
 withr::with_options(
