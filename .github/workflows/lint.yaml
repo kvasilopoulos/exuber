@@ -24,4 +24,4 @@ jobs:
       - uses: etiennebacher/setup-jarl@v0.1.1
         with:
           version: "0.6.0"
-          args: check .
+          args: check
