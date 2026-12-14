@@ -138,6 +138,35 @@ autoplot(datestamp(est, cv), style = "heatmap", labs = list(
 ))
 ```
 
+### All options at a glance
+
+For a `radf()` result, `autoplot(est, cv, ...)` takes:
+
+| Argument | Values | Effect |
+|---|---|---|
+| `display` | `"statistic"` (default), `"series"`, `"both"` | Draw the test statistic, the series itself, or the series above its statistic |
+| `option` | `"gsadf"` (default), `"sadf"` | Plot the BSADF or the BADF sequence, and date the episodes with it |
+| `sig_lvl` | 90, 95 (default), 99 | The critical value drawn and used for dating |
+| `select_series` | names or positions | Which series to draw |
+| `nonrejected` | `FALSE` (default), `TRUE` | Also draw the series that do not reject |
+| `min_duration` | integer, 0 by default | Shade only episodes at least this long |
+| `trunc` | `TRUE` (default), `FALSE` | Drop the minimum window at the start of the sample |
+| `shade_opt` | `shade()` (default), `shade_exceedance()`, `NULL` | Shade the episodes, fill the area above the critical value, or neither |
+| `labs` | `NULL` (default), a named list | Title, subtitle, caption and axis labels |
+| `...` | `facet_wrap()` arguments | For example `scales`, `ncol` or `labeller` |
+
+`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity` and `highlight` (`FALSE` keeps the bands and drops the colored statistic).
+
+For a `datestamp()` result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
+
+| Argument | Values | Effect |
+|---|---|---|
+| `style` | `"range"` (default), `"bar"`, `"heatmap"` | Ranges with end caps, peak and length; plain bars with the peak; or one cell per date, darker where the statistic is further above its critical value |
+| `col`, `col_negative` | colors, red and blue by default | Episodes with a positive or a negative `Signal` |
+| `col_ongoing` | `NULL` (default) or a color | Episodes still running at the end of the sample. By default they keep the color of their `Signal` and end in an arrow |
+| `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap has none |
+| `linewidth` | number | Thickness of the ranges and bars |
+
 ## Building your own plot
 
 When the default layout does not suit you, skip `autoplot()` and start from the table it is built on. `augment_join()` joins the full statistic sequences of a `radf_obj` with the critical-value sequences of a `radf_cv`. It returns one row per observation, series, statistic and significance level, which ggplot2 can use as it is:
