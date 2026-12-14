@@ -8,9 +8,9 @@ controls all non-data display.
 
 ``` r
 scale_exuber_manual(
-  color_values = c("red", "blue"),
-  linetype_values = c(2, 1),
-  linewidth_values = c(0.8, 0.7),
+  color_values = c("#66717e", "#16181b"),
+  linetype_values = c("22", "solid"),
+  linewidth_values = c(0.45, 0.55),
   size_values = "DEPRECATED"
 )
 

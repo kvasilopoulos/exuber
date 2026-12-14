@@ -4,14 +4,86 @@
 
 #### Plotting
 
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  has new default colors. The statistic is near-black, the critical
+  value is a gray dashed line, and the dated episodes are shaded red for
+  an explosive rise and blue for an explosive fall. Inside each episode
+  the statistic is drawn in the same color wherever it is above the
+  critical value, and the color switches at the crossing itself. Before
+  this release a fall was shaded like a rise. The test statistic is the
+  same for a series and its mirror image, so the color is now the only
+  mark of the direction. `shade(highlight = FALSE)` drops the colored
+  statistic and keeps the bands.
+  [`scale_exuber_manual()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  and `shade(fill = , fill_negative = )` restore any other colors.
+- The shaded band of each episode runs between the two points where the
+  statistic crosses its critical value, found by linear interpolation,
+  so it starts and ends where the colored statistic does. Before, it ran
+  from the first observation above the critical value to the first one
+  back below, up to a period past the crossing. The colored part of the
+  series in `display = "series"` and `"both"` uses the same edges. The
+  fill of
+  [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+  meets the statistic at the same interpolated crossings, so it stays
+  between the two lines. Before, its edge ran straight from the critical
+  value at the last observation below to the statistic at the first one
+  above, and spilled outside them. An edge stays on its observation when
+  there is no crossing to find: at the start of the sample, or at the
+  end of an episode still running.
+- The facets of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  share one y scale (`scales = "free_x"`), so the peaks of the statistic
+  compare across series. Pass `scales = "free"` for the earlier
+  behavior. Facets that show the series keep free scales, because the
+  levels of the series differ.
+- [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  draws horizontal gridlines only, as solid hairlines, with no panel
+  border or axis ticks and smaller bold facet titles.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result colors rises red and falls blue.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  gains a `display` argument. `display = "statistic"` (the default)
+  draws the test statistic against its critical value, as before.
+  `display = "series"` draws the series itself with its shaded episodes,
+  and `display = "both"` draws each series above its statistic on a
+  shared time axis. In the series panels the series is colored over each
+  episode, red for a rise and blue for a fall.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gains a `style` argument. `style = "range"` (the default) draws
+  each episode as a range with end caps, a marker at its peak and its
+  length in periods. `style = "bar"` draws plain bars, close to the
+  earlier plot. `style = "heatmap"` draws one cell per date inside an
+  episode, darker the further the statistic is above its critical value,
+  so it shows when the evidence is strongest. `style = "original"` draws
+  the plain grey bars of exuber 1.x on
+  [`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html).
+  For the heatmap,
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  now stores that distance in an `exceedance` attribute. An episode
+  still running at the end of the sample ends in an arrow, and with
+  `nonrejected = TRUE` a series without an episode keeps an empty row
+  that says so.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  or
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gains `labs`, a named list of labels passed to
+  [`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html),
+  such as `labs = list(title = "...", subtitle = "...", x = "Date")`. It
+  adds nothing by default.
+  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  hides axis titles, so an axis title appears only when `labs` names it.
+  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  now also sets the title in bold near-black and the subtitle and
+  caption in gray.
 - [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
-  is renamed
-  [`autoplot_series()`](https://kvasilopoulos.github.io/exuber/reference/autoplot_series.md).
-  The new name says what the plot shows: the series itself, with its
-  shaded episodes, in place of the test statistic.
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
-  still works and gives a deprecation warning, because it shipped in
-  1.0.0.
+  is deprecated in favor of `autoplot(display = "series")`. It still
+  works and gives a deprecation warning, because it shipped in 1.0.0.
 
 This release adds new methods from the `docs/` research programme. We
 checked each one against a published number, either by a formula-exact
@@ -405,12 +477,12 @@ in the source paper. `docs/README.md` records what was checked and how.
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   of a
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  result gained `col_peak`, which marks the `Peak` of each episode on
-  its bar in the given colour (`autoplot(ds, col_peak = "black")`). It
-  is off by default. A panel result has no `Peak`, so the option draws
-  nothing there. The help page now documents the arguments that `...`
-  passes to the bars (`col`, `col_negative`, `col_ongoing`, `col_peak`
-  and `linewidth`), where it used to say that `...` was not used.
+  result gained `col_peak`, the colour of the marker at the `Peak` of
+  each episode. The marker is drawn by default, and `col_peak = NULL`
+  removes it. A panel result has no `Peak`, so there is no marker there.
+  The help page now documents the arguments that `...` passes to the
+  bars (`col`, `col_negative`, `col_ongoing`, `col_peak` and
+  `linewidth`), where it used to say that `...` was not used.
 
 - [`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
   gives a confidence interval and a doubling time for the explosive
@@ -480,6 +552,21 @@ in the source paper. `docs/README.md` records what was checked and how.
   of hand-written `cumsum(rnorm())` processes.
 
 #### Bug fixes
+
+- [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  with a panel `cv` from
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  took its dates from the `cv` and not from the
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  result. When the `cv` was built from undated data (a matrix, for
+  example) and the
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  result from the same data with dates, the episodes were dated by row
+  number, and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  drew them at 1970 on a date axis. The dates now come from the
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  result, as they already did for a single series.
 
 - [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),

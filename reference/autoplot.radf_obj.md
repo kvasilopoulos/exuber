@@ -18,33 +18,22 @@ autoplot(
   nonrejected = FALSE,
   shade_opt = shade(),
   trunc = TRUE,
+  display = c("statistic", "series", "both"),
+  labs = NULL,
   include_negative = "DEPRECATED",
   ...
 )
 
-# S3 method for class 'radf_obj'
-autoplot_series(
-  object,
-  cv = NULL,
-  sig_lvl = 95,
-  option = c("gsadf", "sadf"),
-  min_duration = 0L,
-  select_series = NULL,
-  nonrejected = FALSE,
-  trunc = TRUE,
-  shade_opt = shade(),
-  ...
-)
-
 shade(
-  fill = "grey55",
-  fill_negative = fill,
+  fill = "#c93a1b",
+  fill_negative = "#3b5b92",
   fill_ongoing = NULL,
-  opacity = 0.3,
+  opacity = 0.1,
+  highlight = TRUE,
   ...
 )
 
-shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
+shade_exceedance(fill = "#c93a1b", opacity = 0.35, ...)
 ```
 
 ## Arguments
@@ -93,14 +82,33 @@ shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
 
   Shading options, typically set using `shade` function.
   `shade_exceedance()` fills the area between the critical value and the
-  statistic instead, only within the dated episodes; it works with
-  `autoplot` and not with `autoplot_series`, which draws no critical
-  value.
+  statistic instead, only within the dated episodes. It needs the
+  statistic, so it does not work with `display = "series"`.
 
 - trunc:
 
   Whether to remove the period of the minimum window from the plot
   (default = TRUE).
+
+- display:
+
+  What to draw for each series. `"statistic"` (the default) draws the
+  test statistic against its critical value. `"series"` draws the series
+  itself, which is often easier to read for a non-technical audience.
+  `"both"` draws the series above its statistic, one column per series.
+  Every view shades the same dated episodes, and the series and
+  statistic panels each get their own y scale. A panel from
+  [`radf_sb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  has no single series, so it allows only `"statistic"`.
+
+- labs:
+
+  A named list of plot labels, passed to
+  [`labs`](https://ggplot2.tidyverse.org/reference/labs.html): `title`,
+  `subtitle`, `caption`, `x`, `y` and so on. The default `NULL` adds
+  none. Axis titles are hidden by
+  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  and appear only for the axes named here.
 
 - include_negative:
 
@@ -119,11 +127,14 @@ shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
   The shade color for the episodes with a positive `Signal`, an
   explosive rise (see
   [`datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)).
+  The default is red.
 
 - fill_negative:
 
   The shade color for the episodes with a negative `Signal`, an
-  explosive fall. A panel has no `Signal`, and all its episodes use
+  explosive fall. The default is blue, because the test statistic is the
+  same for a series and its mirror image and the color is the only mark
+  of the direction. A panel has no `Signal`, and all its episodes use
   `fill`.
 
 - fill_ongoing:
@@ -135,6 +146,15 @@ shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
 - opacity:
 
   The opacity of the shade color (alpha).
+
+- highlight:
+
+  If TRUE (the default), `autoplot` also draws the statistic in the
+  color of its episode wherever it is above the critical value inside a
+  dated episode. The color switches at the crossing itself, found by
+  linear interpolation between the two observations around it. With
+  `display = "series"` or `"both"`, the series is also drawn in that
+  color over the whole episode.
 
 ## Value
 
@@ -173,9 +193,13 @@ autoplot(rsim_data, shade_opt = shade(opacity = 0))
 
 
 # Plot only the series with the shading options
-autoplot_series(rsim_data)
+autoplot(rsim_data, display = "series")
 
-autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
+autoplot(rsim_data, display = "series", trunc = FALSE) # keep the minw period
+
+
+# The series above its statistic
+autoplot(rsim_data, display = "both")
 
 
 # We will need ggplot2 from here on out
@@ -209,6 +233,14 @@ autoplot(rsim_data, labeller = labeller(id = custom_labels2))
 # Or change names before plotting
 series_names(rsim_data) <- LETTERS[1:5]
 autoplot(rsim_data)
+
+
+# Titles and axis labels
+autoplot(rsim_data, labs = list(
+  title = "Explosive episodes in the simulated series",
+  subtitle = "BSADF statistic against its 95% critical value",
+  x = "Date"
+))
 
 
 # Change Theme options

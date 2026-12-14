@@ -18,7 +18,7 @@ anything ggplot2 offers, such as themes, scales, extra layers and
 | What you have | What [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) draws |
 |----|----|
 | [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) result (`radf_obj`) | Test statistic against the critical-value sequence, with one facet per series that rejects the null and the explosive episodes shaded |
-| [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md) result (`ds_radf`) | Only the episodes, as one horizontal segment per series. This is the view for many series at once |
+| [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md) result (`ds_radf`) | Only the episodes, one row per series, drawn as ranges, bars or a heatmap. This is the view for many series at once |
 | `radf_*_distr()` result (`radf_distr`) | The simulated null distribution of the ADF/SADF/GSADF statistics |
 | Any `sim_*()` series | The series itself |
 | [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md), `monitor_*()` | Monitored statistic against its boundary, with markers for the end of training and for the alarm |
@@ -90,9 +90,16 @@ autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 
 The shading of the explosive episodes is a
 [`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
-layer. The `shade_opt` argument and the
+layer. Inside each episode the statistic is also drawn in color wherever
+it is above the critical value. An explosive rise (a positive `Signal`
+in
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md))
+is red and an explosive fall is blue. The statistic is the same for a
+series and its mirror image, so the color is the only mark of the
+direction. The `shade_opt` argument and the
 [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
-helper control it, and `shade_opt = NULL` removes it:
+helper control both layers. `shade(highlight = FALSE)` keeps the bands
+and drops the colored statistic, and `shade_opt = NULL` removes both:
 
 ``` r
 
@@ -116,19 +123,30 @@ autoplot(est, cv, select_series = "psy2", shade_opt = shade_exceedance())
 
 ![](plotting_files/figure-html/autoplot-exceedance-1.png)
 
-[`autoplot_series()`](https://kvasilopoulos.github.io/exuber/reference/autoplot_series.md)
-draws the series itself instead of the statistic, with the same shading.
-This is often easier to read for a non-technical audience. The method
-for
-[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-objects reduces each series to its episodes:
+The `display` argument chooses what to draw. `display = "series"` draws
+the series itself instead of the statistic, with the same shading, and
+colors the series over each episode. This is often easier to read for a
+non-technical audience. `display = "both"` puts the series above its
+statistic, so the reader sees the price path and the evidence for
+explosiveness on one time axis:
 
 ``` r
 
-autoplot_series(est, cv, select_series = "psy2")
+autoplot(est, cv, select_series = "psy2", display = "series")
 ```
 
-![](plotting_files/figure-html/autoplot_series-1.png)
+![](plotting_files/figure-html/autoplot-series-1.png)
+
+``` r
+
+autoplot(est, cv, select_series = "psy2", display = "both")
+```
+
+![](plotting_files/figure-html/autoplot-both-1.png)
+
+The method for
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+objects reduces each series to its episodes:
 
 ``` r
 
@@ -138,16 +156,35 @@ datestamp(est, cv) %>%
 
 ![](plotting_files/figure-html/autoplot-ds-1.png)
 
-`col_peak` marks the date at which the statistic is highest within each
-episode:
+Each episode is a range from its start to its end. The dot marks its
+`Peak`, the date at which the statistic is highest, and the number above
+it is its length in periods. `style = "bar"` draws plain bars.
+`style = "heatmap"` draws one cell per date, darker the further the
+statistic is above its critical value, which shows when within an
+episode the evidence for explosiveness is strongest.
+`style = "original"` keeps the plain grey bars of exuber 1.x:
 
 ``` r
 
-datestamp(est, cv) %>%
-  autoplot(col_peak = "black")
+ds <- datestamp(est, cv)
+autoplot(ds, style = "bar")
 ```
 
-![](plotting_files/figure-html/autoplot-ds-peak-1.png)
+![](plotting_files/figure-html/autoplot-ds-styles-1.png)
+
+``` r
+
+autoplot(ds, style = "heatmap")
+```
+
+![](plotting_files/figure-html/autoplot-ds-styles-2.png)
+
+``` r
+
+autoplot(ds, style = "original")
+```
+
+![](plotting_files/figure-html/autoplot-ds-styles-3.png)
 
 ### Changing the appearance
 
@@ -179,6 +216,77 @@ does not recognize are passed on to
 so `scales = "free_y"`, `ncol` and `labeller` work directly.
 [`?autoplot.radf_obj`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
 has a labeller example that renames the facets.
+
+### Titles and labels
+
+The plots carry no title, subtitle, caption or axis titles by default.
+The `labs` argument adds them. It takes a named list, which is passed to
+[`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html).
+[`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+hides the axis titles, and `labs` shows only the axes it names:
+
+``` r
+
+autoplot(est, cv, select_series = "psy2", labs = list(
+  title = "An explosive episode in psy2",
+  subtitle = "BSADF statistic against its 95% critical value",
+  caption = "Monte Carlo critical values, 1000 replications",
+  x = "Observation"
+))
+```
+
+![](plotting_files/figure-html/autoplot-labs-1.png)
+
+The same argument works for a
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+result. In the heatmap, `alpha` names the legend:
+
+``` r
+
+autoplot(datestamp(est, cv), style = "heatmap", labs = list(
+  title = "Dated explosive episodes",
+  alpha = "BSADF minus critical value"
+))
+```
+
+![](plotting_files/figure-html/autoplot-ds-labs-1.png)
+
+### All options at a glance
+
+For a
+[`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+result, `autoplot(est, cv, ...)` takes:
+
+| Argument | Values | Effect |
+|----|----|----|
+| `display` | `"statistic"` (default), `"series"`, `"both"` | Draw the test statistic, the series itself, or the series above its statistic |
+| `option` | `"gsadf"` (default), `"sadf"` | Plot the BSADF or the BADF sequence, and date the episodes with it |
+| `sig_lvl` | 90, 95 (default), 99 | The critical value drawn and used for dating |
+| `select_series` | names or positions | Which series to draw |
+| `nonrejected` | `FALSE` (default), `TRUE` | Also draw the series that do not reject |
+| `min_duration` | integer, 0 by default | Shade only episodes at least this long |
+| `trunc` | `TRUE` (default), `FALSE` | Drop the minimum window at the start of the sample |
+| `shade_opt` | [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md) (default), [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md), `NULL` | Shade the episodes, fill the area above the critical value, or neither |
+| `labs` | `NULL` (default), a named list | Title, subtitle, caption and axis labels |
+| `...` | [`facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html) arguments | For example `scales`, `ncol` or `labeller` |
+
+[`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+itself takes `fill` (rises, red by default), `fill_negative` (falls,
+blue), `fill_ongoing` (episodes still running at the end of the sample),
+`opacity` and `highlight` (`FALSE` keeps the bands and drops the colored
+statistic).
+
+For a
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
+
+| Argument | Values | Effect |
+|----|----|----|
+| `style` | `"range"` (default), `"bar"`, `"heatmap"`, `"original"` | Ranges with end caps, the peak and the length. Plain bars with the peak. One cell per date, darker where the statistic is further above its critical value. Or the grey bars of exuber 1.x |
+| `col`, `col_negative` | colors, red and blue by default (grey for `"original"`) | Episodes with a positive or a negative `Signal` |
+| `col_ongoing` | `NULL` (default) or a color | Episodes still running at the end of the sample. By default they keep the color of their `Signal` and end in an arrow |
+| `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap and the original style have none |
+| `linewidth` | number | Thickness of the ranges and bars |
 
 ## Building your own plot
 
@@ -272,9 +380,13 @@ distr %>%
   `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series
   that do not reject.
 - To show the series itself with the episodes shaded, for a
-  non-technical reader, use `autoplot_series(est, cv)`.
+  non-technical reader, use `autoplot(est, cv, display = "series")`, or
+  `display = "both"` to keep the statistic underneath.
 - To show only the episodes of many series, use
-  `autoplot(datestamp(est, cv))`.
+  `autoplot(datestamp(est, cv))`. Add `style = "heatmap"` to show where
+  within each episode the evidence is strongest.
+- For a figure in a paper or a report, add a title and axis labels with
+  `labs = list(...)`.
 - For cosmetic changes, keep
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and add ggplot2 layers, scales or a theme. Use

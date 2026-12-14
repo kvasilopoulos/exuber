@@ -231,12 +231,12 @@ wait for a first crossing:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series   stat   crit  detected</span></span>
 <span><span class="co">#&gt;   series1  6.502  1.645      TRUE</span></span>
-<span><span class="fu"><a href="../reference/quantile_test.html">quantile_test</a></span><span class="op">(</span><span class="va">y</span>, tau <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/quantile_test.html">quantile_test</a></span><span class="op">(</span><span class="va">y</span>, tau <span class="op">=</span> <span class="fl">0.5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── quantile_test (n = 200, sig_lvl = 95%) ──────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  tau  tstat    crit  delta  detected</span></span>
-<span><span class="co">#&gt;   series1  0.5  20.25  0.5041   0.64      TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;   series1  0.5  20.25  0.4884   0.64      TRUE</span></span></code></pre></div>
 <p>Every monitor alarms within about 15 observations of the true bubble
 start (150), and none alarms before it. The timing of the alarm differs
 by design. The ADF-family statistics in <code><a href="../reference/monitor.html">monitor()</a></code> tend to

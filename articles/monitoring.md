@@ -107,12 +107,12 @@ lbi_test(y)
 #> 
 #>    series   stat   crit  detected
 #>   series1  6.502  1.645      TRUE
-quantile_test(y, tau = 0.5)
+quantile_test(y, tau = 0.5, seed = 1)
 #> 
 #> ── quantile_test (n = 200, sig_lvl = 95%) ──────────────────────────────────────
 #> 
 #>    series  tau  tstat    crit  delta  detected
-#>   series1  0.5  20.25  0.5041   0.64      TRUE
+#>   series1  0.5  20.25  0.4884   0.64      TRUE
 ```
 
 Every monitor alarms within about 15 observations of the true bubble
