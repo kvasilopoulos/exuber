@@ -27,8 +27,8 @@ col_names <- function(x) {
 #' @rdname exuber-deprecated
 #' @export
 autoplot2 <- function(object, ...) {
-  .Deprecated(new = "autoplot_series()", package = "exuber")
-  autoplot_series(object, ...)
+  .Deprecated(new = "autoplot(display = \"series\")", package = "exuber")
+  autoplot(object, ..., display = "series")
 }
 
 #' @rdname exuber-deprecated

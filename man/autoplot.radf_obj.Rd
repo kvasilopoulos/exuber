@@ -2,7 +2,6 @@
 % Please edit documentation in R/radf-autoplot.R
 \name{autoplot.radf_obj}
 \alias{autoplot.radf_obj}
-\alias{autoplot_series.radf_obj}
 \alias{shade}
 \alias{shade_exceedance}
 \title{Plotting \code{radf} models}
@@ -17,20 +16,8 @@
   nonrejected = FALSE,
   shade_opt = shade(),
   trunc = TRUE,
+  display = c("statistic", "series", "both"),
   include_negative = "DEPRECATED",
-  ...
-)
-
-\method{autoplot_series}{radf_obj}(
-  object,
-  cv = NULL,
-  sig_lvl = 95,
-  option = c("gsadf", "sadf"),
-  min_duration = 0L,
-  select_series = NULL,
-  nonrejected = FALSE,
-  trunc = TRUE,
-  shade_opt = shade(),
   ...
 )
 
@@ -69,10 +56,19 @@ without shading, because \code{\link{datestamp}} gives it no episodes.}
 
 \item{shade_opt}{Shading options, typically set using \code{shade} function.
 \code{shade_exceedance()} fills the area between the critical value and the
-statistic instead, only within the dated episodes; it works with
-\code{autoplot} and not with \code{autoplot_series}, which draws no critical value.}
+statistic instead, only within the dated episodes. It needs the statistic, so
+it does not work with \code{display = "series"}.}
 
 \item{trunc}{Whether to remove the period of the minimum window from the plot (default = TRUE).}
+
+\item{display}{What to draw for each series. \code{"statistic"} (the
+default) draws the test statistic against its critical value.
+\code{"series"} draws the series itself, which is often easier to read for a
+non-technical audience. \code{"both"} draws the series above its statistic,
+one column per series. Every view shades the same dated episodes, and the
+series and statistic panels each get their own y scale. A panel from
+\code{\link{radf_sb_cv}} has no single series, so it allows only
+\code{"statistic"}.}
 
 \item{include_negative}{Argument name is deprecated and substituted with \code{nonrejected}.}
 
@@ -97,7 +93,8 @@ take the color of their \code{Signal}.}
 statistic in the color of its episode wherever it is above the critical value
 inside a dated episode. The color switches at the crossing itself, found by
 linear interpolation between the two observations around it.
-\code{autoplot_series} ignores it.}
+With \code{display = "series"} or \code{"both"}, the series is also drawn in
+that color over the whole episode.}
 }
 \value{
 A \link[ggplot2]{ggplot}
@@ -131,8 +128,11 @@ autoplot(rsim_data, shade_opt = NULL)
 autoplot(rsim_data, shade_opt = shade(opacity = 0))
 
 # Plot only the series with the shading options
-autoplot_series(rsim_data)
-autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
+autoplot(rsim_data, display = "series")
+autoplot(rsim_data, display = "series", trunc = FALSE) # keep the minw period
+
+# The series above its statistic
+autoplot(rsim_data, display = "both")
 
 # We will need ggplot2 from here on out
 library(ggplot2)

@@ -3,9 +3,10 @@
 ### Plotting
 
 * `autoplot()` has new default colors. The statistic is near-black, the critical value is a gray dashed line, and the dated episodes are shaded red for an explosive rise and blue for an explosive fall. Inside each episode the statistic is drawn in the same color wherever it is above the critical value, and the color switches at the crossing itself. Before this release a fall was shaded like a rise. The test statistic is the same for a series and its mirror image, so the color is now the only mark of the direction. `shade(highlight = FALSE)` drops the colored statistic and keeps the bands. `scale_exuber_manual()` and `shade(fill = , fill_negative = )` restore any other colors.
-* The facets of `autoplot()` share one y scale (`scales = "free_x"`), so the peaks of the statistic compare across series. Pass `scales = "free"` for the earlier behavior. `autoplot_series()` keeps free scales, because the levels of the series differ.
+* The facets of `autoplot()` share one y scale (`scales = "free_x"`), so the peaks of the statistic compare across series. Pass `scales = "free"` for the earlier behavior. Facets that show the series keep free scales, because the levels of the series differ.
 * `theme_exuber()` draws horizontal gridlines only, as solid hairlines, with no panel border or axis ticks and smaller bold facet titles. `autoplot()` of a `datestamp()` result colors rises red and falls blue.
-* `autoplot2()` is renamed `autoplot_series()`. The new name says what the plot shows: the series itself, with its shaded episodes, in place of the test statistic. `autoplot2()` still works and gives a deprecation warning, because it shipped in 1.0.0.
+* `autoplot()` gains a `display` argument. `display = "statistic"` (the default) draws the test statistic against its critical value, as before. `display = "series"` draws the series itself with its shaded episodes, and `display = "both"` draws each series above its statistic on a shared time axis. In the series panels the series is colored over each episode, red for a rise and blue for a fall.
+* `autoplot2()` is deprecated in favor of `autoplot(display = "series")`. It still works and gives a deprecation warning, because it shipped in 1.0.0.
 
 This release adds new methods from the `docs/` research programme. We checked each one against a published number, either by a formula-exact check, a table lookup or a direct Monte Carlo reproduction of a theorem in the source paper. `docs/README.md` records what was checked and how.
 

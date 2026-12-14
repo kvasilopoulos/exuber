@@ -20,7 +20,7 @@ test_that("basic", {
 })
 
 highlight_layers <- function(p) {
-  Filter(function(l) inherits(l$geom, "GeomLine") && !is.null(l$data$episode), p$layers)
+  Filter(function(l) inherits(l$geom, "GeomLine") && "episode" %in% names(l$data), p$layers)
 }
 
 test_that("shade() draws the statistic in color above the critical value", {
@@ -62,9 +62,36 @@ test_that("shade_exceedance fills only inside dated episodes", {
   expect_true(all(d0$top == d0$crit, na.rm = TRUE))
 
   expect_error(
-    autoplot_series(radf_dta, cv = mc, shade_opt = shade_exceedance()),
-    "autoplot_series"
+    autoplot(radf_dta, cv = mc, display = "series", shade_opt = shade_exceedance()),
+    "display"
   )
+})
+
+test_that("display draws the statistic, the series or both", {
+  facets <- function(p) nrow(ggplot2::ggplot_build(p)$layout$layout)
+  k <- length(diagnostics(radf_dta, mc)$positive)
+
+  ps <- autoplot(radf_dta, cv = mc, display = "series")
+  expect_identical(rlang::as_label(ps$mapping$y), "data")
+  expect_equal(facets(ps), k)
+
+  pb <- autoplot(radf_dta, cv = mc, display = "both")
+  expect_equal(facets(pb), 2 * k)
+  b1 <- autoplot(radf_dta, cv = mc, display = "both", select_series = "psy1")
+  expect_equal(facets(b1), 2)
+  expect_identical(b1$labels$title, "psy1")
+
+  # the series panel colors the level over each episode, by its direction
+  mirrored <- radf(data.frame(psy1 = 2 * mean(dta$psy1) - dta$psy1))
+  pm <- autoplot(mirrored, cv = mc, display = "both")
+  hl <- highlight_layers(pm)
+  expect_setequal(
+    vapply(hl, function(l) as.character(l$data$panel[1]), ""),
+    c("series", "statistic")
+  )
+  expect_true(all(vapply(hl, function(l) l$aes_params$colour, "") == "#3b5b92"))
+
+  expect_error(autoplot(radf_dta, cv = sb, display = "both"), "panel")
 })
 
 withr::with_options(

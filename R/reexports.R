@@ -10,23 +10,6 @@ ggplot2::fortify
 #' @export
 ggplot2::autoplot
 
-#' Create a complete ggplot appropriate to a particular data type
-#'
-#' `autoplot_series()` draws the series of an object with its shaded episodes,
-#' in place of the test statistic that `autoplot()` draws. It is the S3
-#' generic that other classes and packages can extend.
-#'
-#' @param object an object, whose class will determine the behaviour of autoplot_series
-#' @param ... other arguments passed to specific methods
-#'
-#' @keywords internal
-#' @return A \code{\link[ggplot2]{ggplot}} object, produced by the method.
-#' @export
-#' @seealso `autoplot()`
-autoplot_series <- function(object, ...) {
-  UseMethod("autoplot_series")
-}
-
 # ggplot2::autolayer
 
 #' @importFrom generics tidy

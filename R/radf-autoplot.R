@@ -11,6 +11,14 @@
 #' @param option Whether to apply the "gsadf" or the "sadf" methodology (default
 #' = "gsadf"). Unlike \code{\link{datestamp}}, this function does not support
 #' \code{"svadf"}, because that option has no critical-value band to shade.
+#' @param display What to draw for each series. \code{"statistic"} (the
+#' default) draws the test statistic against its critical value.
+#' \code{"series"} draws the series itself, which is often easier to read for a
+#' non-technical audience. \code{"both"} draws the series above its statistic,
+#' one column per series. Every view shades the same dated episodes, and the
+#' series and statistic panels each get their own y scale. A panel from
+#' \code{\link{radf_sb_cv}} has no single series, so it allows only
+#' \code{"statistic"}.
 #' @param nonrejected If TRUE, plot all series, whether or not they reject the null
 #' at the level set by \code{sig_lvl}. A series that does not reject is drawn
 #' without shading, because \code{\link{datestamp}} gives it no episodes.
@@ -18,8 +26,8 @@
 #' The order of the series does not change the order used in the plot.
 #' @param shade_opt Shading options, typically set using \code{shade} function.
 #' \code{shade_exceedance()} fills the area between the critical value and the
-#' statistic instead, only within the dated episodes; it works with
-#' \code{autoplot} and not with \code{autoplot_series}, which draws no critical value.
+#' statistic instead, only within the dated episodes. It needs the statistic, so
+#' it does not work with \code{display = "series"}.
 #' @param ... Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
 #' @param include_negative Argument name is deprecated and substituted with `nonrejected`.
@@ -56,8 +64,11 @@
 #' autoplot(rsim_data, shade_opt = shade(opacity = 0))
 #'
 #' # Plot only the series with the shading options
-#' autoplot_series(rsim_data)
-#' autoplot_series(rsim_data, trunc = FALSE) # keep the minw period
+#' autoplot(rsim_data, display = "series")
+#' autoplot(rsim_data, display = "series", trunc = FALSE) # keep the minw period
+#'
+#' # The series above its statistic
+#' autoplot(rsim_data, display = "both")
 #'
 #' # We will need ggplot2 from here on out
 #' library(ggplot2)
@@ -96,6 +107,7 @@ autoplot.radf_obj <- function(
   nonrejected = FALSE,
   shade_opt = shade(),
   trunc = TRUE,
+  display = c("statistic", "series", "both"),
   include_negative = "DEPRECATED",
   ...
 ) {
@@ -104,97 +116,63 @@ autoplot.radf_obj <- function(
     nonrejected <- include_negative
   }
   option <- match.arg(option)
-  sel <- plot_selection(object, cv, sig_lvl, option, select_series, nonrejected)
-  cv <- sel$cv
-  series <- sel$series
-  filter_option <- sel$filter_option
-
-  dots <- rlang::dots_list(...)
-  plot_wide <- augment_join(object, cv, trunc = trunc) %>%
-    filter(id %in% series, sig == sig_lvl, stat == filter_option)
-  plot_data <- pivot_longer(plot_wide, cols = c("tstat", "crit"), names_to = "tstat_crit")
-  gg <- plot_data %>%
-    ggplot(aes(index, value, col = tstat_crit, linewidth = tstat_crit, linetype = tstat_crit)) +
-    geom_line() +
-    scale_exuber_manual() +
-    theme_exuber()
-
-  gg <- gg +
-    na_pad_layer(na_pad_rects(get_valid_range(object), index(object, trunc = FALSE), series))
-
-  all_negative <- all(
-    series %in% diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
-  )
-  idx <- index(object)
-  if (!is.null(shade_opt) && !all_negative) {
-    ds_data <- tidy(datestamp(
-      object,
-      cv,
-      sig_lvl = sig_lvl,
-      option = option,
-      nonrejected = nonrejected
-    )) %>%
-      filter(id %in% series)
-    gg <- if (inherits(shade_opt, "exceedance_shade")) {
-      gg + shade_opt(plot_wide, ds_data, min_duration)
-    } else {
-      gg + shade_opt(ds_data, min_duration, is_sb(cv), plot_wide)
-    }
-  }
-
-  # One y scale for the statistic, so peaks compare across series; the series
-  # levels of autoplot_series() differ and keep free scales.
-  if (length(series) > 1) {
-    if (is.null(dots$scales)) {
-      gg <- gg + facet_wrap(~id, scales = "free_x", ...)
-    } else {
-      gg <- gg + facet_wrap(~id, ...)
-    }
-  } else {
-    gg <- gg + ggtitle(series)
-  }
-  gg
-}
-
-
-# autolayer.ds_radf <- function(ds_radf, min_duration = 0L, ...) {
-#   shade(...)(tidy(ds_radf), min_duration)
-# }
-
-#' @rdname autoplot.radf_obj
-#' @export
-autoplot_series.radf_obj <- function(
-  object,
-  cv = NULL,
-  sig_lvl = 95,
-  option = c("gsadf", "sadf"),
-  min_duration = 0L,
-  select_series = NULL,
-  nonrejected = FALSE,
-  trunc = TRUE,
-  shade_opt = shade(),
-  ...
-) {
-  if (inherits(shade_opt, "exceedance_shade")) {
+  display <- match.arg(display)
+  if (display == "series" && inherits(shade_opt, "exceedance_shade")) {
     stop_glue(
-      "shade_exceedance() fills against the critical value, which autoplot_series() ",
-      "does not draw; use autoplot() or shade()."
+      "shade_exceedance() fills against the critical value, which display = \"series\" ",
+      "does not draw; use display = \"statistic\" or \"both\", or shade()."
     )
   }
-  option <- match.arg(option)
   sel <- plot_selection(object, cv, sig_lvl, option, select_series, nonrejected)
   cv <- sel$cv
   series <- sel$series
   filter_option <- sel$filter_option
+  if (display != "statistic" && is_sb(cv)) {
+    stop_glue(
+      "A panel has no single series to draw; use display = \"statistic\" ",
+      "with panel critical values."
+    )
+  }
 
   dots <- rlang::dots_list(...)
-  plot_data <- augment_join(object, cv, trunc = trunc) %>%
-    filter(id %in% series, sig == sig_lvl, stat == filter_option)
-  gg <- plot_data %>%
-    ggplot(aes(index, data)) +
-    geom_line() +
-    scale_exuber_manual() +
-    theme_exuber()
+  # droplevels: a layer without `panel` (the bands) is crossed with every level
+  # of `id` when facets are built, so unused levels would add empty facets
+  plot_wide <- augment_join(object, cv, trunc = trunc) %>%
+    filter(id %in% series, sig == sig_lvl, stat == filter_option) %>%
+    droplevels()
+  # In display = "both" every layer carries `panel`, so each one lands in its
+  # own row of facets; layers without it (the shaded bands) repeat in both.
+  panel_of <- function(d, which) {
+    if (display == "both") {
+      d$panel <- factor(which, c("series", "statistic"))
+    }
+    d
+  }
+
+  # A single view keeps its data and mapping on the plot itself, so layers
+  # added with `+` inherit them; "both" mixes two data sets, one per layer.
+  series_data <- panel_of(plot_wide, "series")
+  stat_data <- panel_of(
+    pivot_longer(plot_wide, cols = c("tstat", "crit"), names_to = "tstat_crit"),
+    "statistic"
+  )
+  stat_aes <- aes(index, value, col = tstat_crit, linewidth = tstat_crit, linetype = tstat_crit)
+  series_line <- geom_line(aes(index, data), colour = "#16181b", linewidth = 0.55, na.rm = TRUE)
+  gg <- switch(
+    display,
+    statistic = ggplot(stat_data, stat_aes) + geom_line(),
+    series = ggplot(series_data, aes(index, data)) + series_line,
+    both = ggplot() +
+      geom_line(
+        data = series_data,
+        aes(index, data),
+        colour = "#16181b",
+        linewidth = 0.55,
+        na.rm = TRUE
+      ) +
+      geom_line(data = stat_data, stat_aes)
+  )
+  gg <- gg + scale_exuber_manual() + theme_exuber()
 
   gg <- gg +
     na_pad_layer(na_pad_rects(get_valid_range(object), index(object, trunc = FALSE), series))
@@ -202,7 +180,6 @@ autoplot_series.radf_obj <- function(
   all_negative <- all(
     series %in% diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
   )
-  idx <- index(object)
   if (!is.null(shade_opt) && !all_negative) {
     ds_data <- tidy(datestamp(
       object,
@@ -211,18 +188,55 @@ autoplot_series.radf_obj <- function(
       option = option,
       nonrejected = nonrejected
     )) %>%
-      filter(id %in% series)
-    gg <- gg + shade_opt(ds_data, min_duration, is_sb(cv))
+      filter(id %in% series) %>%
+      droplevels()
+    gg <- if (inherits(shade_opt, "exceedance_shade")) {
+      gg + shade_opt(panel_of(plot_wide, "statistic"), ds_data, min_duration)
+    } else {
+      gg + shade_opt(ds_data, min_duration, is_sb(cv), plot_wide, display)
+    }
   }
 
-  if (length(series) > 1) {
-    if (is.null(dots$scales)) {
-      gg <- gg + facet_wrap(~id, scales = "free", ...)
-    } else {
-      gg <- gg + facet_wrap(~id, ...)
+  # One y scale for the statistic, so peaks compare across series; series
+  # levels differ, so any facet that shows them gets its own y scale.
+  scales <- dots$scales %||% if (display == "statistic") "free_x" else "free"
+  dots$scales <- NULL
+  if (display == "both") {
+    stat_name <- c(bsadf = "BSADF", badf = "BADF", bsadf_panel = "Panel BSADF")[[filter_option]]
+    one <- length(series) == 1
+    labeller <- dots$labeller %||%
+      function(labels) {
+        id <- if (one) rep("Series", nrow(labels)) else as.character(labels$id)
+        list(ifelse(labels$panel == "series", id, stat_name))
+      }
+    dots$labeller <- NULL
+    facets <- if (one) ~panel else ~ id + panel
+    # Two rows per series, filled column by column, so each series sits above
+    # its statistic. At most three series to a row, spread evenly.
+    k <- length(series)
+    ncol <- dots$ncol %||% ceiling(k / ceiling(k / 3))
+    dots$ncol <- NULL
+    dots$nrow <- NULL
+    gg <- gg +
+      do.call(
+        facet_wrap,
+        c(
+          list(
+            facets,
+            scales = scales,
+            labeller = labeller,
+            dir = "v",
+            nrow = 2L * ceiling(k / ncol)
+          ),
+          dots
+        )
+      )
+    if (one) {
+      gg <- gg + ggtitle(series)
     }
+  } else if (length(series) > 1) {
+    gg <- gg + do.call(facet_wrap, c(list(~id, scales = scales), dots))
   } else {
-    # = 1 for ggtitle to work in single plot
     gg <- gg + ggtitle(series)
   }
   gg
@@ -246,7 +260,8 @@ autoplot_series.radf_obj <- function(
 #' statistic in the color of its episode wherever it is above the critical value
 #' inside a dated episode. The color switches at the crossing itself, found by
 #' linear interpolation between the two observations around it.
-#' \code{autoplot_series} ignores it.
+#' With \code{display = "series"} or \code{"both"}, the series is also drawn in
+#' that color over the whole episode.
 #' @export
 shade <- function(
   fill = "#c93a1b",
@@ -256,10 +271,10 @@ shade <- function(
   highlight = TRUE,
   ...
 ) {
-  function(ds_data, min_duration, is_panel, plot_wide = NULL) {
+  function(ds_data, min_duration, is_panel, plot_wide = NULL, display = "statistic") {
     ds_data <- filter(ds_data, Duration >= min_duration)
     hl <- if (highlight && !is.null(plot_wide)) {
-      stat_highlight(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing)
+      episode_highlight(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing, display)
     }
 
     if (is_panel) {
@@ -323,12 +338,22 @@ shade <- function(
   }
 }
 
-# The statistic inside each dated episode, kept only where it is at or above the
-# critical value, in the color of the episode. A crossing point is inserted
-# between every pair of observations where tstat - crit changes sign, so the
-# colored line starts and ends on the critical value rather than at the next
-# observation. One geom_line layer per color.
-stat_highlight <- function(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing) {
+# The lines drawn in the color of each dated episode: the statistic where it is
+# at or above the critical value (display "statistic" or "both"), and the
+# series over the whole episode (display "series" or "both"). In the statistic,
+# a crossing point is inserted between every pair of observations where
+# tstat - crit changes sign, so the colored line starts and ends on the
+# critical value rather than at the next observation. One geom_line layer per
+# color and panel.
+episode_highlight <- function(
+  plot_wide,
+  ds_data,
+  is_panel,
+  fill,
+  fill_negative,
+  fill_ongoing,
+  display = "statistic"
+) {
   if (nrow(ds_data) == 0) {
     return(NULL)
   }
@@ -341,50 +366,71 @@ stat_highlight <- function(plot_wide, ds_data, is_panel, fill, fill_negative, fi
     col[ds_data$Ongoing] <- fill_ongoing
   }
   is_date <- inherits(plot_wide$index, "Date")
-  pieces <- lapply(seq_len(nrow(ds_data)), function(i) {
+  as_index <- function(x) if (is_date) as.Date(x, origin = "1970-01-01") else x
+
+  one_episode <- function(i, which) {
     g <- plot_wide[as.character(plot_wide$id) == as.character(ds_data$id[i]), ]
-    g <- g[!is.na(g$tstat) & !is.na(g$crit), ]
     x <- as.numeric(g$index)
-    gap <- g$tstat - g$crit
-    k <- which(sign(gap[-1]) * sign(gap[-length(gap)]) < 0)
-    xc <- x[k] - gap[k] * (x[k + 1] - x[k]) / (gap[k + 1] - gap[k])
-    yc <- g$crit[k] + (xc - x[k]) * (g$crit[k + 1] - g$crit[k]) / (x[k + 1] - x[k])
-    xx <- c(x, xc)
-    yy <- c(g$tstat, yc)
-    above <- c(gap >= 0, rep(TRUE, length(k)))
-    o <- order(xx)
-    xx <- xx[o]
-    yy <- ifelse(above[o], yy[o], NA)
-    # from just after the last observation before Start, so the crossing that
-    # opens the episode is kept, to End, the first date back below
     start <- as.numeric(ds_data$Start[i])
-    lower <- max(c(-Inf, x[x < start]))
-    keep <- xx > lower & xx <= as.numeric(ds_data$End[i])
-    if (!any(keep)) {
+    end <- as.numeric(ds_data$End[i])
+    if (which == "series") {
+      keep <- x >= start & x <= end & !is.na(g$data)
+      xx <- x[keep]
+      yy <- g$data[keep]
+    } else {
+      ok <- !is.na(g$tstat) & !is.na(g$crit)
+      g <- g[ok, ]
+      x <- x[ok]
+      gap <- g$tstat - g$crit
+      k <- which(sign(gap[-1]) * sign(gap[-length(gap)]) < 0)
+      xc <- x[k] - gap[k] * (x[k + 1] - x[k]) / (gap[k + 1] - gap[k])
+      yc <- g$crit[k] + (xc - x[k]) * (g$crit[k + 1] - g$crit[k]) / (x[k + 1] - x[k])
+      xx <- c(x, xc)
+      yy <- c(g$tstat, yc)
+      above <- c(gap >= 0, rep(TRUE, length(k)))
+      o <- order(xx)
+      xx <- xx[o]
+      yy <- ifelse(above[o], yy[o], NA)
+      # from just after the last observation before Start, so the crossing
+      # that opens the episode is kept, to End, the first date back below
+      lower <- max(c(-Inf, x[x < start]))
+      keep <- xx > lower & xx <= end
+      xx <- xx[keep]
+      yy <- yy[keep]
+    }
+    if (length(xx) == 0) {
       return(NULL)
     }
-    data.frame(
-      id = ds_data$id[i],
-      index = if (is_date) as.Date(xx[keep], origin = "1970-01-01") else xx[keep],
-      value = yy[keep],
-      episode = i,
-      col = col[i]
-    )
-  })
-  hl <- do.call(rbind, pieces)
-  if (is.null(hl)) {
-    return(NULL)
+    d <- data.frame(id = ds_data$id[i], index = as_index(xx), value = yy, episode = i, col = col[i])
+    if (display == "both") {
+      d$panel <- factor(which, c("series", "statistic"))
+    }
+    d
   }
-  lapply(split(hl, hl$col), function(d) {
-    geom_line(
-      data = d,
-      aes(index, value, group = episode),
-      inherit.aes = FALSE,
-      colour = d$col[1],
-      linewidth = 0.8,
-      na.rm = TRUE
-    )
+
+  which <- switch(
+    display,
+    statistic = "statistic",
+    series = "series",
+    both = c("series", "statistic")
+  )
+  layers <- lapply(which, function(w) {
+    hl <- do.call(rbind, lapply(seq_len(nrow(ds_data)), one_episode, which = w))
+    if (is.null(hl)) {
+      return(NULL)
+    }
+    lapply(split(hl, hl$col), function(d) {
+      geom_line(
+        data = d,
+        aes(index, value, group = episode),
+        inherit.aes = FALSE,
+        colour = d$col[1],
+        linewidth = 0.8,
+        na.rm = TRUE
+      )
+    })
   })
+  unlist(layers, recursive = FALSE)
 }
 
 #' @rdname autoplot.radf_obj
@@ -459,7 +505,7 @@ na_pad_layer <- function(pad_rects) {
   )
 }
 
-# Series selection shared by autoplot.radf_obj() and autoplot_series.radf_obj(). The
+# Series selection for autoplot.radf_obj(). The
 # caller resolves `option` with match.arg(). Returns the critical values, the
 # series to draw and the statistic (`stat`) to filter on.
 plot_selection <- function(object, cv, sig_lvl, option, select_series, nonrejected) {
