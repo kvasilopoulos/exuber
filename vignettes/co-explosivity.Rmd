@@ -37,10 +37,18 @@ res <- cobubble_test(xy$y, xy$x, nboot = 199, seed = 1)
 res
 ```
 
+```{r cobubble-plot, fig.height = 3}
+autoplot(res)
+```
+
 For contrast, `sim_data$psy1` and `sim_data$psy2` are simulated independently, so by construction they share no bubble process:
 
 ```{r cobubble-indep}
 cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1)
+```
+
+```{r cobubble-indep-plot, fig.height = 3}
+autoplot(cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1))
 ```
 
 Here `S` clearly exceeds its wild-bootstrap critical value, which is robust to heteroskedasticity, and co-explosivity is rejected, as it should be.
@@ -66,6 +74,10 @@ For contrast, the two independent `sim_data` series give a coefficient path that
 cr_null <- contagion_reg(sim_data$psy1, sim_data$psy2, d = 0)
 range(cr_null$delta2)
 range(cr$delta2)
+```
+
+```{r contagion-null-plot, fig.width = 6, fig.height = 5}
+autoplot(cr_null)
 ```
 
 ## Which to reach for

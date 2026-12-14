@@ -35,6 +35,10 @@ y <- sim_psy1(n = 60, te = 1, tf = 60, c = 0.03, alpha = 0, seed = 1) # fixed rh
 lbi_test(y)
 ```
 
+```{r lbi-plot, fig.height = 3}
+autoplot(lbi_test(y))
+```
+
 ## A varying root, which `ssu_test()` detects and `lbi_test()` misses
 
 `ssu_test()` is designed for a root that varies stochastically over time. The `coef_noise` and `coef_a` arguments of `sim_psy1()` generate this alternative, with `rho_t = 1 + c/n + coef_a * u_t / sqrt(n)`, so the root is random and not fixed:
@@ -49,6 +53,11 @@ ssu_test(y, sig_lvl = 95)
 lbi_test(y)
 ```
 
+```{r ssu-vs-lbi-plot, fig.height = 3}
+autoplot(ssu_test(y, sig_lvl = 95))
+autoplot(lbi_test(y))
+```
+
 On this draw `ssu_test()` detects the bubble and `lbi_test()`, which is built for a fixed root, does not. This is not a defect of `lbi_test()`. Each test is the (locally) most powerful one against its own alternative, and neither dominates the other everywhere, which is why both exist.
 
 ## Testing a quantile instead of the mean
@@ -58,6 +67,10 @@ On this draw `ssu_test()` detects the bubble and `lbi_test()`, which is built fo
 ```{r quantile-test}
 y_t3 <- sim_psy1(n = 100, seed = 1, e = sim_innov(99, dist = "t", df = 3))
 quantile_test(y_t3, nrep = 100, seed = 1)
+```
+
+```{r quantile-test-plot, fig.height = 3}
+autoplot(quantile_test(y_t3, nrep = 100, seed = 1))
 ```
 
 By default (`tau = "optimal"`) the function searches `tau_grid` and reports the quantile with the strongest signal. The example above fixes the quantile at a specific value so that it runs faster and can be reproduced.

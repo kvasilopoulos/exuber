@@ -46,6 +46,10 @@ summary(res, cv = cv)
 datestamp(res, cv = cv)
 ```
 
+```{r sign-plot, fig.height = 3}
+autoplot(res, cv = cv)
+```
+
 ## Kernel-purged: `radf_kp()`
 
 `radf_kp()` purges volatility and then calls `radf()` unmodified, so it has full pipeline support in the simplest possible way. It needs no new critical-value code, and `radf_mc_cv()` applies as it is:
@@ -54,6 +58,11 @@ datestamp(res, cv = cv)
 res_kp <- radf_kp(y, minw = 20)
 cv_kp <- radf_mc_cv(n = attr(res_kp, "n"), minw = 20)
 summary(res_kp, cv = cv_kp)
+datestamp(res_kp, cv = cv_kp)
+```
+
+```{r kp-plot, fig.height = 3}
+autoplot(res_kp, cv = cv_kp)
 ```
 
 ## WLS + kernel volatility: `radf_sbz()`
@@ -77,12 +86,22 @@ summary(res_sbz2, cv = cv_sbz2)
 datestamp(res_sbz2, cv = cv_sbz2)
 ```
 
+```{r sbz-strong-plot, fig.height = 3}
+autoplot(res_sbz2, cv = cv_sbz2)
+```
+
 This is the same trade-off that `radf_sbz_union()`, below, hedges against by combining `supBZ` with the classic `supDF`.
 
 ## Union-of-rejections: `radf_sbz_union()`
 
 ```{r sbz-union}
 radf_sbz_union(y, nboot = 200, seed = 1)
+```
+
+Its `autoplot()` draws each of the three statistics against its bootstrap critical value at the 95% level:
+
+```{r sbz-union-plot, fig.height = 3}
+autoplot(radf_sbz_union(y, nboot = 200, seed = 1))
 ```
 
 `supDF` is the classic PWY statistic, and `supBZ` is the WLS-weighted version that `radf_sbz()` also returns on its own. `U` is their union. Each statistic has its own bootstrap p-value, so one can flag a series without the other. Here `supDF` rejects, `supBZ` does not, and the union `U` follows `supDF`. The value of `U` is defined with a bootstrap-derived scaling ratio between `supDF` and `supBZ`, and its size guarantee requires that the `supDF` and `supBZ` bootstrap draws come from the same resampled series in each replicate. For both reasons `radf_sbz_union()` cannot be reconstructed by calling `radf_sbz_cv()` and plain `radf_wb_cv()` separately. It stays a single bundled call with its own class and is not a `radf_obj`.
@@ -92,6 +111,6 @@ radf_sbz_union(y, nboot = 200, seed = 1)
 - If you want exact invariance to any heteroskedasticity pattern with no bootstrap, use `radf_sign()`. Use `radf_sign_dm()` if a level shift, and not only volatility, is a concern. Both have full pipeline support.
 - If you want to stay closest to plain `radf()` with no new critical-value code, use `radf_kp()`.
 - If you want the efficiency gain from WLS together with full `datestamp()` and `autoplot()` support, use `radf_sbz()` with `radf_sbz_cv()`.
-- If you want to hedge between the classic and the WLS-weighted statistics on the same series and do not need `datestamp()` or `autoplot()`, use `radf_sbz_union()`. It is the only function in this group without pipeline support, because `U` bundles both statistics and their scalar joint critical value in one call and does not return a `radf_obj`.
+- If you want to hedge between the classic and the WLS-weighted statistics on the same series and do not need `datestamp()`, use `radf_sbz_union()`. It is the only function in this group without pipeline support, because `U` bundles both statistics and their scalar joint critical value in one call and does not return a `radf_obj`.
 - If volatility is the main concern and you prefer a time-deformation approach without a bootstrap, use `radf_tt()` (see the time-transformed test section below).
 - If the volatility is unknown or complex and a bootstrap is acceptable, `radf_wb_cv()` remains the general-purpose choice.

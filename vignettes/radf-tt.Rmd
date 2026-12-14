@@ -59,8 +59,11 @@ You can adjust `kernel` (`"uniform"`, the choice of the paper, or `"gaussian"`) 
 res <- radf_tt(y, minw = 20)
 cv <- radf_tt_cv(n = 200, minw = 20)
 
+summary(res, cv = cv)
 datestamp(res, cv = cv)
 autoplot(res, cv = cv)
 ```
+
+The test runs in transformed time, which is where its critical values hold. `radf_tt()` reports each statistic at the last original observation the transformed sample has reached, and `datestamp()` and `autoplot()` compare it with the boundary at the matching transformed position. The episode dates are therefore dates of the original series. The plot is empty before observation 94. The first half of this series is calm, so the time transform packs it into a few transformed positions, and the minimum window of 20 transformed observations fills only once the volatile second half begins. A calm stretch at the start of a sample delays the first date at which the test can report anything.
 
 `vignette("naming-and-analysis")` explains which other exuber functions work with this pipeline and which do not.

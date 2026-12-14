@@ -29,7 +29,7 @@ library(exuber)
 | `dating_pdc()` | Pang, Du & Chong (2021); Kurozumi & Skrobotov (2023) | Assumes a fixed structure of three or four regimes and finds each breakpoint sequentially in closed form, starting with the collapse because it is stochastically dominant. There is no BIC step. |
 | `dating_hlw()` | Harvey, Leybourne & Whitehouse (2020) | A wrapper that first runs `radf()` and `datestamp()` to find how many episodes there are and roughly where they lie, and then applies HLS-style fitting separately within each detected window. |
 
-None of the four takes a `radf_cv` object, so they do not work with `summary()`, `tidy()` or `autoplot()`. Each prints its own dating table instead. `vignette("naming-and-analysis")` describes the full pipeline.
+None of the four takes a `radf_cv` object, so they do not work with `summary()`, `datestamp()` or `tidy()`. Each prints its own dating table instead, and each has its own `autoplot()` method that draws the series with vertical lines at the estimated dates. `vignette("naming-and-analysis")` describes the full pipeline.
 
 ## A single bubble, four estimates
 
@@ -45,16 +45,32 @@ The true origination date is 40 and the true collapse date is 61. We run all fou
 dating_hls(y, trim = 0.05)
 ```
 
+```{r hls-plot, fig.height = 3}
+autoplot(dating_hls(y, trim = 0.05))
+```
+
 ```{r knp}
 dating_knp(y, trim = 0.05)
+```
+
+```{r knp-plot, fig.height = 3}
+autoplot(dating_knp(y, trim = 0.05))
 ```
 
 ```{r pdc}
 dating_pdc(y, regimes = 3, trim = 0.05)
 ```
 
+```{r pdc-plot, fig.height = 3}
+autoplot(dating_pdc(y, regimes = 3, trim = 0.05))
+```
+
 ```{r hlw}
 dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
+```
+
+```{r hlw-plot, fig.height = 3}
+autoplot(dating_hlw(y, trim = 0.1, nboot = 199, seed = 1))
 ```
 
 On this draw, `dating_hls()` and `dating_hlw()` both select the four-regime model and land within one period of every true date (39, 60 and 70 against 40, 61 and 70). `dating_pdc()` is one or two periods early on both dates (38 and 59). `dating_knp()` performs worst here. Its model assumes an instantaneous collapse, with the unit root resuming from a shifted level, so it has no room for the ten-period mildly integrated crash (61 to 70) that `sim_ps1()` generates. It dates that crash as the episode instead and reports 60 and 70. This follows from the mismatch between the model and the data and not from the estimator's bias correction.

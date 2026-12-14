@@ -47,11 +47,26 @@ monitor(y, r_star = 0.5, nboot = 200, seed = 1)
 monitor(y, r_star = 0.5, boundary = "kurozumi")
 ```
 
+Each monitor has an `autoplot()` method. It draws the monitored statistic against its boundary, with a dotted line at the end of the training window and a solid line at the alarm date. The plots below are in the same order as the printed results:
+
+```{r monitors-plot, fig.height = 3}
+autoplot(monitor_lbi(y, r_star = 100))
+autoplot(monitor_cusum(y, r_star = 0.5))
+autoplot(monitor_quantile(y, tau = 0.5, nrep = 200, seed = 1))
+autoplot(monitor(y, r_star = 0.5, nboot = 200, seed = 1))
+autoplot(monitor(y, r_star = 0.5, boundary = "kurozumi"))
+```
+
 `monitor_lbi()` and `monitor_quantile()` each have a static, full-sample counterpart that asks the retrospective version of the same question. It runs on the whole series and does not wait for a first crossing:
 
 ```{r static-siblings}
 lbi_test(y)
 quantile_test(y, tau = 0.5, seed = 1)
+```
+
+```{r static-siblings-plot, fig.height = 3}
+autoplot(lbi_test(y))
+autoplot(quantile_test(y, tau = 0.5, seed = 1))
 ```
 
 Every monitor alarms within about 15 observations of the true bubble start (150), and none alarms before it. The timing of the alarm differs by design. The ADF-family statistics in `monitor()` tend to detect bubbles in the middle of the sample fastest, as the literature finds (for example Kurozumi 2020, 2021). The CUSUM-type detectors (`monitor_cusum()` and `monitor_lbi()`) are typically slower, but they are computationally simpler and need no bootstrap.
