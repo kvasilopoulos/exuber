@@ -7,7 +7,7 @@
 \method{autoplot}{ds_radf}(
   object,
   trunc = TRUE,
-  style = c("range", "bar", "heatmap"),
+  style = c("range", "bar", "heatmap", "original"),
   labs = NULL,
   ...
 )
@@ -25,7 +25,10 @@ periods above it when the range is wide enough to hold the number.
 strongly the further the statistic is above its critical value, so it shows
 when the evidence for explosiveness is strongest. It needs a
 \code{datestamp()} result with critical values, so it does not work with
-\code{option = "svadf"}.}
+\code{option = "svadf"}. \code{"original"} is the plot of exuber 1.x: plain
+grey bars on \code{theme_bw()}, the same grey for rises and falls, with no
+peak, length or arrow. \code{col}, \code{col_negative} and \code{col_peak}
+still apply.}
 
 \item{labs}{A named list of plot labels, passed to \code{\link[ggplot2]{labs}}:
 \code{title}, \code{subtitle}, \code{caption}, \code{x}, \code{y} and so on.
@@ -59,6 +62,7 @@ ds <- datestamp(radf(sim_data_wdate))
 autoplot(ds)
 autoplot(ds, style = "bar")
 autoplot(ds, style = "heatmap")
+autoplot(ds, style = "original")
 
 # Every series, including those with no episode
 autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))

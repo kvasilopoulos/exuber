@@ -915,7 +915,10 @@ theme_exuber <- function(
 #' strongly the further the statistic is above its critical value, so it shows
 #' when the evidence for explosiveness is strongest. It needs a
 #' \code{datestamp()} result with critical values, so it does not work with
-#' \code{option = "svadf"}.
+#' \code{option = "svadf"}. \code{"original"} is the plot of exuber 1.x: plain
+#' grey bars on \code{theme_bw()}, the same grey for rises and falls, with no
+#' peak, length or arrow. \code{col}, \code{col_negative} and \code{col_peak}
+#' still apply.
 #' @inheritParams autoplot.radf_obj
 #' @param ... Further arguments for the episode layer: \code{col} (the
 #' colour of the episodes with a positive \code{Signal}, default red),
@@ -936,6 +939,7 @@ theme_exuber <- function(
 #' autoplot(ds)
 #' autoplot(ds, style = "bar")
 #' autoplot(ds, style = "heatmap")
+#' autoplot(ds, style = "original")
 #'
 #' # Every series, including those with no episode
 #' autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))
@@ -953,7 +957,7 @@ theme_exuber <- function(
 autoplot.ds_radf <- function(
   object,
   trunc = TRUE,
-  style = c("range", "bar", "heatmap"),
+  style = c("range", "bar", "heatmap", "original"),
   labs = NULL,
   ...
 ) {
@@ -965,9 +969,25 @@ autoplot.ds_radf <- function(
 
   gg <- ggplot() +
     na_pad_layer(pad_rects) +
-    geom_hline(yintercept = seq_along(lanes), colour = "#e9e7e1", linewidth = 0.35) +
+    if (style != "original") {
+      geom_hline(yintercept = seq_along(lanes), colour = "#e9e7e1", linewidth = 0.35)
+    }
+  gg <- gg +
     geom_ds_segment(object, trunc = trunc, style = style, ...) +
-    scale_y_discrete(limits = rev(lanes), drop = FALSE) +
+    scale_y_discrete(limits = rev(lanes), drop = FALSE)
+  if (style == "original") {
+    # the plot of exuber 1.x: theme_bw() with bold series names on the left
+    gg <- gg +
+      theme_bw() +
+      theme(
+        axis.title = element_blank(),
+        axis.text.y = element_text(face = "bold", size = 8, hjust = 0),
+        legend.position = "none",
+        panel.grid.major.y = element_blank()
+      )
+    return(add_labs(gg, labs))
+  }
+  gg <- gg +
     theme_exuber() +
     theme(
       panel.grid.major.y = element_blank(),
@@ -986,11 +1006,11 @@ geom_ds_segment <- function(
   object,
   trunc = TRUE,
   style = "range",
-  col = "#c93a1b",
-  linewidth = if (style == "bar") 3 else 2,
-  col_negative = "#3b5b92",
+  col = if (style == "original") "grey75" else "#c93a1b",
+  linewidth = if (style %in% c("bar", "original")) 3 else 2,
+  col_negative = if (style == "original") col else "#3b5b92",
   col_ongoing = NULL,
-  col_peak = "#16181b"
+  col_peak = if (style == "original") NULL else "#16181b"
 ) {
   is_panel <- get_panel(object)
   idx <- index(object, trunc = trunc)
@@ -1002,8 +1022,9 @@ geom_ds_segment <- function(
   # of room on the left
   width <- stats::median(diff(as.numeric(idx)))
   lo <- if (style == "heatmap") idx[1L] - width / 2 else idx[1L]
+  hi <- if (style == "original") idx[length(idx)] else idx[length(idx)] + arrow_len * 1.3
   x_scale <- scale_custom(
-    limits = c(lo, idx[length(idx)] + arrow_len * 1.3),
+    limits = c(lo, hi),
     expand = expansion(mult = c(0.01, 0.01))
   )
 
@@ -1028,7 +1049,7 @@ geom_ds_segment <- function(
       fontface = "italic"
     )
   }
-  ongoing <- if (any(ds$Ongoing)) {
+  ongoing <- if (any(ds$Ongoing) && style != "original") {
     on <- ds[ds$Ongoing, ]
     # in a heatmap the last cell is centred on End, so the arrow starts after it
     on$from <- on$End + if (style == "heatmap") width / 2 else 0

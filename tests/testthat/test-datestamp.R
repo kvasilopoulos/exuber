@@ -143,3 +143,13 @@ test_that("nonrejected = TRUE keeps the series that do not reject, with no episo
   expect_false(any(td$Nonrejected))
   expect_error(autoplot(radf_dta, mc, nonrejected = TRUE), regexp = NA)
 })
+
+test_that("autoplot(<ds_radf>, style = \"original\") draws the 1.x grey bars", {
+  p <- autoplot(datestamp(radf_dta, mc), style = "original")
+  geoms <- vapply(p$layers, function(l) class(l$geom)[1], character(1))
+  expect_true("GeomSegment" %in% geoms)
+  expect_false(any(c("GeomPoint", "GeomErrorbar", "GeomText") %in% geoms))
+  seg <- p$layers[[which(geoms == "GeomSegment")[1]]]
+  expect_equal(unique(seg$aes_params$colour), "grey75")
+  expect_s3_class(p$theme$panel.border, "element_rect")
+})

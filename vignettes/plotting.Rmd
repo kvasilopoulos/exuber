@@ -95,12 +95,13 @@ datestamp(est, cv) %>%
   autoplot()
 ```
 
-Each episode is a range from its start to its end. The dot marks its `Peak`, the date at which the statistic is highest, and the number above it is its length in periods. `style = "bar"` draws plain bars. `style = "heatmap"` draws one cell per date, darker the further the statistic is above its critical value, which shows when within an episode the evidence for explosiveness is strongest:
+Each episode is a range from its start to its end. The dot marks its `Peak`, the date at which the statistic is highest, and the number above it is its length in periods. `style = "bar"` draws plain bars. `style = "heatmap"` draws one cell per date, darker the further the statistic is above its critical value, which shows when within an episode the evidence for explosiveness is strongest. `style = "original"` keeps the plain grey bars of exuber 1.x:
 
 ```{r autoplot-ds-styles, fig.height = 2}
 ds <- datestamp(est, cv)
 autoplot(ds, style = "bar")
 autoplot(ds, style = "heatmap")
+autoplot(ds, style = "original")
 ```
 
 ### Changing the appearance
@@ -161,10 +162,10 @@ For a `datestamp()` result, `autoplot(ds, ...)` takes `trunc` and `labs` as abov
 
 | Argument | Values | Effect |
 |---|---|---|
-| `style` | `"range"` (default), `"bar"`, `"heatmap"` | Ranges with end caps, peak and length; plain bars with the peak; or one cell per date, darker where the statistic is further above its critical value |
-| `col`, `col_negative` | colors, red and blue by default | Episodes with a positive or a negative `Signal` |
+| `style` | `"range"` (default), `"bar"`, `"heatmap"`, `"original"` | Ranges with end caps, the peak and the length. Plain bars with the peak. One cell per date, darker where the statistic is further above its critical value. Or the grey bars of exuber 1.x |
+| `col`, `col_negative` | colors, red and blue by default (grey for `"original"`) | Episodes with a positive or a negative `Signal` |
 | `col_ongoing` | `NULL` (default) or a color | Episodes still running at the end of the sample. By default they keep the color of their `Signal` and end in an arrow |
-| `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap has none |
+| `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap and the original style have none |
 | `linewidth` | number | Thickness of the ranges and bars |
 
 ## Building your own plot
