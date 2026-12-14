@@ -139,3 +139,29 @@ test_that("autoplot(labs) adds labels and none by default", {
   expect_null(autoplot(ds)$labels$subtitle)
   expect_error(autoplot(ds, labs = "T"), "named list")
 })
+
+test_that("shade() bands run between the crossings of the critical value", {
+  pw <- data.frame(id = "a", index = 1:6, tstat = c(-1, 1, 3, 1, -1, -2), crit = 0)
+  ds <- data.frame(id = "a", Start = 2L, End = 5L, Duration = 3L, Ongoing = FALSE)
+  e <- episode_edges(ds, pw)
+  expect_equal(c(e$lo, e$hi), c(1.5, 4.5))
+  # no crossing to find: an episode from the first observation to the end
+  pw$tstat <- c(2, 1, 3, 1, 1, 2)
+  ds_all <- data.frame(id = "a", Start = 1L, End = 6L, Duration = 6L, Ongoing = TRUE)
+  e_all <- episode_edges(ds_all, pw)
+  expect_equal(c(e_all$lo, e_all$hi), c(1, 6))
+  # dates stay dates
+  pw$index <- as.Date("2000-01-01") + 0:5
+  pw$tstat <- c(-1, 1, 3, 1, -1, -2)
+  ds$Start <- pw$index[2]
+  ds$End <- pw$index[5]
+  expect_s3_class(episode_edges(ds, pw)$hi, "Date")
+})
+
+test_that("shade_exceedance() meets the statistic at each crossing", {
+  pw <- data.frame(id = "a", index = 1:4, tstat = c(-1, 1, 3, -1), crit = 0)
+  out <- with_crossings(pw)
+  expect_equal(out$index, c(1, 1.5, 2, 3, 3.75, 4))
+  expect_equal(out$tstat[c(2, 5)], c(0, 0))
+  expect_equal(out$crit[c(2, 5)], c(0, 0))
+})

@@ -306,7 +306,7 @@ shade <- function(
   ...
 ) {
   function(ds_data, min_duration, is_panel, plot_wide = NULL, display = "statistic") {
-    ds_data <- filter(ds_data, Duration >= min_duration)
+    ds_data <- episode_edges(filter(ds_data, Duration >= min_duration), plot_wide)
     hl <- if (highlight && !is.null(plot_wide)) {
       episode_highlight(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing, display)
     }
@@ -331,7 +331,7 @@ shade <- function(
         inherit.aes = FALSE,
         fill = fill,
         alpha = opacity,
-        aes(xmin = Start, xmax = End, ymin = -Inf, ymax = +Inf),
+        aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = +Inf),
         ...
       )
 
@@ -342,7 +342,7 @@ shade <- function(
         inherit.aes = FALSE,
         fill = fill_negative,
         alpha = opacity,
-        aes(xmin = Start, xmax = End, ymin = -Inf, ymax = +Inf),
+        aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = +Inf),
         ...
       )
 
@@ -354,7 +354,7 @@ shade <- function(
           inherit.aes = FALSE,
           fill = fill_ongoing,
           alpha = opacity,
-          aes(xmin = Start, xmax = End, ymin = -Inf, ymax = +Inf),
+          aes(xmin = lo, xmax = hi, ymin = -Inf, ymax = +Inf),
           ...
         )
     } else {
@@ -370,6 +370,55 @@ shade <- function(
       hl
     )
   }
+}
+
+# The band of an episode runs between the two crossings of the critical value,
+# found by the same linear interpolation as the highlight, so it starts and ends
+# where the colored statistic does and not at the next whole observation. An
+# edge stays on its observation when there is no crossing to find: an episode
+# that starts at the first observation, or one still running at the end.
+# Adds the columns `lo` and `hi`, in the class of the index.
+episode_edges <- function(ds_data, plot_wide) {
+  ds_data$lo <- ds_data$Start
+  ds_data$hi <- ds_data$End
+  if (is.null(plot_wide) || nrow(ds_data) == 0) {
+    return(ds_data)
+  }
+  cross <- function(x0, x1, g0, g1) x0 - g0 * (x1 - x0) / (g1 - g0)
+  edges <- vapply(
+    seq_len(nrow(ds_data)),
+    function(i) {
+      g <- plot_wide[
+        as.character(plot_wide$id) == as.character(ds_data$id[i]) &
+          !is.na(plot_wide$tstat) &
+          !is.na(plot_wide$crit),
+      ]
+      x <- as.numeric(g$index)
+      gap <- g$tstat - g$crit
+      s <- as.numeric(ds_data$Start[i])
+      e <- as.numeric(ds_data$End[i])
+      j <- match(s, x)
+      k <- match(e, x)
+      lo <- if (!is.na(j) && j > 1 && gap[j - 1] <= 0 && gap[j] > 0) {
+        cross(x[j - 1], x[j], gap[j - 1], gap[j])
+      } else {
+        s
+      }
+      hi <- if (!is.na(k) && k > 1 && gap[k - 1] > 0 && gap[k] <= 0) {
+        cross(x[k - 1], x[k], gap[k - 1], gap[k])
+      } else {
+        e
+      }
+      c(lo, hi)
+    },
+    numeric(2)
+  )
+  as_index <- function(v) {
+    if (inherits(plot_wide$index, "Date")) as.Date(v, origin = "1970-01-01") else v
+  }
+  ds_data$lo <- as_index(edges[1, ])
+  ds_data$hi <- as_index(edges[2, ])
+  ds_data
 }
 
 # The lines drawn in the color of each dated episode: the statistic where it is
@@ -408,9 +457,12 @@ episode_highlight <- function(
     start <- as.numeric(ds_data$Start[i])
     end <- as.numeric(ds_data$End[i])
     if (which == "series") {
-      keep <- x >= start & x <= end & !is.na(g$data)
-      xx <- x[keep]
-      yy <- g$data[keep]
+      # between the edges of the band, with the series interpolated at each edge
+      lo <- as.numeric(ds_data$lo[i])
+      hi <- as.numeric(ds_data$hi[i])
+      ok <- !is.na(g$data)
+      xx <- sort(unique(c(lo, x[ok & x > lo & x < hi], hi)))
+      yy <- stats::approx(x[ok], g$data[ok], xout = xx)$y
     } else {
       ok <- !is.na(g$tstat) & !is.na(g$crit)
       g <- g[ok, ]
@@ -467,11 +519,43 @@ episode_highlight <- function(
   unlist(layers, recursive = FALSE)
 }
 
+# Adds a row at every point where the statistic crosses the critical value,
+# found by linear interpolation between the two observations around it, with
+# both set to the value there. A ribbon from the critical value to
+# max(statistic, critical value) then meets the statistic line exactly at the
+# crossing. Without these rows its top edge runs straight from the critical
+# value at the last observation below to the statistic at the first one above,
+# and spills outside the two lines.
+with_crossings <- function(plot_wide) {
+  is_date <- inherits(plot_wide$index, "Date")
+  parts <- lapply(split(plot_wide, as.character(plot_wide$id)), function(g) {
+    g <- g[order(g$index), ]
+    gap <- g$tstat - g$crit
+    n <- length(gap)
+    k <- which(sign(gap[-1]) * sign(gap[-n]) < 0)
+    if (length(k) == 0) {
+      return(g)
+    }
+    x <- as.numeric(g$index)
+    f <- gap[k] / (gap[k] - gap[k + 1])
+    xc <- x[k] + f * (x[k + 1] - x[k])
+    yc <- g$crit[k] + f * (g$crit[k + 1] - g$crit[k])
+    add <- g[k, ]
+    add$index <- if (is_date) as.Date(xc, origin = "1970-01-01") else xc
+    add$tstat <- yc
+    add$crit <- yc
+    out <- rbind(g, add)
+    out[order(out$index), ]
+  })
+  do.call(rbind, parts)
+}
+
 #' @rdname autoplot.radf_obj
 #' @export
 shade_exceedance <- function(fill = "#c93a1b", opacity = 0.35, ...) {
   fn <- function(plot_wide, ds_data, min_duration) {
     ds_data <- filter(ds_data, Duration >= min_duration)
+    plot_wide <- with_crossings(plot_wide)
     # Fill only inside dated episodes, so that min_duration and the
     # rejection gate of datestamp() apply as they do for shade().
     inside <- logical(nrow(plot_wide))
