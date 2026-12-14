@@ -68,6 +68,21 @@ test_that("radf_tt's full Analysis/Tidying/Plotting pipeline works, not just sum
   expect_no_error(autoplot(res, cv = cv))
 })
 
+test_that("radf_tt dates episodes in original time, not transformed time", {
+  skip_on_cran()
+  # Bubble at 80-110 and volatility tripling at 100: the time transform squeezes
+  # the calm first half, so unmapped transformed positions put a "negative"
+  # episode at 21-89.
+  y <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))
+  res <- radf_tt(y, minw = 20)
+  cv <- radf_tt_cv(n = 200, minw = 20, nrep = 300, seed = 1)
+  ds <- datestamp(res, cv = cv)$series1
+
+  expect_true(all(ds$Signal == "positive"))
+  expect_true(any(ds$Start >= 80 & ds$Start <= 110))
+  expect_true(all(ds$Start >= 80))
+})
+
 test_that("radf_tt_cv's asymptotic STADF critical values match Whitehouse (2019)
   as reported in Kurozumi, Skrobotov & Tsarev (2024), footnote 4: for r0 = 0.1,
   (10%, 5%, 1%) = (2.319, 2.626, 3.223). This is a Monte Carlo approximation to

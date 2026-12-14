@@ -320,6 +320,8 @@ radf_tt <- function(data, minw = NULL, kernel = c("uniform", "gaussian"), h = NU
 
   adf <- sadf <- gsadf <- drop(matrix(0, 1, nc, dimnames = list(NULL, snames)))
   badf_l <- bsadf_l <- vector("list", nc)
+  n <- nrow(x)
+  tt_key <- matrix(NA_integer_, n, nc, dimnames = list(NULL, snames))
 
   for (i in 1:nc) {
     y <- x[, i]
@@ -339,8 +341,19 @@ radf_tt <- function(data, minw = NULL, kernel = c("uniform", "gaussian"), h = NU
     y_tilde <- y[resampled_idx]
 
     res <- gls_dfstat_grid(y_tilde, minw)
-    badf_l[[i]] <- res$badf
-    bsadf_l[[i]] <- res$bsadf
+
+    # The recursion runs in transformed time: its row r ends at transformed
+    # position minw + r, which is original observation resampled_idx[minw + r].
+    # Report each path in original time, so that the dates of datestamp() and
+    # autoplot() are real dates. By observation t the test has seen every
+    # transformed position k with resampled_idx[k] <= t, and we show the last
+    # of them. tt_key keeps that k for each t, and augment_join() uses it to
+    # read radf_tt_cv()'s boundary, which is indexed by transformed position.
+    tt_key[, i] <- findInterval(seq_len(n), resampled_idx)
+    row_of <- tt_key[(minw + 1):n, i] - minw
+    row_of[row_of < 1] <- NA_integer_
+    badf_l[[i]] <- res$badf[row_of]
+    bsadf_l[[i]] <- res$bsadf[row_of]
     adf[i] <- res$adf
     sadf[i] <- res$sadf
     gsadf[i] <- res$gsadf
@@ -362,9 +375,10 @@ radf_tt <- function(data, minw = NULL, kernel = c("uniform", "gaussian"), h = NU
       index = index(x),
       series_names = snames,
       minw = minw,
-      n = nrow(x),
+      n = n,
       kernel = kernel,
-      lag = 0L
+      lag = 0L,
+      tt_key = tt_key
     ) %>%
     add_class("radf_tt_obj", "radf_obj")
 }

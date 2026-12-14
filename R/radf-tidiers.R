@@ -670,7 +670,7 @@ augment_join <- function(x, y, ...) {
 #'
 #' @inheritParams tidy_join.radf_obj
 #' @export
-#' @importFrom dplyr inner_join select case_when all_of
+#' @importFrom dplyr inner_join left_join rename select case_when all_of
 augment_join.radf_obj <- function(x, y = NULL, trunc = TRUE, ...) {
   y <- y %||% retrieve_crit(x)
   assert_class(y, "radf_cv")
@@ -693,6 +693,20 @@ augment_join.radf_obj <- function(x, y = NULL, trunc = TRUE, ...) {
     by = c("key", "stat", join_by),
     relationship = "many-to-many"
   )
+
+  # radf_tt() reports its paths in original time, but radf_tt_cv()'s boundary
+  # is indexed by transformed position: give each row the boundary of the
+  # transformed position its statistic came from.
+  tt_key <- attr(x, "tt_key")
+  if (!is.null(tt_key) && inherits(y, "tt_cv")) {
+    tbl$key_tt <- tt_key[cbind(tbl$key, match(tbl$id, series_names(x)))]
+    tbl <- select(tbl, -crit) %>%
+      left_join(
+        augment(y, "long", trunc = FALSE) %>% rename(key_tt = key),
+        by = c("key_tt", "stat", "sig")
+      ) %>%
+      select(-key_tt)
+  }
 
   tbl %>%
     # drop_na(index) %>%
