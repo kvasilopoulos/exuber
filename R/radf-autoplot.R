@@ -775,141 +775,241 @@ theme_exuber <- function(
 
 #' Plotting a `ds_radf` object
 #'
-#' Takes a `ds_radf` object and returns a ggplot2 object with a
-#' \link[ggplot2]{geom_segment} layer.
+#' Takes a `ds_radf` object, the output of \code{\link{datestamp}}, and draws
+#' one row (lane) for each series with its dated episodes. An explosive rise
+#' (a positive \code{Signal}) is red and an explosive fall is blue. An episode
+#' that is still running at the end of the sample ends in an arrow. A series
+#' with no episode, kept by \code{datestamp(..., nonrejected = TRUE)}, gets an
+#' empty lane that says so.
 #'
 #' @name autoplot.ds_radf
 #'
 #' @param object An object of class \code{ds_radf}. The output of \code{\link{datestamp}}
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
-#' @param ... Further arguments passed to the segment layer: \code{col} (the
+#' @param style How to draw the episodes. \code{"range"} (the default) draws
+#' each episode as a range with end caps, a dot at its peak and its length in
+#' periods above it when the range is wide enough to hold the number.
+#' \code{"bar"} draws each episode as a plain bar with a dot at its peak.
+#' \code{"heatmap"} draws one cell for each date inside an episode, colored more
+#' strongly the further the statistic is above its critical value, so it shows
+#' when the evidence for explosiveness is strongest. It needs a
+#' \code{datestamp()} result with critical values, so it does not work with
+#' \code{option = "svadf"}.
+#' @param ... Further arguments for the episode layer: \code{col} (the
 #' colour of the episodes with a positive \code{Signal}, default red),
 #' \code{col_negative} (episodes with a negative \code{Signal}, default blue),
-#' \code{col_ongoing} (episodes still running at the end of the sample),
-#' \code{col_peak} (the colour of a marker at the \code{Peak} of each episode;
-#' \code{NULL}, the default, draws no marker, and a panel has no \code{Peak})
-#' and \code{linewidth} (the thickness of the bars, default 3).
+#' \code{col_ongoing} (episodes still running at the end of the sample; by
+#' default they keep the colour of their \code{Signal}), \code{col_peak} (the
+#' colour of the marker at the \code{Peak} of each episode; \code{NULL} draws no
+#' marker, and a panel has no \code{Peak}) and \code{linewidth} (the thickness
+#' of the bars).
 #' @export
-#'
-#' @importFrom stats reorder
 #'
 #' @return \link[ggplot2]{ggplot}
 #'
 #' @examples
 #' \donttest{
+#' ds <- datestamp(radf(sim_data_wdate))
 #'
-#' sim_data_wdate %>%
-#'   radf() %>%
-#'   datestamp() %>%
-#'   autoplot()
+#' autoplot(ds)
+#' autoplot(ds, style = "bar")
+#' autoplot(ds, style = "heatmap")
 #'
-#' # Change the colour manually
-#' sim_data_wdate %>%
-#'   radf() %>%
-#'   datestamp() %>%
-#'   autoplot() +
-#'   ggplot2::scale_colour_manual(values = rep("black", 4))
+#' # Every series, including those with no episode
+#' autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))
 #'
-#' # Mark the peak of each episode
-#' sim_data_wdate %>%
-#'   radf() %>%
-#'   datestamp() %>%
-#'   autoplot(col_peak = "black")
+#' # One colour for rises and falls, and no peak marker
+#' autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)
 #' }
-autoplot.ds_radf <- function(object, trunc = TRUE, ...) {
+autoplot.ds_radf <- function(
+  object,
+  trunc = TRUE,
+  style = c("range", "bar", "heatmap"),
+  ...
+) {
   stopifnot(is.logical(trunc))
+  style <- match.arg(style)
+  lanes <- if (attr(object, "panel")) "panel" else names(object)
+  idx <- index(object, trunc = trunc)
+  pad_rects <- na_pad_rects(get_valid_range(object), idx, lanes)
 
-  pad_rects <- na_pad_rects(get_valid_range(object), index(object, trunc = trunc), names(object))
-
-  ggplot() +
+  gg <- ggplot() +
     na_pad_layer(pad_rects) +
-    geom_ds_segment(object, trunc = trunc, ...) +
-    theme_bw() +
-    labs(title = "", x = "", y = "") + # intentionally not in theme (for extra margin)
+    geom_hline(yintercept = seq_along(lanes), colour = "#e9e7e1", linewidth = 0.35) +
+    geom_ds_segment(object, trunc = trunc, style = style, ...) +
+    scale_y_discrete(limits = rev(lanes), drop = FALSE) +
+    theme_exuber() +
     theme(
-      axis.text.y = element_text(face = "bold", size = 8, hjust = 0),
-      legend.position = "none",
       panel.grid.major.y = element_blank(),
-      plot.margin = margin(0.5, 1, 0, 0.5, "cm")
+      panel.grid.major.x = element_line(colour = "#e9e7e1", linewidth = 0.35),
+      axis.text.y = element_text(colour = "#16181b", size = rel(1), hjust = 1),
+      legend.position = "top",
+      legend.justification = "left",
+      legend.title = element_text(colour = "#555a62", size = rel(0.85)),
+      legend.key.height = unit(5, "pt"),
+      legend.key.width = unit(28, "pt")
     )
+  gg
 }
 
 geom_ds_segment <- function(
   object,
   trunc = TRUE,
+  style = "range",
   col = "#c93a1b",
-  linewidth = 3,
+  linewidth = if (style == "bar") 3 else 2,
   col_negative = "#3b5b92",
   col_ongoing = NULL,
-  col_peak = NULL
+  col_peak = "#16181b"
 ) {
   is_panel <- get_panel(object)
   idx <- index(object, trunc = trunc)
   scale_custom <- if (lubridate::is.Date(idx)) scale_x_date else scale_x_continuous
-
-  ds_data <- dplyr::filter(tidy(object)) %>%
-    mutate(id = reorder(id, dplyr::desc(id)))
-
-  if (is_panel) {
-    ds_pos <- ds_data
-    ds_neg <- ds_data[0, ]
-  } else {
-    ds_pos <- filter(ds_data, Signal == "positive")
-    ds_neg <- filter(ds_data, Signal == "negative")
-  }
-
-  if (!is.null(col_ongoing)) {
-    ds_pos <- filter(ds_pos, !Ongoing)
-    ds_neg <- filter(ds_neg, !Ongoing)
-  }
-
-  any_pos <- nrow(ds_pos) > 0
-  x1 <- ds_pos %>%
-    geom_segment(
-      data = .,
-      linewidth = linewidth,
-      color = col,
-      aes(x = Start, xend = End, y = id, yend = id)
-    )
-
-  any_neg <- nrow(ds_neg) > 0
-  x2 <- ds_neg %>%
-    geom_segment(
-      data = .,
-      linewidth = linewidth,
-      color = col_negative,
-      aes(x = Start, xend = End, y = id, yend = id)
-    )
-
-  if (!is.null(col_ongoing)) {
-    any_ongoing <- any(ds_data$Ongoing)
-    x3 <- filter(ds_data, Ongoing) %>%
-      geom_segment(
-        data = .,
-        color = col_ongoing,
-        linewidth = linewidth,
-        aes(x = Start, xend = End, y = id, yend = id)
-      )
-  } else {
-    any_ongoing <- x3 <- NULL
-  }
-
-  # A panel table has no Peak column, so col_peak does nothing there.
-  x4 <- if (!is.null(col_peak) && !is_panel && nrow(ds_data) > 0) {
-    geom_point(
-      data = ds_data,
-      aes(x = Peak, y = id),
-      shape = 18,
-      size = linewidth / 2,
-      colour = col_peak
-    )
-  }
-
-  list(
-    any_pos %NULL% x1,
-    any_neg %NULL% x2,
-    any_ongoing %NULL% x3,
-    x4,
-    scale_custom(limits = c(idx[1L], idx[length(idx)]))
+  span <- as.numeric(idx[length(idx)]) - as.numeric(idx[1L])
+  # room on the right for the arrow of an ongoing episode
+  arrow_len <- 0.025 * span
+  # a heatmap cell is centred on its date, so the first one needs half a period
+  # of room on the left
+  width <- stats::median(diff(as.numeric(idx)))
+  lo <- if (style == "heatmap") idx[1L] - width / 2 else idx[1L]
+  x_scale <- scale_custom(
+    limits = c(lo, idx[length(idx)] + arrow_len * 1.3),
+    expand = expansion(mult = c(0.01, 0.01))
   )
+
+  ds <- tidy(object)
+  ds$id <- as.character(ds$id)
+  ds$col <- if (is_panel) col else ifelse(ds$Signal == "negative", col_negative, col)
+  if (!is.null(col_ongoing)) {
+    ds$col[ds$Ongoing] <- col_ongoing
+  }
+  lanes <- if (is_panel) "panel" else names(object)
+  none <- setdiff(lanes, ds$id)
+
+  no_episode <- if (length(none) > 0) {
+    annotate(
+      "text",
+      x = idx[1L],
+      y = none,
+      label = paste0("no episode at ", attr(object, "sig_lvl") %||% 95, "%"),
+      hjust = 0,
+      size = 3,
+      colour = "#a3a8af",
+      fontface = "italic"
+    )
+  }
+  ongoing <- if (any(ds$Ongoing)) {
+    on <- ds[ds$Ongoing, ]
+    # in a heatmap the last cell is centred on End, so the arrow starts after it
+    on$from <- on$End + if (style == "heatmap") width / 2 else 0
+    geom_segment(
+      data = on,
+      aes(x = from, xend = from + arrow_len, y = id, yend = id),
+      colour = on$col,
+      linewidth = linewidth / 2,
+      arrow = arrow(length = unit(5, "pt"), type = "closed")
+    )
+  }
+  peaks <- if (!is.null(col_peak) && !is_panel && nrow(ds) > 0 && style != "heatmap") {
+    geom_point(
+      data = ds,
+      aes(x = Peak, y = id),
+      shape = 21,
+      fill = "white",
+      colour = col_peak,
+      size = 1.6,
+      stroke = 0.6
+    )
+  }
+
+  if (style == "heatmap") {
+    ex <- attr(object, "exceedance")
+    if (is.null(ex)) {
+      stop_glue(
+        "style = \"heatmap\" needs the distance of the statistic from its critical ",
+        "value, which this datestamp() result does not carry (option = \"svadf\" ",
+        "has no critical value). Use style = \"range\" or \"bar\"."
+      )
+    }
+    ex <- ex[ex$index %in% idx, ]
+    cells <- do.call(
+      rbind,
+      lapply(seq_len(nrow(ds)), function(i) {
+        cell <- ex[
+          ex$id == ds$id[i] &
+            ex$index >= ds$Start[i] &
+            # End is the first date back below the critical value, except in an
+            # ongoing episode, where it is the last date of the sample
+            (ex$index < ds$End[i] | (ds$Ongoing[i] & ex$index == ds$End[i])),
+        ]
+        if (nrow(cell) == 0) {
+          return(NULL)
+        }
+        cell$col <- ds$col[i]
+        cell
+      })
+    )
+    ground <- data.frame(id = lanes, x = idx[1L] + (idx[length(idx)] - idx[1L]) / 2)
+    layers <- list(
+      geom_tile(
+        data = ground,
+        aes(x = x, y = id),
+        width = span + width,
+        height = 0.6,
+        fill = "#f3f2ee"
+      ),
+      if (!is.null(cells)) {
+        lapply(split(cells, cells$col), function(d) {
+          geom_tile(
+            data = d,
+            aes(x = index, y = id, alpha = pmax(gap, 0)),
+            width = width,
+            height = 0.6,
+            fill = d$col[1]
+          )
+        })
+      },
+      ongoing,
+      scale_alpha_continuous(
+        range = c(0.25, 1),
+        name = "Statistic minus critical value",
+        guide = guide_legend(override.aes = list(fill = col))
+      )
+    )
+  } else {
+    caps <- if (style == "range" && nrow(ds) > 0) {
+      geom_errorbar(
+        data = ds,
+        aes(xmin = Start, xmax = End, y = id),
+        orientation = "y",
+        width = 0.28,
+        linewidth = 0.7,
+        colour = ds$col
+      )
+    }
+    # ponytail: a duration is printed only when its range is at least 4% of the
+    # sample wide, a fixed share that keeps numbers from colliding; the full
+    # table is tidy(object)
+    durations <- if (style == "range" && nrow(ds) > 0) {
+      wide <- ds[as.numeric(ds$End) - as.numeric(ds$Start) >= 0.04 * span, ]
+      geom_text(
+        data = wide,
+        aes(x = Start + (End - Start) / 2, y = id, label = Duration),
+        nudge_y = 0.3,
+        size = 2.8,
+        colour = "#555a62"
+      )
+    }
+    bars <- if (nrow(ds) > 0) {
+      geom_segment(
+        data = ds,
+        aes(x = Start, xend = End, y = id, yend = id),
+        colour = ds$col,
+        linewidth = linewidth
+      )
+    }
+    layers <- list(caps, bars, durations, ongoing, peaks)
+  }
+
+  c(layers, list(no_episode, x_scale))
 }

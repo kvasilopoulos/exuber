@@ -4,47 +4,55 @@
 \alias{autoplot.ds_radf}
 \title{Plotting a \code{ds_radf} object}
 \usage{
-\method{autoplot}{ds_radf}(object, trunc = TRUE, ...)
+\method{autoplot}{ds_radf}(object, trunc = TRUE, style = c("range", "bar", "heatmap"), ...)
 }
 \arguments{
 \item{object}{An object of class \code{ds_radf}. The output of \code{\link{datestamp}}}
 
 \item{trunc}{Whether to remove the period of the minimum window from the plot (default = TRUE).}
 
-\item{...}{Further arguments passed to the segment layer: \code{col} (the
+\item{style}{How to draw the episodes. \code{"range"} (the default) draws
+each episode as a range with end caps, a dot at its peak and its length in
+periods above it when the range is wide enough to hold the number.
+\code{"bar"} draws each episode as a plain bar with a dot at its peak.
+\code{"heatmap"} draws one cell for each date inside an episode, colored more
+strongly the further the statistic is above its critical value, so it shows
+when the evidence for explosiveness is strongest. It needs a
+\code{datestamp()} result with critical values, so it does not work with
+\code{option = "svadf"}.}
+
+\item{...}{Further arguments for the episode layer: \code{col} (the
 colour of the episodes with a positive \code{Signal}, default red),
 \code{col_negative} (episodes with a negative \code{Signal}, default blue),
-\code{col_ongoing} (episodes still running at the end of the sample),
-\code{col_peak} (the colour of a marker at the \code{Peak} of each episode;
-\code{NULL}, the default, draws no marker, and a panel has no \code{Peak})
-and \code{linewidth} (the thickness of the bars, default 3).}
+\code{col_ongoing} (episodes still running at the end of the sample; by
+default they keep the colour of their \code{Signal}), \code{col_peak} (the
+colour of the marker at the \code{Peak} of each episode; \code{NULL} draws no
+marker, and a panel has no \code{Peak}) and \code{linewidth} (the thickness
+of the bars).}
 }
 \value{
 \link[ggplot2]{ggplot}
 }
 \description{
-Takes a \code{ds_radf} object and returns a ggplot2 object with a
-\link[ggplot2]{geom_segment} layer.
+Takes a \code{ds_radf} object, the output of \code{\link{datestamp}}, and draws
+one row (lane) for each series with its dated episodes. An explosive rise
+(a positive \code{Signal}) is red and an explosive fall is blue. An episode
+that is still running at the end of the sample ends in an arrow. A series
+with no episode, kept by \code{datestamp(..., nonrejected = TRUE)}, gets an
+empty lane that says so.
 }
 \examples{
 \donttest{
+ds <- datestamp(radf(sim_data_wdate))
 
-sim_data_wdate \%>\%
-  radf() \%>\%
-  datestamp() \%>\%
-  autoplot()
+autoplot(ds)
+autoplot(ds, style = "bar")
+autoplot(ds, style = "heatmap")
 
-# Change the colour manually
-sim_data_wdate \%>\%
-  radf() \%>\%
-  datestamp() \%>\%
-  autoplot() +
-  ggplot2::scale_colour_manual(values = rep("black", 4))
+# Every series, including those with no episode
+autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))
 
-# Mark the peak of each episode
-sim_data_wdate \%>\%
-  radf() \%>\%
-  datestamp() \%>\%
-  autoplot(col_peak = "black")
+# One colour for rises and falls, and no peak marker
+autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)
 }
 }

@@ -481,6 +481,13 @@ datestamp.radf_obj <- function(
     sig_lvl = sig_lvl,
     method = get_method(cv),
     valid_range = valid_range,
+    # how far the statistic is above its critical value at each date, for
+    # autoplot(<ds_radf>, style = "heatmap")
+    exceedance = data.frame(
+      index = ds_tbl$index,
+      id = as.character(ds_tbl$id),
+      gap = ds_tbl$tstat - ds_tbl$crit
+    ),
     class = c("ds_radf", "list")
   )
 }

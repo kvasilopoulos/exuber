@@ -84,14 +84,28 @@ test_that("shade(fill_ongoing) keeps the positive/negative split", {
   expect_equal(vapply(layers, function(l) nrow(l$data), integer(1)), c(1L, 1L, 1L))
 })
 
-test_that("autoplot(<ds_radf>, col_peak) marks one peak per episode", {
+test_that("autoplot(<ds_radf>) marks one peak per episode unless col_peak = NULL", {
   ds <- datestamp(radf_dta, mc)
-  p <- autoplot(ds, col_peak = "black")
-  pts <- Filter(function(l) inherits(l$geom, "GeomPoint"), p$layers)
+  pts <- Filter(function(l) inherits(l$geom, "GeomPoint"), autoplot(ds)$layers)
   expect_length(pts, 1)
   expect_equal(nrow(pts[[1]]$data), nrow(tidy(ds)))
-  expect_length(Filter(function(l) inherits(l$geom, "GeomPoint"), autoplot(ds)$layers), 0)
+  no_pts <- autoplot(ds, col_peak = NULL)$layers
+  expect_length(Filter(function(l) inherits(l$geom, "GeomPoint"), no_pts), 0)
   expect_error(autoplot(datestamp(radf_dta, sb), col_peak = "black"), regexp = NA)
+})
+
+test_that("autoplot(<ds_radf>, style) draws ranges, bars or heatmap cells", {
+  ds <- datestamp(radf_dta, mc)
+  geoms <- function(p) vapply(p$layers, function(l) class(l$geom)[1], character(1))
+  expect_true("GeomErrorbar" %in% geoms(autoplot(ds)))
+  expect_false("GeomErrorbar" %in% geoms(autoplot(ds, style = "bar")))
+  heat <- autoplot(ds, style = "heatmap")
+  expect_true("GeomTile" %in% geoms(heat))
+  # every date inside an episode gets a cell and none is dropped at the edges
+  expect_no_warning(ggplot2::ggplot_build(heat))
+  expect_error(autoplot(ds, style = "dots"), "should be one of")
+  attr(ds, "exceedance") <- NULL
+  expect_error(autoplot(ds, style = "heatmap"), "critical")
 })
 
 test_that("autoplot() of a panel datestamp works", {

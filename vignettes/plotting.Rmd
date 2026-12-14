@@ -26,7 +26,7 @@ Every result object in the package has an `autoplot()` method. The call is alway
 | What you have | What `autoplot()` draws |
 |---|---|
 | `radf()` result (`radf_obj`) | Test statistic against the critical-value sequence, with one facet per series that rejects the null and the explosive episodes shaded |
-| `datestamp()` result (`ds_radf`) | Only the episodes, as one horizontal segment per series. This is the view for many series at once |
+| `datestamp()` result (`ds_radf`) | Only the episodes, one row per series, drawn as ranges, bars or a heatmap. This is the view for many series at once |
 | `radf_*_distr()` result (`radf_distr`) | The simulated null distribution of the ADF/SADF/GSADF statistics |
 | Any `sim_*()` series | The series itself |
 | `monitor()`, `monitor_*()` | Monitored statistic against its boundary, with markers for the end of training and for the alarm |
@@ -95,11 +95,12 @@ datestamp(est, cv) %>%
   autoplot()
 ```
 
-`col_peak` marks the date at which the statistic is highest within each episode:
+Each episode is a range from its start to its end. The dot marks its `Peak`, the date at which the statistic is highest, and the number above it is its length in periods. `style = "bar"` draws plain bars. `style = "heatmap"` draws one cell per date, darker the further the statistic is above its critical value, which shows when within an episode the evidence for explosiveness is strongest:
 
-```{r autoplot-ds-peak, fig.height = 2}
-datestamp(est, cv) %>%
-  autoplot(col_peak = "black")
+```{r autoplot-ds-styles, fig.height = 2}
+ds <- datestamp(est, cv)
+autoplot(ds, style = "bar")
+autoplot(ds, style = "heatmap")
 ```
 
 ### Changing the appearance
@@ -161,6 +162,6 @@ distr %>%
 
 - For a quick look at which series are explosive and when, use `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series that do not reject.
 - To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot(est, cv, display = "series")`, or `display = "both"` to keep the statistic underneath.
-- To show only the episodes of many series, use `autoplot(datestamp(est, cv))`.
+- To show only the episodes of many series, use `autoplot(datestamp(est, cv))`. Add `style = "heatmap"` to show where within each episode the evidence is strongest.
 - For cosmetic changes, keep `autoplot()` and add ggplot2 layers, scales or a theme. Use `scale_exuber_manual()` to style the statistic and the critical value.
 - For a different layout altogether, build your own plot from `augment_join(est, cv)`.
