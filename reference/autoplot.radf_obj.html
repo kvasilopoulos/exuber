@@ -92,10 +92,12 @@ periods.</p>
 <span>  fill_ongoing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  opacity <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  highlight <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  col <span class="op">=</span> <span class="va">fill</span>,</span>
+<span>  col_negative <span class="op">=</span> <span class="va">fill_negative</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">shade_exceedance</span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#c93a1b"</span>, opacity <span class="op">=</span> <span class="fl">0.35</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">shade_exceedance</span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#c93a1b"</span>, opacity <span class="op">=</span> <span class="fl">0.8</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -204,6 +206,17 @@ inside a dated episode. The color switches at the crossing itself, found by
 linear interpolation between the two observations around it.
 With <code>display = "series"</code> or <code>"both"</code>, the series is also drawn in
 that color over the whole episode.</p></dd>
+
+
+<dt id="arg-col">col<a class="anchor" aria-label="anchor" href="#arg-col"></a></dt>
+<dd><p>The color of the statistic above the critical value inside an
+episode with a positive <code>Signal</code>, and of the series over that episode.
+It is the same red as <code>fill</code> unless you set it.</p></dd>
+
+
+<dt id="arg-col-negative">col_negative<a class="anchor" aria-label="anchor" href="#arg-col-negative"></a></dt>
+<dd><p>The same for an episode with a negative <code>Signal</code>.
+It follows <code>fill_negative</code> unless you set it.</p></dd>
 
 </dl></div>
     <div class="section level2">

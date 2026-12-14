@@ -198,10 +198,9 @@ arguments of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.htm
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, nonrejected <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="plotting_files/figure-html/autoplot-options-1.png" class="r-plt" alt="" width="768"></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="co"># A subset, by name or position; the SADF sequence instead of the BSADF one</span></span>
+<code class="sourceCode R"><span><span class="co"># A subset, by name or position; the SADF sequence instead of the BSADF one</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">est</span>, <span class="va">cv</span>, select_series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"psy1"</span>, <span class="st">"evans"</span><span class="op">)</span>, option <span class="op">=</span> <span class="st">"sadf"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="plotting_files/figure-html/autoplot-options-2.png" class="r-plt" alt="" width="768"></p>
+<p><img src="plotting_files/figure-html/autoplot-subset-1.png" class="r-plt" alt="" width="768"></p>
 <p>The shading of the explosive episodes is a <code><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_rect()</a></code>
 layer. Inside each episode the statistic is also drawn in color wherever
 it is above the critical value. An explosive rise (a positive
@@ -399,9 +398,14 @@ neither</td>
 <p><code><a href="../reference/autoplot.radf_obj.html">shade()</a></code> itself takes <code>fill</code> (rises, red by
 default), <code>fill_negative</code> (falls, blue),
 <code>fill_ongoing</code> (episodes still running at the end of the
-sample), <code>opacity</code> and <code>highlight</code>
-(<code>FALSE</code> keeps the bands and drops the colored
-statistic).</p>
+sample), <code>opacity</code>, <code>highlight</code>
+(<code>FALSE</code> keeps the bands and drops the colored statistic),
+and <code>col</code> and <code>col_negative</code>, the colors of the
+statistic above the critical value, which follow <code>fill</code> and
+<code>fill_negative</code> unless you set them.
+<code><a href="../reference/autoplot.radf_obj.html">shade_exceedance()</a></code> takes <code>fill</code> and
+<code>opacity</code>. Its fill is the red of the colored statistic at an
+opacity of 0.8.</p>
 <p>For a <code><a href="../reference/datestamp.html">datestamp()</a></code> result, <code>autoplot(ds, ...)</code>
 takes <code>trunc</code> and <code>labs</code> as above, and:</p>
 <table class="table">

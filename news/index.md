@@ -16,6 +16,9 @@
   statistic and keeps the bands.
   [`scale_exuber_manual()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
   and `shade(fill = , fill_negative = )` restore any other colors.
+  `shade(col = , col_negative = )` set the color of the statistic above
+  the critical value on its own, and follow `fill` and `fill_negative`
+  when they are not set.
 - The shaded band of each episode runs between the two points where the
   statistic crosses its critical value, found by linear interpolation,
   so it starts and ends where the colored statistic does. Before, it ran
@@ -473,6 +476,9 @@ in the source paper. `docs/README.md` records what was checked and how.
   [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
   [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   draws no critical value, so it stops with an error for this option.
+  The fill is the red of the colored statistic at `opacity = 0.8`. It
+  reads as the same red, and the statistic and the gridlines stay
+  visible through it.
 
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   of a

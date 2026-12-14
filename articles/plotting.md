@@ -81,12 +81,11 @@ autoplot(est, cv, nonrejected = TRUE)
 
 ``` r
 
-
 # A subset, by name or position; the SADF sequence instead of the BSADF one
 autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 ```
 
-![](plotting_files/figure-html/autoplot-options-2.png)
+![](plotting_files/figure-html/autoplot-subset-1.png)
 
 The shading of the explosive episodes is a
 [`geom_rect()`](https://ggplot2.tidyverse.org/reference/geom_tile.html)
@@ -273,8 +272,13 @@ result, `autoplot(est, cv, ...)` takes:
 [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
 itself takes `fill` (rises, red by default), `fill_negative` (falls,
 blue), `fill_ongoing` (episodes still running at the end of the sample),
-`opacity` and `highlight` (`FALSE` keeps the bands and drops the colored
-statistic).
+`opacity`, `highlight` (`FALSE` keeps the bands and drops the colored
+statistic), and `col` and `col_negative`, the colors of the statistic
+above the critical value, which follow `fill` and `fill_negative` unless
+you set them.
+[`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+takes `fill` and `opacity`. Its fill is the red of the colored statistic
+at an opacity of 0.8.
 
 For a
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)

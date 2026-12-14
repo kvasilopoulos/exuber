@@ -30,10 +30,12 @@ shade(
   fill_ongoing = NULL,
   opacity = 0.1,
   highlight = TRUE,
+  col = fill,
+  col_negative = fill_negative,
   ...
 )
 
-shade_exceedance(fill = "#c93a1b", opacity = 0.35, ...)
+shade_exceedance(fill = "#c93a1b", opacity = 0.8, ...)
 ```
 
 ## Arguments
@@ -155,6 +157,17 @@ shade_exceedance(fill = "#c93a1b", opacity = 0.35, ...)
   linear interpolation between the two observations around it. With
   `display = "series"` or `"both"`, the series is also drawn in that
   color over the whole episode.
+
+- col:
+
+  The color of the statistic above the critical value inside an episode
+  with a positive `Signal`, and of the series over that episode. It is
+  the same red as `fill` unless you set it.
+
+- col_negative:
+
+  The same for an episode with a negative `Signal`. It follows
+  `fill_negative` unless you set it.
 
 ## Value
 
