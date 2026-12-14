@@ -788,12 +788,14 @@ autoplot_stat_boundary <- function(pos, stat, boundary, vlines = NULL, ylab = "s
 
   if (!is.null(vlines) && nrow(vlines) > 0) {
     vlines <- mutate(vlines, id = factor(id, levels = snames))
+    # A fixed linetype for each line: the manual linetype scale above has
+    # values only for stat and boundary, so mapping `label` to it drew nothing.
     gg <- gg +
       geom_vline(
         data = vlines,
-        aes(xintercept = at, linetype = label),
-        color = "grey40",
-        show.legend = FALSE
+        aes(xintercept = at),
+        linetype = ifelse(vlines$label == "alarm", "solid", "dotted"),
+        color = "grey40"
       )
   }
 

@@ -276,3 +276,11 @@ test_that("boundary = 'fluc' alarms never fire before T_star", {
   results <- sapply(1:10, run_once)
   expect_true(all(na.omit(results)))
 })
+
+test_that("autoplot draws the training-end and alarm lines", {
+  y <- sim_psy1(n = 200, te = 150, tf = 200, c = 0.04, alpha = 0, seed = 7)
+  out <- monitor(y, r_star = 0.5, boundary = "kurozumi")
+  vl <- ggplot2::layer_data(autoplot(out), 2)
+  expect_equal(vl$xintercept, c(100, unname(out$alarm)))
+  expect_false(anyNA(vl$linetype))
+})
