@@ -277,8 +277,8 @@ statistic), and `col` and `col_negative`, the colors of the statistic
 above the critical value, which follow `fill` and `fill_negative` unless
 you set them.
 [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
-takes `fill` and `opacity`. Its fill is the red of the colored statistic
-at an opacity of 0.8.
+takes `fill`, `fill_negative` and `opacity`. It fills rises red and
+falls blue, in the colors of the statistic at an opacity of 0.8.
 
 For a
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)

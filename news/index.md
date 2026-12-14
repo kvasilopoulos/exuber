@@ -475,10 +475,13 @@ in the source paper. `docs/README.md` records what was checked and how.
   when. `min_duration` and the rejection gate apply as they do for
   [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
   [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
-  draws no critical value, so it stops with an error for this option.
-  The fill is the red of the colored statistic at `opacity = 0.8`. It
-  reads as the same red, and the statistic and the gridlines stay
-  visible through it.
+  draws no critical value, so it stops with an error for this option. An
+  explosive rise is filled red and a fall blue (`fill`,
+  `fill_negative`), as in
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  The fill is the color of the statistic at `opacity = 0.8`. It reads as
+  the same red, and the statistic and the gridlines stay visible through
+  it.
 
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   of a
