@@ -296,6 +296,11 @@ add_labs <- function(gg, labs) {
 #' linear interpolation between the two observations around it.
 #' With \code{display = "series"} or \code{"both"}, the series is also drawn in
 #' that color over the whole episode.
+#' @param col The color of the statistic above the critical value inside an
+#' episode with a positive \code{Signal}, and of the series over that episode.
+#' It is the same red as \code{fill} unless you set it.
+#' @param col_negative The same for an episode with a negative \code{Signal}.
+#' It follows \code{fill_negative} unless you set it.
 #' @export
 shade <- function(
   fill = "#c93a1b",
@@ -303,12 +308,16 @@ shade <- function(
   fill_ongoing = NULL,
   opacity = 0.1,
   highlight = TRUE,
+  col = fill,
+  col_negative = fill_negative,
   ...
 ) {
+  force(col)
+  force(col_negative)
   function(ds_data, min_duration, is_panel, plot_wide = NULL, display = "statistic") {
     ds_data <- episode_edges(filter(ds_data, Duration >= min_duration), plot_wide)
     hl <- if (highlight && !is.null(plot_wide)) {
-      episode_highlight(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing, display)
+      episode_highlight(plot_wide, ds_data, is_panel, col, col_negative, fill_ongoing, display)
     }
 
     if (is_panel) {
@@ -552,7 +561,7 @@ with_crossings <- function(plot_wide) {
 
 #' @rdname autoplot.radf_obj
 #' @export
-shade_exceedance <- function(fill = "#c93a1b", opacity = 0.35, ...) {
+shade_exceedance <- function(fill = "#c93a1b", opacity = 0.8, ...) {
   fn <- function(plot_wide, ds_data, min_duration) {
     ds_data <- filter(ds_data, Duration >= min_duration)
     plot_wide <- with_crossings(plot_wide)

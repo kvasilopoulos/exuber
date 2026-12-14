@@ -40,6 +40,14 @@ test_that("shade() draws the statistic in color above the critical value", {
 
   p0 <- autoplot(radf_dta, cv = mc, select_series = "psy1", shade_opt = shade(highlight = FALSE))
   expect_length(highlight_layers(p0), 0)
+
+  # col and col_negative recolor the statistic and leave the bands alone
+  pc <- autoplot(radf_dta, cv = mc, select_series = "psy1", shade_opt = shade(col = "darkgreen"))
+  expect_identical(highlight_layers(pc)[[1]]$aes_params$colour, "darkgreen")
+  rect <- Filter(function(l) inherits(l$geom, "GeomRect"), pc$layers)
+  expect_identical(rect[[1]]$aes_params$fill, "#c93a1b")
+  pmc <- autoplot(mirrored, cv = mc, shade_opt = shade(col_negative = "orange"))
+  expect_identical(highlight_layers(pmc)[[1]]$aes_params$colour, "orange")
 })
 
 test_that("shade_exceedance fills only inside dated episodes", {

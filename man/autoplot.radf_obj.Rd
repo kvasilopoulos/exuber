@@ -28,10 +28,12 @@ shade(
   fill_ongoing = NULL,
   opacity = 0.1,
   highlight = TRUE,
+  col = fill,
+  col_negative = fill_negative,
   ...
 )
 
-shade_exceedance(fill = "#c93a1b", opacity = 0.35, ...)
+shade_exceedance(fill = "#c93a1b", opacity = 0.8, ...)
 }
 \arguments{
 \item{object}{An object of class \code{obj}.}
@@ -101,6 +103,13 @@ inside a dated episode. The color switches at the crossing itself, found by
 linear interpolation between the two observations around it.
 With \code{display = "series"} or \code{"both"}, the series is also drawn in
 that color over the whole episode.}
+
+\item{col}{The color of the statistic above the critical value inside an
+episode with a positive \code{Signal}, and of the series over that episode.
+It is the same red as \code{fill} unless you set it.}
+
+\item{col_negative}{The same for an episode with a negative \code{Signal}.
+It follows \code{fill_negative} unless you set it.}
 }
 \value{
 A \link[ggplot2]{ggplot}

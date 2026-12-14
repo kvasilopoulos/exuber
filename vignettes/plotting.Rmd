@@ -158,7 +158,7 @@ For a `radf()` result, `autoplot(est, cv, ...)` takes:
 | `labs` | `NULL` (default), a named list | Title, subtitle, caption and axis labels |
 | `...` | `facet_wrap()` arguments | For example `scales`, `ncol` or `labeller` |
 
-`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity` and `highlight` (`FALSE` keeps the bands and drops the colored statistic).
+`shade()` itself takes `fill` (rises, red by default), `fill_negative` (falls, blue), `fill_ongoing` (episodes still running at the end of the sample), `opacity`, `highlight` (`FALSE` keeps the bands and drops the colored statistic), and `col` and `col_negative`, the colors of the statistic above the critical value, which follow `fill` and `fill_negative` unless you set them. `shade_exceedance()` takes `fill` and `opacity`. Its fill is the red of the colored statistic at an opacity of 0.8.
 
 For a `datestamp()` result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
 
