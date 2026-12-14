@@ -89,6 +89,8 @@ This release adds new methods from the `docs/` research programme. We checked ea
 
 ### Bug fixes
 
+* `datestamp()` with a panel `cv` from `radf_sb_cv()` took its dates from the `cv` and not from the `radf()` result. When the `cv` was built from undated data (a matrix, for example) and the `radf()` result from the same data with dates, the episodes were dated by row number, and `autoplot()` drew them at 1970 on a date axis. The dates now come from the `radf()` result, as they already did for a single series.
+
 * `datestamp()`, `autoplot()`, `augment()` and `augment_join()` no longer fail for a sieve-bootstrap `cv` with `lag > 0`. The truncation offset kept a `+ 2` that compensated for the old off-by-one in `radf_sb_cv()` (also fixed in this release), so it over-padded by two rows.
 
 * The panel critical values from `radf_sb_cv()` and `radf_sb_distr()` were wrong in every release since 0.1.0. The bootstrap loop overwrote the BSADF path of each series instead of summing it, so the panel null distribution was the BSADF of the last series divided by the number of series, and not the cross-sectional mean. The error is invisible for panels of about five series, where the two quantities happen to coincide. For narrow panels the test was oversized (8% at a nominal 5% for 2 series), and for wide panels it had no power (0% rejection under H0 and under the alternative for 10 series). This is fixed, and the empirical size is now 6%, 5% and 2.5% for 2, 5 and 10 series. A regression test pins the identity that a panel of identical copies has the same bootstrap distribution as the single series.

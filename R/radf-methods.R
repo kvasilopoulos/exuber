@@ -421,9 +421,13 @@ datestamp.radf_obj <- function(
     ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat, get_trunc(object)), add_peak)
   }
 
-  idx <- if (is_panel) index(cv) else index(object)
-  idx_trunc <- if (is_panel) index(cv, trunc = TRUE) else index(object, trunc = TRUE)
-  ds_stamp_index <- map(ds_stamp, stamp_to_index, idx_trunc, cv) # index has to from cv to iclude sb_cv(+2)
+  # The dates come from the object, for a panel too. assert_match() has
+  # checked that minw, n and (for a panel) lag agree, so the truncated indices
+  # line up row for row. A panel cv built from undated data would otherwise
+  # date the episodes by row number.
+  idx <- index(object)
+  idx_trunc <- index(object, trunc = TRUE)
+  ds_stamp_index <- map(ds_stamp, stamp_to_index, idx_trunc, cv)
   ds_full <- purrr::map(ds_stamp_index, add_ongoing, idx, cv)
 
   if (isTRUE(nonrejected)) {
