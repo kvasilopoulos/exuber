@@ -101,6 +101,13 @@ datestamp(res, cv = cv)
 #> 3   123  123 124        1 positive   FALSE
 ```
 
+``` r
+
+autoplot(res, cv = cv)
+```
+
+![](volatility-robust-radf_files/figure-html/sign-plot-1.png)
+
 ## Kernel-purged: `radf_kp()`
 
 [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md)
@@ -126,7 +133,25 @@ summary(res_kp, cv = cv_kp)
 #> 1 adf   -1.72 -0.470 -0.140 0.535
 #> 2 sadf   1.50  1.07   1.37  1.90 
 #> 3 gsadf  2.63  1.98   2.25  2.80
+datestamp(res_kp, cv = cv_kp)
+#> 
+#> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
+#> 
+#> series1 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    90   95 110       20 positive   FALSE
+#> 2   141  141 142        1 negative   FALSE
+#> 3   145  146 147        2 negative   FALSE
+#> 4   156  156 157        1 negative   FALSE
+#> 5   159  159 160        1 negative   FALSE
 ```
+
+``` r
+
+autoplot(res_kp, cv = cv_kp)
+```
+
+![](volatility-robust-radf_files/figure-html/kp-plot-1.png)
 
 ## WLS + kernel volatility: `radf_sbz()`
 
@@ -198,6 +223,13 @@ datestamp(res_sbz2, cv = cv_sbz2)
 #> 4   172  200 200       29 positive    TRUE
 ```
 
+``` r
+
+autoplot(res_sbz2, cv = cv_sbz2)
+```
+
+![](volatility-robust-radf_files/figure-html/sbz-strong-plot-1.png)
+
 This is the same trade-off that
 [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
 below, hedges against by combining `supBZ` with the classic `supDF`.
@@ -213,6 +245,18 @@ radf_sbz_union(y, nboot = 200, seed = 1)
 #>    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U
 #>   series1  9.329   1.67  9.329        0    0.085  0.005
 ```
+
+Its
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+draws each of the three statistics against its bootstrap critical value
+at the 95% level:
+
+``` r
+
+autoplot(radf_sbz_union(y, nboot = 200, seed = 1))
+```
+
+![](volatility-robust-radf_files/figure-html/sbz-union-plot-1.png)
 
 `supDF` is the classic PWY statistic, and `supBZ` is the WLS-weighted
 version that
@@ -255,9 +299,7 @@ a `radf_obj`.
   [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md).
 - If you want to hedge between the classic and the WLS-weighted
   statistics on the same series and do not need
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  or
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   use
   [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md).
   It is the only function in this group without pipeline support,

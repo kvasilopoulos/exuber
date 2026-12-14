@@ -45,6 +45,17 @@ res
 #>   series1   57   67      TRUE     FALSE
 ```
 
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+draws the series with vertical lines at the estimated crisis and
+recovery dates:
+
+``` r
+
+autoplot(res)
+```
+
+![](experimental-methods_files/figure-html/recovery-plot-1.png)
+
 The estimate `f_c` (crisis onset, 57) falls just before the true
 collapse start (61). The estimate `f_r` (recovery, 67) falls after it,
 inside the collapse regime and before the true recovery date (70). The
@@ -88,6 +99,19 @@ datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    23   23  24        1 positive   FALSE
 ```
+
+The result is an ordinary
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+table, so its
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+method shows the episodes as ranges, one row per series:
+
+``` r
+
+autoplot(datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data))))
+```
+
+![](experimental-methods_files/figure-html/svadf-plot-1.png)
 
 `psy1` and `psy2` receive clear origination and collapse dates, while
 `evans`, `div` and `blan` never cross the threshold in this panel.

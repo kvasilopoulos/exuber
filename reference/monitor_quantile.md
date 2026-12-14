@@ -199,15 +199,11 @@ print(res)
 #>   series1    165         165  0.623     1.934
 #> 
 autoplot(res)
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # Monitoring an upper quantile is typically more powerful for right-tailed
 # bubbles, but see the Caveats section on extreme quantiles
 autoplot(monitor_quantile(y, tau = 0.8, nrep = 100, seed = 1))
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # QPSY: supremum over window starts too (O(n^2) QR fits, slower)

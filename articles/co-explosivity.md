@@ -48,6 +48,13 @@ res
 #> Co-explosivity not rejected at the 5% level.
 ```
 
+``` r
+
+autoplot(res)
+```
+
+![](co-explosivity_files/figure-html/cobubble-plot-1.png)
+
 For contrast, `sim_data$psy1` and `sim_data$psy2` are simulated
 independently, so by construction they share no bubble process:
 
@@ -60,6 +67,13 @@ cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1)
 #> S = 1.533, cv(95%) = 0.2998, p-value = 0
 #> Co-explosivity rejected at the 5% level.
 ```
+
+``` r
+
+autoplot(cobubble_test(sim_data$psy1, sim_data$psy2, nboot = 199, seed = 1))
+```
+
+![](co-explosivity_files/figure-html/cobubble-indep-plot-1.png)
 
 Here `S` clearly exceeds its wild-bootstrap critical value, which is
 robust to heteroskedasticity, and co-explosivity is rejected, as it
@@ -105,6 +119,13 @@ range(cr_null$delta2)
 range(cr$delta2)
 #> [1] 0.9476613 0.9652861
 ```
+
+``` r
+
+autoplot(cr_null)
+```
+
+![](co-explosivity_files/figure-html/contagion-null-plot-1.png)
 
 ## Which to reach for
 

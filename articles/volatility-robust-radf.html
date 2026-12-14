@@ -207,6 +207,9 @@ scalar critical values that <code><a href="https://rdrr.io/r/base/summary.html" 
 <span><span class="co">#&gt; 1    84   84  85        1 positive   FALSE</span></span>
 <span><span class="co">#&gt; 2    87  103 122       35 positive   FALSE</span></span>
 <span><span class="co">#&gt; 3   123  123 124        1 positive   FALSE</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span></code></pre></div>
+<p><img src="volatility-robust-radf_files/figure-html/sign-plot-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level2">
 <h2 id="kernel-purged-radf_kp">Kernel-purged: <code>radf_kp()</code><a class="anchor" aria-label="anchor" href="#kernel-purged-radf_kp"></a>
@@ -215,7 +218,7 @@ scalar critical values that <code><a href="https://rdrr.io/r/base/summary.html" 
 <code><a href="../reference/radf.html">radf()</a></code> unmodified, so it has full pipeline support in the
 simplest possible way. It needs no new critical-value code, and
 <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code> applies as it is:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_kp.html">radf_kp</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">cv_kp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_mc_cv.html">radf_mc_cv</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res_kp</span>, <span class="st">"n"</span><span class="op">)</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_kp</span>, cv <span class="op">=</span> <span class="va">cv_kp</span><span class="op">)</span></span>
@@ -228,7 +231,21 @@ simplest possible way. It needs no new critical-value code, and
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.72</span> -<span style="color: #BB0000;">0.470</span> -<span style="color: #BB0000;">0.140</span> 0.535</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.50  1.07   1.37  1.90 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  2.63  1.98   2.25  2.80</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  2.63  1.98   2.25  2.80</span></span>
+<span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res_kp</span>, cv <span class="op">=</span> <span class="va">cv_kp</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; series1 :</span></span>
+<span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
+<span><span class="co">#&gt; 1    90   95 110       20 positive   FALSE</span></span>
+<span><span class="co">#&gt; 2   141  141 142        1 negative   FALSE</span></span>
+<span><span class="co">#&gt; 3   145  146 147        2 negative   FALSE</span></span>
+<span><span class="co">#&gt; 4   156  156 157        1 negative   FALSE</span></span>
+<span><span class="co">#&gt; 5   159  159 160        1 negative   FALSE</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res_kp</span>, cv <span class="op">=</span> <span class="va">cv_kp</span><span class="op">)</span></span></code></pre></div>
+<p><img src="volatility-robust-radf_files/figure-html/kp-plot-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level2">
 <h2 id="wls-kernel-volatility-radf_sbz">WLS + kernel volatility: <code>radf_sbz()</code><a class="anchor" aria-label="anchor" href="#wls-kernel-volatility-radf_sbz"></a>
@@ -240,7 +257,7 @@ the same way as <code><a href="../reference/radf_tt_cv.html">radf_tt_cv()</a></c
 <code><a href="../reference/radf_sign_cv.html">radf_sign_cv()</a></code> (see
 <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code>), so it has full pipeline
 support:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_sbz</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_sbz.html">radf_sbz</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">cv_sbz</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_sbz_cv.html">radf_sbz_cv</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_sbz</span>, cv <span class="op">=</span> <span class="va">cv_sbz</span><span class="op">)</span></span>
@@ -262,7 +279,7 @@ default bubble of <code><a href="../reference/sim_psy1.html">sim_psy1()</a></cod
 above rejects on the same series. A stronger bubble that does not
 collapse (<code>rho = 1.03</code> from <code>t = 120</code> to the end
 of the sample, on the same volatility break) does clear it:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y_strong</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_psy1.html">sim_psy1</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">200</span>, te <span class="op">=</span> <span class="fl">120</span>, tf <span class="op">=</span> <span class="fl">200</span>, c <span class="op">=</span> <span class="fl">0.03</span>, alpha <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                     e <span class="op">=</span> <span class="fu"><a href="../reference/sim_vol_break.html">sim_vol_break</a></span><span class="op">(</span><span class="fl">199</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res_sbz2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_sbz.html">radf_sbz</a></span><span class="op">(</span><span class="va">y_strong</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
@@ -288,6 +305,9 @@ of the sample, on the same volatility break) does clear it:</p>
 <span><span class="co">#&gt; 2   132  132 133        1 positive   FALSE</span></span>
 <span><span class="co">#&gt; 3   134  134 135        1 positive   FALSE</span></span>
 <span><span class="co">#&gt; 4   172  200 200       29 positive    TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res_sbz2</span>, cv <span class="op">=</span> <span class="va">cv_sbz2</span><span class="op">)</span></span></code></pre></div>
+<p><img src="volatility-robust-radf_files/figure-html/sbz-strong-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p>This is the same trade-off that <code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code>, below,
 hedges against by combining <code>supBZ</code> with the classic
 <code>supDF</code>.</p>
@@ -295,13 +315,18 @@ hedges against by combining <code>supBZ</code> with the classic
 <div class="section level2">
 <h2 id="union-of-rejections-radf_sbz_union">Union-of-rejections: <code>radf_sbz_union()</code><a class="anchor" aria-label="anchor" href="#union-of-rejections-radf_sbz_union"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/radf_sbz_union.html">radf_sbz_union</a></span><span class="op">(</span><span class="va">y</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U</span></span>
 <span><span class="co">#&gt;   series1  9.329   1.67  9.329        0    0.085  0.005</span></span></code></pre></div>
+<p>Its <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws each of the three statistics
+against its bootstrap critical value at the 95% level:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/radf_sbz_union.html">radf_sbz_union</a></span><span class="op">(</span><span class="va">y</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="volatility-robust-radf_files/figure-html/sbz-union-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p><code>supDF</code> is the classic PWY statistic, and
 <code>supBZ</code> is the WLS-weighted version that
 <code><a href="../reference/radf_sbz.html">radf_sbz()</a></code> also returns on its own. <code>U</code> is their
@@ -332,11 +357,11 @@ critical-value code, use <code><a href="../reference/radf_kp.html">radf_kp()</a>
 <code><a href="../reference/datestamp.html">datestamp()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> support, use
 <code><a href="../reference/radf_sbz.html">radf_sbz()</a></code> with <code><a href="../reference/radf_sbz_cv.html">radf_sbz_cv()</a></code>.</li>
 <li>If you want to hedge between the classic and the WLS-weighted
-statistics on the same series and do not need <code><a href="../reference/datestamp.html">datestamp()</a></code>
-or <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>, use <code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code>. It is the
-only function in this group without pipeline support, because
-<code>U</code> bundles both statistics and their scalar joint critical
-value in one call and does not return a <code>radf_obj</code>.</li>
+statistics on the same series and do not need <code><a href="../reference/datestamp.html">datestamp()</a></code>,
+use <code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code>. It is the only function in this group
+without pipeline support, because <code>U</code> bundles both statistics
+and their scalar joint critical value in one call and does not return a
+<code>radf_obj</code>.</li>
 <li>If volatility is the main concern and you prefer a time-deformation
 approach without a bootstrap, use <code><a href="../reference/radf_tt.html">radf_tt()</a></code> (see the
 time-transformed test section below).</li>

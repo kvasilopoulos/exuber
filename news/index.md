@@ -84,6 +84,17 @@
   [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
   now also sets the title in bold near-black and the subtitle and
   caption in gray.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of
+  [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md),
+  [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md),
+  [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md),
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  and
+  [`ssu_test()`](https://kvasilopoulos.github.io/exuber/reference/ssu_test.md)
+  draws its vertical lines again: a dotted line at the end of the
+  training window and a solid line at the alarm date. They were mapped
+  to a linetype the plot had no value for, so ggplot2 dropped them.
 - [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   is deprecated in favor of `autoplot(display = "series")`. It still
   works and gives a deprecation warning, because it shipped in 1.0.0.
@@ -351,6 +362,30 @@ in the source paper. `docs/README.md` records what was checked and how.
   sign-based tests, which pay for their invariance to
   heteroskedasticity, and it is not a validation concern. See
   [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md).
+- [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  on a
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  result report dates of the original series.
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  computes its statistic on a time-deformed series, and its `badf` and
+  `bsadf` were indexed by position in that deformed sample but read
+  against the original dates. When volatility rises during the sample,
+  the deformation packs the calm part into a few positions, so episodes
+  appeared too early and could carry the wrong `Signal`: on
+  `sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))`, with a bubble
+  at 80–110, the dates were 21–89 with a negative signal.
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  now reports each statistic at the last original observation the
+  deformed sample has reached, and
+  [`augment_join()`](https://kvasilopoulos.github.io/exuber/reference/augment_join.md)
+  reads the boundary of
+  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
+  at the matching deformed position, so the same series dates the bubble
+  at 94–113 with a positive signal. The scalar `adf`, `sadf` and `gsadf`
+  are unchanged. The paths are `NA` until the deformed sample fills the
+  minimum window.
 
 #### Performance
 

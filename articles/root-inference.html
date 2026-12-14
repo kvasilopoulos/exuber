@@ -116,9 +116,9 @@ interval. The <code>radf_obj</code> method takes a <code>radf_obj</code>
 together with its <code><a href="../reference/datestamp.html">datestamp()</a></code> result and fits every episode
 at once, with no manual loop. Neither method returns the
 <code>radf_obj</code> class, so <code><a href="../reference/rootstamp.html">rootstamp()</a></code> does not work
-with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> or
-<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> (see
-<code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code>).</p>
+with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> or <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> (see
+<code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code>). Each method has its own
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>, shown below.</p>
 </div>
 <div class="section level2">
 <h2 id="detect-date-then-estimate-the-root">Detect, date, then estimate the root<a class="anchor" aria-label="anchor" href="#detect-date-then-estimate-the-root"></a>
@@ -132,6 +132,17 @@ with <code>rho = 1.04</code>:</p>
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf.html">radf</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_mc_cv.html">radf_mc_cv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, minw <span class="op">=</span> <span class="fl">20</span>, nrep <span class="op">=</span> <span class="fl">300</span>, seed <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">r</span>, cv <span class="op">=</span> <span class="va">cv</span>, min_duration <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">r</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Summary (minw = 20, lag = 0) ──────────────────── Monte Carlo (nrep = 300) ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; series1 :</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
+<span><span class="co">#&gt;   stat  tstat   `90`    `95`  `99`</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf    28.1 -<span style="color: #BB0000;">0.404</span> -<span style="color: #BB0000;">0.090</span><span style="color: #BB0000; text-decoration: underline;">3</span> 0.545</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   28.1  0.983  1.22   1.89 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  28.1  1.59   1.82   2.51</span></span>
 <span><span class="va">ds</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 3) ───────────────────────────────── Monte Carlo ──</span></span>
@@ -139,10 +150,13 @@ with <code>rho = 1.04</code>:</p>
 <span><span class="co">#&gt; series1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
 <span><span class="co">#&gt; 1    63  100 100       38 positive    TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">r</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span></code></pre></div>
+<p><img src="root-inference_files/figure-html/detect-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p>Then we estimate the root over the detected episode. The default
 method takes the sub-sample directly, which we slice with the
 <code>Start</code> and <code>End</code> of the episode:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ep</span> <span class="op">&lt;-</span> <span class="va">ds</span><span class="op">[[</span><span class="st">"series1"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/rootstamp.html">rootstamp</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="va">ep</span><span class="op">$</span><span class="va">Start</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">:</span><span class="va">ep</span><span class="op">$</span><span class="va">End</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="co"># normal-t interval (Guo, Sun &amp; Wang 2019), true rho = 1.04</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -169,6 +183,13 @@ drift or weak dependence, and it gives a noticeably tighter interval
 here. <code>type = "cauchy"</code> assumes a fixed root that does not
 drift. A Cauchy distribution has much fatter tails than a normal one, so
 this interval is visibly wider even at the same nominal level.</p>
+<p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> on a single sub-sample draws the data against
+the explosive path that the estimated root implies,
+<code>y_1 * rho^(t-1)</code>. When the two lines stay close, an AR(1)
+with that root describes the episode well:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/rootstamp.html">rootstamp</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="va">ep</span><span class="op">$</span><span class="va">Start</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">:</span><span class="va">ep</span><span class="op">$</span><span class="va">End</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="root-inference_files/figure-html/root-plot-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level2">
 <h2 id="every-episode-at-once">Every episode at once<a class="anchor" aria-label="anchor" href="#every-episode-at-once"></a>
@@ -178,7 +199,7 @@ episode, the <code>radf_obj</code> method runs the default method on
 each of them without a manual loop. Pass the original
 <code><a href="../reference/radf.html">radf()</a></code> result and the <code><a href="../reference/datestamp.html">datestamp()</a></code> result
 together:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rootstamp.html">rootstamp</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">ds</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── rootstamp (sig_lvl = 95%, type = normal) ────────────────────────────────────</span></span>
@@ -188,6 +209,12 @@ together:</p>
 <span><span class="co">#&gt; 1    63 100 1.04     1.038     1.041         17.87               17.26</span></span>
 <span><span class="co">#&gt;   doubling_time_upper</span></span>
 <span><span class="co">#&gt; 1               18.53</span></span></code></pre></div>
+<p>Its <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> shows the estimated root and its
+confidence interval for every episode, placed at the middle of the
+episode, with one panel per series:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/rootstamp.html">rootstamp</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">ds</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="root-inference_files/figure-html/rootstamp-radf-obj-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p>Root inference on a very short episode is close to meaningless,
 because there are too few points to estimate an AR(1) coefficient
 precisely. Filter the episodes with

@@ -132,6 +132,11 @@ dates both.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  f_c  f_r  detected  censored</span></span>
 <span><span class="co">#&gt;   series1   57   67      TRUE     FALSE</span></span></code></pre></div>
+<p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws the series with vertical lines at the
+estimated crisis and recovery dates:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
+<p><img src="experimental-methods_files/figure-html/recovery-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p>The estimate <code>f_c</code> (crisis onset, 57) falls just before
 the true collapse start (61). The estimate <code>f_r</code> (recovery,
 67) falls after it, inside the collapse regime and before the true
@@ -158,7 +163,7 @@ already computes, compared against two closed-form thresholds that
 depend only on the sample size and come from the applied methodology of
 the paper. It is an option of <code><a href="../reference/datestamp.html">datestamp()</a></code> and not a
 separate function.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf.html">radf</a></span><span class="op">(</span><span class="va">sim_data</span>, lag <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span>, min_duration <span class="op">=</span> <span class="fu"><a href="../reference/psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -173,6 +178,12 @@ separate function.</p>
 <span><span class="co">#&gt; psy2 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
 <span><span class="co">#&gt; 1    23   23  24        1 positive   FALSE</span></span></code></pre></div>
+<p>The result is an ordinary <code><a href="../reference/datestamp.html">datestamp()</a></code> table, so its
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method shows the episodes as ranges, one row per
+series:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span>, min_duration <span class="op">=</span> <span class="fu"><a href="../reference/psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="experimental-methods_files/figure-html/svadf-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p><code>psy1</code> and <code>psy2</code> receive clear origination and
 collapse dates, while <code>evans</code>, <code>div</code> and
 <code>blan</code> never cross the threshold in this panel.</p>

@@ -149,10 +149,11 @@ datestamp(res, cv = cv)
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    21   38  89       68 negative   FALSE
-#> 2   148  148 149        1 positive   FALSE
+#> 1    94  103 113       19 positive   FALSE
 #> 
 autoplot(res, cv = cv)
+#> Warning: Removed 146 rows containing missing values or values outside the scale range
+#> (`geom_line()`).
 
 # }
 ```

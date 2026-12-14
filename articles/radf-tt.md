@@ -109,18 +109,44 @@ therefore works unchanged:
 res <- radf_tt(y, minw = 20)
 cv <- radf_tt_cv(n = 200, minw = 20)
 
+summary(res, cv = cv)
+#> 
+#> ── Summary (minw = 20, lag = 0) ────────── Time-Transformed MC (nboot = 2000) ──
+#> 
+#> series1 :
+#> # A tibble: 3 × 5
+#>   stat   tstat  `90`  `95`  `99`
+#>   <fct>  <dbl> <dbl> <dbl> <dbl>
+#> 1 adf   -0.997 0.876  1.26  1.95
+#> 2 sadf   3.27  2.33   2.63  3.19
+#> 3 gsadf  4.23  3.29   3.63  4.39
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    21   38  89       68 negative   FALSE
-#> 2   148  148 150        2 positive   FALSE
+#> 1    94  103 113       19 positive   FALSE
 autoplot(res, cv = cv)
 ```
 
 ![](radf-tt_files/figure-html/radf-tt-datestamp-1.png)
+
+The test runs in transformed time, which is where its critical values
+hold.
+[`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+reports each statistic at the last original observation the transformed
+sample has reached, and
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+and
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+compare it with the boundary at the matching transformed position. The
+episode dates are therefore dates of the original series. The plot is
+empty before observation 94. The first half of this series is calm, so
+the time transform packs it into a few transformed positions, and the
+minimum window of 20 transformed observations fills only once the
+volatile second half begins. A calm stretch at the start of a sample
+delays the first date at which the test can report anything.
 
 [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 explains which other exuber functions work with this pipeline and which

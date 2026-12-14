@@ -46,6 +46,13 @@ lbi_test(y)
 #>   series1  6.12  1.645      TRUE
 ```
 
+``` r
+
+autoplot(lbi_test(y))
+```
+
+![](alternative-tests_files/figure-html/lbi-plot-1.png)
+
 ## A varying root, which `ssu_test()` detects and `lbi_test()` misses
 
 [`ssu_test()`](https://kvasilopoulos.github.io/exuber/reference/ssu_test.md)
@@ -78,6 +85,20 @@ lbi_test(y)
 #>   series1  0.3121  1.645     FALSE
 ```
 
+``` r
+
+autoplot(ssu_test(y, sig_lvl = 95))
+```
+
+![](alternative-tests_files/figure-html/ssu-vs-lbi-plot-1.png)
+
+``` r
+
+autoplot(lbi_test(y))
+```
+
+![](alternative-tests_files/figure-html/ssu-vs-lbi-plot-2.png)
+
 On this draw
 [`ssu_test()`](https://kvasilopoulos.github.io/exuber/reference/ssu_test.md)
 detects the bubble and
@@ -107,6 +128,13 @@ quantile_test(y_t3, nrep = 100, seed = 1)
 #>    series   tau  tstat    crit  delta  detected
 #>   series1  0.25  4.684  0.6824  0.379      TRUE
 ```
+
+``` r
+
+autoplot(quantile_test(y_t3, nrep = 100, seed = 1))
+```
+
+![](alternative-tests_files/figure-html/quantile-test-plot-1.png)
 
 By default (`tau = "optimal"`) the function searches `tau_grid` and
 reports the quantile with the strongest signal. The example above fixes

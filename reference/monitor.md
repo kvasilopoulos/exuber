@@ -191,21 +191,15 @@ print(mon)
 #>   series1    156         156     2.051
 #> 
 autoplot(mon)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # Closed-form boundary of Kurozumi (2020), which needs no bootstrap
 mon_kz <- monitor(y, r_star = 0.5, boundary = "kurozumi")
 autoplot(mon_kz)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # Homm & Breitung (2012) FLUC boundary
 autoplot(monitor(y, r_star = 0.5, boundary = "fluc"))
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 # }
 ```

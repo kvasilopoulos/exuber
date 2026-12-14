@@ -170,8 +170,6 @@ print(res) # alarm should fire soon after t = 150
 #>   series1    160         160
 #> 
 autoplot(res)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # Volatility-robust "CUSUMV" variant (Astill, Harvey, Leybourne, Taylor & Zu 2023):
@@ -180,8 +178,6 @@ y_vol <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7,
   e = sim_vol_break(199, tau = 0.6))
 res_kernel <- monitor_cusum(y_vol, r_star = 0.5, type = "kernel")
 autoplot(res_kernel)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 # }
 ```

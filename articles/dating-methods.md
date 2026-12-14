@@ -30,9 +30,11 @@ ends, and they do not tell you whether there is one.
 
 None of the four takes a `radf_cv` object, so they do not work with
 [`summary()`](https://rdrr.io/r/base/summary.html),
-[`tidy()`](https://generics.r-lib.org/reference/tidy.html) or
-[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
-Each prints its own dating table instead.
+[`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+or [`tidy()`](https://generics.r-lib.org/reference/tidy.html). Each
+prints its own dating table instead, and each has its own
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+method that draws the series with vertical lines at the estimated dates.
 [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 describes the full pipeline.
 
@@ -66,6 +68,13 @@ dating_hls(y, trim = 0.05)
 
 ``` r
 
+autoplot(dating_hls(y, trim = 0.05))
+```
+
+![](dating-methods_files/figure-html/hls-plot-1.png)
+
+``` r
+
 dating_knp(y, trim = 0.05)
 #> 
 #> ── dating_knp (n = 100, trim = 0.05, omit = TRUE, breaks = 2 ───────────────────
@@ -73,6 +82,13 @@ dating_knp(y, trim = 0.05)
 #>    series  bubble  origination  collapse   delta
 #>   series1       1           60        70  0.9178
 ```
+
+``` r
+
+autoplot(dating_knp(y, trim = 0.05))
+```
+
+![](dating-methods_files/figure-html/knp-plot-1.png)
 
 ``` r
 
@@ -86,6 +102,13 @@ dating_pdc(y, regimes = 3, trim = 0.05)
 
 ``` r
 
+autoplot(dating_pdc(y, regimes = 3, trim = 0.05))
+```
+
+![](dating-methods_files/figure-html/pdc-plot-1.png)
+
+``` r
+
 dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
 #> 
 #> ── dating_hlw (n = 100, trim = 0.1) ────────────────────────────────────────────
@@ -94,6 +117,13 @@ dating_hlw(y, trim = 0.1, nboot = 199, seed = 1)
 #>  model origination collapse recovery
 #>      4          39       60       70
 ```
+
+``` r
+
+autoplot(dating_hlw(y, trim = 0.1, nboot = 199, seed = 1))
+```
+
+![](dating-methods_files/figure-html/hlw-plot-1.png)
 
 On this draw,
 [`dating_hls()`](https://kvasilopoulos.github.io/exuber/reference/dating_hls.md)

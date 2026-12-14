@@ -32,11 +32,12 @@ with its
 result and fits every episode at once, with no manual loop. Neither
 method returns the `radf_obj` class, so
 [`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
-does not work with [`summary()`](https://rdrr.io/r/base/summary.html),
-[`tidy()`](https://generics.r-lib.org/reference/tidy.html) or
-[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-(see
+does not work with [`summary()`](https://rdrr.io/r/base/summary.html) or
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) (see
 [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)).
+Each method has its own
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+shown below.
 
 ## Detect, date, then estimate the root
 
@@ -55,6 +56,17 @@ We first detect and date the episode in the usual way:
 r <- radf(y, minw = 20)
 cv <- radf_mc_cv(length(y), minw = 20, nrep = 300, seed = 4)
 ds <- datestamp(r, cv = cv, min_duration = 3)
+summary(r, cv = cv)
+#> 
+#> ── Summary (minw = 20, lag = 0) ──────────────────── Monte Carlo (nrep = 300) ──
+#> 
+#> series1 :
+#> # A tibble: 3 × 5
+#>   stat  tstat   `90`    `95`  `99`
+#>   <fct> <dbl>  <dbl>   <dbl> <dbl>
+#> 1 adf    28.1 -0.404 -0.0903 0.545
+#> 2 sadf   28.1  0.983  1.22   1.89 
+#> 3 gsadf  28.1  1.59   1.82   2.51
 ds
 #> 
 #> ── Datestamp (min_duration = 3) ───────────────────────────────── Monte Carlo ──
@@ -63,6 +75,13 @@ ds
 #>   Start Peak End Duration   Signal Ongoing
 #> 1    63  100 100       38 positive    TRUE
 ```
+
+``` r
+
+autoplot(r, cv = cv)
+```
+
+![](root-inference_files/figure-html/detect-plot-1.png)
 
 Then we estimate the root over the detected episode. The default method
 takes the sub-sample directly, which we slice with the `Start` and `End`
@@ -98,6 +117,18 @@ here. `type = "cauchy"` assumes a fixed root that does not drift. A
 Cauchy distribution has much fatter tails than a normal one, so this
 interval is visibly wider even at the same nominal level.
 
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) on
+a single sub-sample draws the data against the explosive path that the
+estimated root implies, `y_1 * rho^(t-1)`. When the two lines stay
+close, an AR(1) with that root describes the episode well:
+
+``` r
+
+autoplot(rootstamp(y[ep$Start[1]:ep$End[1]]))
+```
+
+![](root-inference_files/figure-html/root-plot-1.png)
+
 ## Every episode at once
 
 When a
@@ -121,6 +152,18 @@ rootstamp(r, ds)
 #>   doubling_time_upper
 #> 1               18.53
 ```
+
+Its
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+shows the estimated root and its confidence interval for every episode,
+placed at the middle of the episode, with one panel per series:
+
+``` r
+
+autoplot(rootstamp(r, ds))
+```
+
+![](root-inference_files/figure-html/rootstamp-radf-obj-plot-1.png)
 
 Root inference on a very short episode is close to meaningless, because
 there are too few points to estimate an AR(1) coefficient precisely.

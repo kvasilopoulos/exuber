@@ -92,6 +92,48 @@ monitor(y, r_star = 0.5, boundary = "kurozumi")
 #>   series1    159         159     1.038
 ```
 
+Each monitor has an
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+method. It draws the monitored statistic against its boundary, with a
+dotted line at the end of the training window and a solid line at the
+alarm date. The plots below are in the same order as the printed
+results:
+
+``` r
+
+autoplot(monitor_lbi(y, r_star = 100))
+```
+
+![](monitoring_files/figure-html/monitors-plot-1.png)
+
+``` r
+
+autoplot(monitor_cusum(y, r_star = 0.5))
+```
+
+![](monitoring_files/figure-html/monitors-plot-2.png)
+
+``` r
+
+autoplot(monitor_quantile(y, tau = 0.5, nrep = 200, seed = 1))
+```
+
+![](monitoring_files/figure-html/monitors-plot-3.png)
+
+``` r
+
+autoplot(monitor(y, r_star = 0.5, nboot = 200, seed = 1))
+```
+
+![](monitoring_files/figure-html/monitors-plot-4.png)
+
+``` r
+
+autoplot(monitor(y, r_star = 0.5, boundary = "kurozumi"))
+```
+
+![](monitoring_files/figure-html/monitors-plot-5.png)
+
 [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)
 and
 [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
@@ -114,6 +156,20 @@ quantile_test(y, tau = 0.5, seed = 1)
 #>    series  tau  tstat    crit  delta  detected
 #>   series1  0.5  20.25  0.4884   0.64      TRUE
 ```
+
+``` r
+
+autoplot(lbi_test(y))
+```
+
+![](monitoring_files/figure-html/static-siblings-plot-1.png)
+
+``` r
+
+autoplot(quantile_test(y, tau = 0.5, seed = 1))
+```
+
+![](monitoring_files/figure-html/static-siblings-plot-2.png)
 
 Every monitor alarms within about 15 observations of the true bubble
 start (150), and none alarms before it. The timing of the alarm differs

@@ -127,14 +127,10 @@ print(res) # alarm should fire soon after t = 150
 #>   series1    155         155
 #> 
 autoplot(res)
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 
 # wCUSUM: exponentially up-weight later monitoring observations
 autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_segment()`).
 
 # }
 ```

@@ -180,16 +180,37 @@ unchanged:</p>
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_tt.html">radf_tt</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_tt_cv.html">radf_tt_cv</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">200</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Summary (minw = 20, lag = 0) ────────── Time-Transformed MC (nboot = 2000) ──</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; series1 :</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
+<span><span class="co">#&gt;   stat   tstat  `90`  `95`  `99`</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.997</span> 0.876  1.26  1.95</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   3.27  2.33   2.63  3.19</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  4.23  3.29   3.63  4.39</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; series1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
-<span><span class="co">#&gt; 1    21   38  89       68 negative   FALSE</span></span>
-<span><span class="co">#&gt; 2   148  148 150        2 positive   FALSE</span></span>
+<span><span class="co">#&gt; 1    94  103 113       19 positive   FALSE</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span></code></pre></div>
 <p><img src="radf-tt_files/figure-html/radf-tt-datestamp-1.png" class="r-plt" alt="" width="700"></p>
+<p>The test runs in transformed time, which is where its critical values
+hold. <code><a href="../reference/radf_tt.html">radf_tt()</a></code> reports each statistic at the last original
+observation the transformed sample has reached, and
+<code><a href="../reference/datestamp.html">datestamp()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> compare it with the
+boundary at the matching transformed position. The episode dates are
+therefore dates of the original series. The plot is empty before
+observation 94. The first half of this series is calm, so the time
+transform packs it into a few transformed positions, and the minimum
+window of 20 transformed observations fills only once the volatile
+second half begins. A calm stretch at the start of a sample delays the
+first date at which the test can report anything.</p>
 <p><code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code> explains which other
 exuber functions work with this pipeline and which do not.</p>
 </div>

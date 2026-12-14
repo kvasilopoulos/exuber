@@ -188,8 +188,7 @@ datestamp(res, cv = cv)
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    21   38  89       68 negative   FALSE
-#> 2   148  148 150        2 positive   FALSE
+#> 1    94  103 113       19 positive   FALSE
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4
 #>   id         adf  sadf gsadf
