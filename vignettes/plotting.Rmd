@@ -57,10 +57,12 @@ autoplot(est, cv)
 
 Only series that reject the null at the 5% level are drawn. The arguments of `autoplot()` itself control what is plotted:
 
-```{r autoplot-options, fig.height = 3}
+```{r autoplot-options, fig.height = 6}
 # Every series, whether or not it rejects
 autoplot(est, cv, nonrejected = TRUE)
+```
 
+```{r autoplot-subset, fig.height = 3.6}
 # A subset, by name or position; the SADF sequence instead of the BSADF one
 autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 ```
