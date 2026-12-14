@@ -30,6 +30,10 @@
 #' it does not work with \code{display = "series"}.
 #' @param ... Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
+#' @param labs A named list of plot labels, passed to \code{\link[ggplot2]{labs}}:
+#' \code{title}, \code{subtitle}, \code{caption}, \code{x}, \code{y} and so on.
+#' The default \code{NULL} adds none. Axis titles are hidden by
+#' \code{theme_exuber()} and appear only for the axes named here.
 #' @param include_negative Argument name is deprecated and substituted with `nonrejected`.
 #'
 #' @return A \link[ggplot2]{ggplot}
@@ -93,6 +97,13 @@
 #' series_names(rsim_data) <- LETTERS[1:5]
 #' autoplot(rsim_data)
 #'
+#' # Titles and axis labels
+#' autoplot(rsim_data, labs = list(
+#'   title = "Explosive episodes in the simulated series",
+#'   subtitle = "BSADF statistic against its 95% critical value",
+#'   x = "Date"
+#' ))
+#'
 #' # Change Theme options
 #' autoplot(rsim_data) +
 #'   theme(legend.position = "right")
@@ -108,6 +119,7 @@ autoplot.radf_obj <- function(
   shade_opt = shade(),
   trunc = TRUE,
   display = c("statistic", "series", "both"),
+  labs = NULL,
   include_negative = "DEPRECATED",
   ...
 ) {
@@ -238,6 +250,28 @@ autoplot.radf_obj <- function(
     gg <- gg + do.call(facet_wrap, c(list(~id, scales = scales), dots))
   } else {
     gg <- gg + ggtitle(series)
+  }
+  add_labs(gg, labs)
+}
+
+add_labs <- function(gg, labs) {
+  if (is.null(labs)) {
+    return(gg)
+  }
+  if (!is.list(labs) || is.null(names(labs)) || any(names(labs) == "")) {
+    stop_glue("`labs` must be a named list, such as list(title = \"...\", x = \"Date\").")
+  }
+  # theme_exuber() hides axis titles; show only the ones asked for
+  axes <- list(axis.title = element_text(colour = "#555a62", size = rel(0.85)))
+  if (is.null(labs$x)) {
+    axes$axis.title.x <- element_blank()
+  }
+  if (is.null(labs$y)) {
+    axes$axis.title.y <- element_blank()
+  }
+  gg <- gg + do.call(ggplot2::labs, labs)
+  if (any(c("x", "y") %in% names(labs))) {
+    gg <- gg + do.call(theme, axes)
   }
   gg
 }
@@ -761,6 +795,9 @@ theme_exuber <- function(
       panel.spacing = unit(1.5, "lines"),
       axis.ticks = element_blank(),
       axis.text = element_text(colour = "#555a62", size = rel(0.85)),
+      plot.title = element_text(colour = "#16181b", face = "bold"),
+      plot.subtitle = element_text(colour = "#555a62"),
+      plot.caption = element_text(colour = "#a3a8af", size = rel(0.75)),
       strip.text.x = element_text(
         face = "bold",
         colour = "#16181b",
@@ -795,6 +832,7 @@ theme_exuber <- function(
 #' when the evidence for explosiveness is strongest. It needs a
 #' \code{datestamp()} result with critical values, so it does not work with
 #' \code{option = "svadf"}.
+#' @inheritParams autoplot.radf_obj
 #' @param ... Further arguments for the episode layer: \code{col} (the
 #' colour of the episodes with a positive \code{Signal}, default red),
 #' \code{col_negative} (episodes with a negative \code{Signal}, default blue),
@@ -818,6 +856,13 @@ theme_exuber <- function(
 #' # Every series, including those with no episode
 #' autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))
 #'
+#' # Titles and labels; `alpha` names the heatmap legend
+#' autoplot(ds, style = "heatmap", labs = list(
+#'   title = "Dated explosive episodes",
+#'   caption = "95% Monte Carlo critical values",
+#'   alpha = "BSADF minus critical value"
+#' ))
+#'
 #' # One colour for rises and falls, and no peak marker
 #' autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)
 #' }
@@ -825,6 +870,7 @@ autoplot.ds_radf <- function(
   object,
   trunc = TRUE,
   style = c("range", "bar", "heatmap"),
+  labs = NULL,
   ...
 ) {
   stopifnot(is.logical(trunc))
@@ -849,7 +895,7 @@ autoplot.ds_radf <- function(
       legend.key.height = unit(5, "pt"),
       legend.key.width = unit(28, "pt")
     )
-  gg
+  add_labs(gg, labs)
 }
 
 geom_ds_segment <- function(

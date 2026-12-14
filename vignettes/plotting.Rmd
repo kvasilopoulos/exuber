@@ -116,6 +116,28 @@ autoplot(est, cv, select_series = "psy2") +
 
 Arguments that `autoplot()` does not recognize are passed on to `ggplot2::facet_wrap()`, so `scales = "free_y"`, `ncol` and `labeller` work directly. `?autoplot.radf_obj` has a labeller example that renames the facets.
 
+### Titles and labels
+
+The plots carry no title, subtitle, caption or axis titles by default. The `labs` argument adds them. It takes a named list, which is passed to `ggplot2::labs()`. `theme_exuber()` hides the axis titles, and `labs` shows only the axes it names:
+
+```{r autoplot-labs, fig.height = 3.4}
+autoplot(est, cv, select_series = "psy2", labs = list(
+  title = "An explosive episode in psy2",
+  subtitle = "BSADF statistic against its 95% critical value",
+  caption = "Monte Carlo critical values, 1000 replications",
+  x = "Observation"
+))
+```
+
+The same argument works for a `datestamp()` result. In the heatmap, `alpha` names the legend:
+
+```{r autoplot-ds-labs, fig.height = 2.6}
+autoplot(datestamp(est, cv), style = "heatmap", labs = list(
+  title = "Dated explosive episodes",
+  alpha = "BSADF minus critical value"
+))
+```
+
 ## Building your own plot
 
 When the default layout does not suit you, skip `autoplot()` and start from the table it is built on. `augment_join()` joins the full statistic sequences of a `radf_obj` with the critical-value sequences of a `radf_cv`. It returns one row per observation, series, statistic and significance level, which ggplot2 can use as it is:
@@ -163,5 +185,6 @@ distr %>%
 - For a quick look at which series are explosive and when, use `autoplot(est, cv)`. Add `nonrejected = TRUE` to include the series that do not reject.
 - To show the series itself with the episodes shaded, for a non-technical reader, use `autoplot(est, cv, display = "series")`, or `display = "both"` to keep the statistic underneath.
 - To show only the episodes of many series, use `autoplot(datestamp(est, cv))`. Add `style = "heatmap"` to show where within each episode the evidence is strongest.
+- For a figure in a paper or a report, add a title and axis labels with `labs = list(...)`.
 - For cosmetic changes, keep `autoplot()` and add ggplot2 layers, scales or a theme. Use `scale_exuber_manual()` to style the statistic and the critical value.
 - For a different layout altogether, build your own plot from `augment_join(est, cv)`.

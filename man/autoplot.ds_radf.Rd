@@ -4,7 +4,13 @@
 \alias{autoplot.ds_radf}
 \title{Plotting a \code{ds_radf} object}
 \usage{
-\method{autoplot}{ds_radf}(object, trunc = TRUE, style = c("range", "bar", "heatmap"), ...)
+\method{autoplot}{ds_radf}(
+  object,
+  trunc = TRUE,
+  style = c("range", "bar", "heatmap"),
+  labs = NULL,
+  ...
+)
 }
 \arguments{
 \item{object}{An object of class \code{ds_radf}. The output of \code{\link{datestamp}}}
@@ -20,6 +26,11 @@ strongly the further the statistic is above its critical value, so it shows
 when the evidence for explosiveness is strongest. It needs a
 \code{datestamp()} result with critical values, so it does not work with
 \code{option = "svadf"}.}
+
+\item{labs}{A named list of plot labels, passed to \code{\link[ggplot2]{labs}}:
+\code{title}, \code{subtitle}, \code{caption}, \code{x}, \code{y} and so on.
+The default \code{NULL} adds none. Axis titles are hidden by
+\code{theme_exuber()} and appear only for the axes named here.}
 
 \item{...}{Further arguments for the episode layer: \code{col} (the
 colour of the episodes with a positive \code{Signal}, default red),
@@ -51,6 +62,13 @@ autoplot(ds, style = "heatmap")
 
 # Every series, including those with no episode
 autoplot(datestamp(radf(sim_data_wdate), nonrejected = TRUE))
+
+# Titles and labels; `alpha` names the heatmap legend
+autoplot(ds, style = "heatmap", labs = list(
+  title = "Dated explosive episodes",
+  caption = "95\% Monte Carlo critical values",
+  alpha = "BSADF minus critical value"
+))
 
 # One colour for rises and falls, and no peak marker
 autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)

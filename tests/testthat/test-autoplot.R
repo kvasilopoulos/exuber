@@ -127,3 +127,15 @@ test_that("dates", {
   # pds <- radf_dta %>% datestamp() %>% autoplot()
   # expect_true(pds$data$Start %>% is.Date())
 })
+
+test_that("autoplot(labs) adds labels and none by default", {
+  p <- autoplot(radf_dta, mc, labs = list(title = "T", caption = "C", x = "Date"))
+  expect_equal(p$labels$title, "T")
+  expect_equal(p$labels$caption, "C")
+  expect_s3_class(p$theme$axis.title.y, "element_blank")
+  expect_null(autoplot(radf_dta, mc)$labels$caption)
+  ds <- datestamp(radf_dta, mc)
+  expect_equal(autoplot(ds, labs = list(subtitle = "S"))$labels$subtitle, "S")
+  expect_null(autoplot(ds)$labels$subtitle)
+  expect_error(autoplot(ds, labs = "T"), "named list")
+})

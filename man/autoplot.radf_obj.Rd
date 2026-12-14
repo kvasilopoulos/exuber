@@ -17,6 +17,7 @@
   shade_opt = shade(),
   trunc = TRUE,
   display = c("statistic", "series", "both"),
+  labs = NULL,
   include_negative = "DEPRECATED",
   ...
 )
@@ -69,6 +70,11 @@ one column per series. Every view shades the same dated episodes, and the
 series and statistic panels each get their own y scale. A panel from
 \code{\link{radf_sb_cv}} has no single series, so it allows only
 \code{"statistic"}.}
+
+\item{labs}{A named list of plot labels, passed to \code{\link[ggplot2]{labs}}:
+\code{title}, \code{subtitle}, \code{caption}, \code{x}, \code{y} and so on.
+The default \code{NULL} adds none. Axis titles are hidden by
+\code{theme_exuber()} and appear only for the axes named here.}
 
 \item{include_negative}{Argument name is deprecated and substituted with \code{nonrejected}.}
 
@@ -156,6 +162,13 @@ autoplot(rsim_data, labeller = labeller(id = custom_labels2))
 # Or change names before plotting
 series_names(rsim_data) <- LETTERS[1:5]
 autoplot(rsim_data)
+
+# Titles and axis labels
+autoplot(rsim_data, labs = list(
+  title = "Explosive episodes in the simulated series",
+  subtitle = "BSADF statistic against its 95\% critical value",
+  x = "Date"
+))
 
 # Change Theme options
 autoplot(rsim_data) +
