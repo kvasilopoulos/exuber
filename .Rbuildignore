@@ -39,3 +39,4 @@
 ^rv\.lock$
 ^rproject\.toml$
 ^\.Rprofile$
+^wiki$
