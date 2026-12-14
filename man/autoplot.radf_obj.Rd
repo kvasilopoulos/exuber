@@ -35,14 +35,15 @@
 )
 
 shade(
-  fill = "grey55",
-  fill_negative = fill,
+  fill = "#c93a1b",
+  fill_negative = "#3b5b92",
   fill_ongoing = NULL,
-  opacity = 0.3,
+  opacity = 0.1,
+  highlight = TRUE,
   ...
 )
 
-shade_exceedance(fill = "#C44E52", opacity = 0.35, ...)
+shade_exceedance(fill = "#c93a1b", opacity = 0.35, ...)
 }
 \arguments{
 \item{object}{An object of class \code{obj}.}
@@ -78,10 +79,12 @@ statistic instead, only within the dated episodes; it works with
 \item{...}{Further arguments passed to \code{ggplot2::facet_wrap} and \code{ggplot2::geom_rect} for \code{shade}.}
 
 \item{fill}{The shade color for the episodes with a positive \code{Signal}, an
-explosive rise (see \code{\link{datestamp}}).}
+explosive rise (see \code{\link{datestamp}}). The default is red.}
 
 \item{fill_negative}{The shade color for the episodes with a negative
-\code{Signal}, an explosive fall. A panel has no \code{Signal}, and all its
+\code{Signal}, an explosive fall. The default is blue, because the test
+statistic is the same for a series and its mirror image and the color is the
+only mark of the direction. A panel has no \code{Signal}, and all its
 episodes use \code{fill}.}
 
 \item{fill_ongoing}{The shade color for the episodes that are still running at
@@ -89,6 +92,12 @@ the end of the sample. When it is \code{NULL} (the default), those episodes
 take the color of their \code{Signal}.}
 
 \item{opacity}{The opacity of the shade color (alpha).}
+
+\item{highlight}{If TRUE (the default), \code{autoplot} also draws the
+statistic in the color of its episode wherever it is above the critical value
+inside a dated episode. The color switches at the crossing itself, found by
+linear interpolation between the two observations around it.
+\code{autoplot_series} ignores it.}
 }
 \value{
 A \link[ggplot2]{ggplot}

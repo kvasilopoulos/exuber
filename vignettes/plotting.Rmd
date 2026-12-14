@@ -65,7 +65,7 @@ autoplot(est, cv, nonrejected = TRUE)
 autoplot(est, cv, select_series = c("psy1", "evans"), option = "sadf")
 ```
 
-The shading of the explosive episodes is a `geom_rect()` layer. The `shade_opt` argument and the `shade()` helper control it, and `shade_opt = NULL` removes it:
+The shading of the explosive episodes is a `geom_rect()` layer. Inside each episode the statistic is also drawn in color wherever it is above the critical value. An explosive rise (a positive `Signal` in `datestamp()`) is red and an explosive fall is blue. The statistic is the same for a series and its mirror image, so the color is the only mark of the direction. The `shade_opt` argument and the `shade()` helper control both layers. `shade(highlight = FALSE)` keeps the bands and drops the colored statistic, and `shade_opt = NULL` removes both:
 
 ```{r autoplot-shade, fig.height = 3}
 autoplot(est, cv, select_series = "psy2",

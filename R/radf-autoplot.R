@@ -138,13 +138,15 @@ autoplot.radf_obj <- function(
     gg <- if (inherits(shade_opt, "exceedance_shade")) {
       gg + shade_opt(plot_wide, ds_data, min_duration)
     } else {
-      gg + shade_opt(ds_data, min_duration, is_sb(cv))
+      gg + shade_opt(ds_data, min_duration, is_sb(cv), plot_wide)
     }
   }
 
+  # One y scale for the statistic, so peaks compare across series; the series
+  # levels of autoplot_series() differ and keep free scales.
   if (length(series) > 1) {
     if (is.null(dots$scales)) {
-      gg <- gg + facet_wrap(~id, scales = "free", ...)
+      gg <- gg + facet_wrap(~id, scales = "free_x", ...)
     } else {
       gg <- gg + facet_wrap(~id, ...)
     }
@@ -229,26 +231,36 @@ autoplot_series.radf_obj <- function(
 #' @rdname autoplot.radf_obj
 #' @inheritParams datestamp
 #' @param fill The shade color for the episodes with a positive \code{Signal}, an
-#' explosive rise (see \code{\link{datestamp}}).
+#' explosive rise (see \code{\link{datestamp}}). The default is red.
 #' @param fill_negative The shade color for the episodes with a negative
-#' \code{Signal}, an explosive fall. A panel has no \code{Signal}, and all its
+#' \code{Signal}, an explosive fall. The default is blue, because the test
+#' statistic is the same for a series and its mirror image and the color is the
+#' only mark of the direction. A panel has no \code{Signal}, and all its
 #' episodes use \code{fill}.
 #' @param fill_ongoing The shade color for the episodes that are still running at
 #' the end of the sample. When it is \code{NULL} (the default), those episodes
 #' take the color of their \code{Signal}.
 #'
 #' @param opacity The opacity of the shade color (alpha).
+#' @param highlight If TRUE (the default), \code{autoplot} also draws the
+#' statistic in the color of its episode wherever it is above the critical value
+#' inside a dated episode. The color switches at the crossing itself, found by
+#' linear interpolation between the two observations around it.
+#' \code{autoplot_series} ignores it.
 #' @export
 shade <- function(
-  fill = "grey55",
-  fill_negative = fill, # "yellow2",
+  fill = "#c93a1b",
+  fill_negative = "#3b5b92",
   fill_ongoing = NULL,
-  opacity = 0.3,
+  opacity = 0.1,
+  highlight = TRUE,
   ...
 ) {
-  # "pink2"
-  function(ds_data, min_duration, is_panel) {
+  function(ds_data, min_duration, is_panel, plot_wide = NULL) {
     ds_data <- filter(ds_data, Duration >= min_duration)
+    hl <- if (highlight && !is.null(plot_wide)) {
+      stat_highlight(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing)
+    }
 
     if (is_panel) {
       ds_pos <- ds_data
@@ -300,17 +312,84 @@ shade <- function(
       any_ongoing <- x3 <- NULL
     }
 
-    list(
-      any_pos %NULL% x1,
-      any_neg %NULL% x2,
-      any_ongoing %NULL% x3
+    c(
+      list(
+        any_pos %NULL% x1,
+        any_neg %NULL% x2,
+        any_ongoing %NULL% x3
+      ),
+      hl
     )
   }
 }
 
+# The statistic inside each dated episode, kept only where it is at or above the
+# critical value, in the color of the episode. A crossing point is inserted
+# between every pair of observations where tstat - crit changes sign, so the
+# colored line starts and ends on the critical value rather than at the next
+# observation. One geom_line layer per color.
+stat_highlight <- function(plot_wide, ds_data, is_panel, fill, fill_negative, fill_ongoing) {
+  if (nrow(ds_data) == 0) {
+    return(NULL)
+  }
+  col <- if (is_panel) {
+    rep(fill, nrow(ds_data))
+  } else {
+    ifelse(ds_data$Signal == "negative", fill_negative, fill)
+  }
+  if (!is.null(fill_ongoing)) {
+    col[ds_data$Ongoing] <- fill_ongoing
+  }
+  is_date <- inherits(plot_wide$index, "Date")
+  pieces <- lapply(seq_len(nrow(ds_data)), function(i) {
+    g <- plot_wide[as.character(plot_wide$id) == as.character(ds_data$id[i]), ]
+    g <- g[!is.na(g$tstat) & !is.na(g$crit), ]
+    x <- as.numeric(g$index)
+    gap <- g$tstat - g$crit
+    k <- which(sign(gap[-1]) * sign(gap[-length(gap)]) < 0)
+    xc <- x[k] - gap[k] * (x[k + 1] - x[k]) / (gap[k + 1] - gap[k])
+    yc <- g$crit[k] + (xc - x[k]) * (g$crit[k + 1] - g$crit[k]) / (x[k + 1] - x[k])
+    xx <- c(x, xc)
+    yy <- c(g$tstat, yc)
+    above <- c(gap >= 0, rep(TRUE, length(k)))
+    o <- order(xx)
+    xx <- xx[o]
+    yy <- ifelse(above[o], yy[o], NA)
+    # from just after the last observation before Start, so the crossing that
+    # opens the episode is kept, to End, the first date back below
+    start <- as.numeric(ds_data$Start[i])
+    lower <- max(c(-Inf, x[x < start]))
+    keep <- xx > lower & xx <= as.numeric(ds_data$End[i])
+    if (!any(keep)) {
+      return(NULL)
+    }
+    data.frame(
+      id = ds_data$id[i],
+      index = if (is_date) as.Date(xx[keep], origin = "1970-01-01") else xx[keep],
+      value = yy[keep],
+      episode = i,
+      col = col[i]
+    )
+  })
+  hl <- do.call(rbind, pieces)
+  if (is.null(hl)) {
+    return(NULL)
+  }
+  lapply(split(hl, hl$col), function(d) {
+    geom_line(
+      data = d,
+      aes(index, value, group = episode),
+      inherit.aes = FALSE,
+      colour = d$col[1],
+      linewidth = 0.8,
+      na.rm = TRUE
+    )
+  })
+}
+
 #' @rdname autoplot.radf_obj
 #' @export
-shade_exceedance <- function(fill = "#C44E52", opacity = 0.35, ...) {
+shade_exceedance <- function(fill = "#c93a1b", opacity = 0.35, ...) {
   fn <- function(plot_wide, ds_data, min_duration) {
     ds_data <- filter(ds_data, Duration >= min_duration)
     # Fill only inside dated episodes, so that min_duration and the
@@ -587,9 +666,9 @@ autoplot_stat_bar <- function(stat, crit, detected = NULL, ylab = "statistic") {
 #'   scale_exuber_manual(color_values = c("black", "black")) +
 #'   theme_exuber(base_size = 9)
 scale_exuber_manual <- function(
-  color_values = c("red", "blue"),
-  linetype_values = c(2, 1),
-  linewidth_values = c(0.8, 0.7),
+  color_values = c("#66717e", "#16181b"),
+  linetype_values = c("22", "solid"),
+  linewidth_values = c(0.45, 0.55),
   size_values = "DEPRECATED"
 ) {
   deprecate_arg_warn(size_values, linewidth_values)
@@ -630,11 +709,15 @@ theme_exuber <- function(
     theme(
       legend.key = element_rect(fill = "white", colour = NA),
       panel.background = element_rect(fill = "white", colour = NA),
-      panel.border = element_rect(fill = NA, colour = "grey75"),
-      panel.grid = element_line(colour = "grey92"),
-      panel.grid.major = element_line(linetype = "dashed", linewidth = 0.7),
+      panel.border = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_line(colour = "#e9e7e1", linewidth = 0.35),
+      panel.spacing = unit(1.5, "lines"),
+      axis.ticks = element_blank(),
+      axis.text = element_text(colour = "#555a62", size = rel(0.85)),
       strip.text.x = element_text(
-        size = rel(1.5),
+        face = "bold",
+        colour = "#16181b",
         hjust = 0,
         vjust = 1,
         margin = margin(b = half_line)
@@ -654,8 +737,8 @@ theme_exuber <- function(
 #' @param object An object of class \code{ds_radf}. The output of \code{\link{datestamp}}
 #' @param trunc Whether to remove the period of the minimum window from the plot (default = TRUE).
 #' @param ... Further arguments passed to the segment layer: \code{col} (the
-#' colour of the episodes with a positive \code{Signal}, default "grey75"),
-#' \code{col_negative} (episodes with a negative \code{Signal}),
+#' colour of the episodes with a positive \code{Signal}, default red),
+#' \code{col_negative} (episodes with a negative \code{Signal}, default blue),
 #' \code{col_ongoing} (episodes still running at the end of the sample),
 #' \code{col_peak} (the colour of a marker at the \code{Peak} of each episode;
 #' \code{NULL}, the default, draws no marker, and a panel has no \code{Peak})
@@ -708,9 +791,9 @@ autoplot.ds_radf <- function(object, trunc = TRUE, ...) {
 geom_ds_segment <- function(
   object,
   trunc = TRUE,
-  col = "grey75",
+  col = "#c93a1b",
   linewidth = 3,
-  col_negative = col, # "yellow2",
+  col_negative = "#3b5b92",
   col_ongoing = NULL,
   col_peak = NULL
 ) {

@@ -11,12 +11,35 @@ test_that("basic", {
   # Blanchard
   blan <- radf_dta %>% autoplot(cv = mc, select_series = "blan")
   expect_equal(blan$labels$title, "blan")
-  expect_equal(blan$layers %>% length(), 2)
+  expect_equal(blan$layers %>% length(), 3) # line, shade, highlighted statistic
 
   # Dividends
   div <- radf_dta %>% autoplot(cv = mc, nonrejected = TRUE, select_series = "div")
   expect_equal(div$labels$title, "div")
   expect_equal(div$layers %>% length(), 1) # no geom_rect
+})
+
+highlight_layers <- function(p) {
+  Filter(function(l) inherits(l$geom, "GeomLine") && !is.null(l$data$episode), p$layers)
+}
+
+test_that("shade() draws the statistic in color above the critical value", {
+  p <- autoplot(radf_dta, cv = mc, select_series = "psy1")
+  hl <- highlight_layers(p)
+  expect_length(hl, 1)
+  expect_identical(hl[[1]]$aes_params$colour, "#c93a1b")
+  d <- hl[[1]]$data
+  cv_line <- p$data[p$data$tstat_crit == "crit", ]
+  crit <- approx(cv_line$index, cv_line$value, d$index)$y
+  expect_true(all(d$value >= crit - 1e-8, na.rm = TRUE))
+
+  # the mirror image has the same statistic and a negative Signal
+  mirrored <- radf(data.frame(psy1 = 2 * mean(dta$psy1) - dta$psy1))
+  pm <- autoplot(mirrored, cv = mc)
+  expect_identical(highlight_layers(pm)[[1]]$aes_params$colour, "#3b5b92")
+
+  p0 <- autoplot(radf_dta, cv = mc, select_series = "psy1", shade_opt = shade(highlight = FALSE))
+  expect_length(highlight_layers(p0), 0)
 })
 
 test_that("shade_exceedance fills only inside dated episodes", {

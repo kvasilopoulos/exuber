@@ -12,8 +12,8 @@
 \item{trunc}{Whether to remove the period of the minimum window from the plot (default = TRUE).}
 
 \item{...}{Further arguments passed to the segment layer: \code{col} (the
-colour of the episodes with a positive \code{Signal}, default "grey75"),
-\code{col_negative} (episodes with a negative \code{Signal}),
+colour of the episodes with a positive \code{Signal}, default red),
+\code{col_negative} (episodes with a negative \code{Signal}, default blue),
 \code{col_ongoing} (episodes still running at the end of the sample),
 \code{col_peak} (the colour of a marker at the \code{Peak} of each episode;
 \code{NULL}, the default, draws no marker, and a panel has no \code{Peak})
