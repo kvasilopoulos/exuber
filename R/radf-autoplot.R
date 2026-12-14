@@ -561,28 +561,45 @@ with_crossings <- function(plot_wide) {
 
 #' @rdname autoplot.radf_obj
 #' @export
-shade_exceedance <- function(fill = "#c93a1b", opacity = 0.8, ...) {
+shade_exceedance <- function(fill = "#c93a1b", fill_negative = "#3b5b92", opacity = 0.8, ...) {
   fn <- function(plot_wide, ds_data, min_duration) {
     ds_data <- filter(ds_data, Duration >= min_duration)
     plot_wide <- with_crossings(plot_wide)
+    # A panel has no Signal, and all its episodes are filled as rises.
+    negative <- if (is.null(ds_data$Signal)) {
+      logical(nrow(ds_data))
+    } else {
+      ds_data$Signal == "negative"
+    }
     # Fill only inside dated episodes, so that min_duration and the
     # rejection gate of datestamp() apply as they do for shade().
-    inside <- logical(nrow(plot_wide))
-    for (i in seq_len(nrow(ds_data))) {
-      inside <- inside |
-        (as.character(plot_wide$id) == as.character(ds_data$id[i]) &
-          plot_wide$index >= ds_data$Start[i] &
-          plot_wide$index <= ds_data$End[i])
+    inside <- function(rows) {
+      out <- logical(nrow(plot_wide))
+      for (i in rows) {
+        out <- out |
+          (as.character(plot_wide$id) == as.character(ds_data$id[i]) &
+            plot_wide$index >= ds_data$Start[i] &
+            plot_wide$index <= ds_data$End[i])
+      }
+      out
     }
-    plot_wide$top <- ifelse(inside, pmax(plot_wide$tstat, plot_wide$crit), plot_wide$crit)
-    geom_ribbon(
-      data = plot_wide,
-      aes(x = index, ymin = crit, ymax = top),
-      inherit.aes = FALSE,
-      fill = fill,
-      alpha = opacity,
-      na.rm = TRUE,
-      ...
+    ribbon <- function(rows, colour) {
+      d <- plot_wide
+      d$top <- ifelse(inside(rows), pmax(d$tstat, d$crit), d$crit)
+      geom_ribbon(
+        data = d,
+        aes(x = index, ymin = crit, ymax = top),
+        inherit.aes = FALSE,
+        fill = colour,
+        alpha = opacity,
+        na.rm = TRUE,
+        ...
+      )
+    }
+    # The rises come last, so the fill of a plot without falls is its last layer.
+    c(
+      if (any(negative)) list(ribbon(which(negative), fill_negative)),
+      list(ribbon(which(!negative), fill))
     )
   }
   structure(fn, class = c("exceedance_shade", "function"))

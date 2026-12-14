@@ -73,6 +73,22 @@ test_that("shade_exceedance fills only inside dated episodes", {
     autoplot(radf_dta, cv = mc, display = "series", shade_opt = shade_exceedance()),
     "display"
   )
+
+  # an explosive fall is filled with fill_negative, blue by default
+  mirrored <- radf(data.frame(psy1 = 2 * mean(dta$psy1) - dta$psy1))
+  pm <- autoplot(mirrored, cv = mc, shade_opt = shade_exceedance())
+  ribs <- Filter(function(l) inherits(l$geom, "GeomRibbon"), pm$layers)
+  fills <- unname(vapply(ribs, function(l) l$aes_params$fill, ""))
+  expect_identical(fills, c("#3b5b92", "#c93a1b"))
+  neg <- ribs[[1]]$data
+  expect_true(any(neg$top > neg$crit, na.rm = TRUE))
+  pos <- ribs[[2]]$data
+  expect_true(all(pos$top == pos$crit, na.rm = TRUE))
+  pg <- autoplot(mirrored, cv = mc, shade_opt = shade_exceedance(fill_negative = "orange"))
+  expect_identical(
+    Filter(function(l) inherits(l$geom, "GeomRibbon"), pg$layers)[[1]]$aes_params$fill,
+    "orange"
+  )
 })
 
 test_that("display draws the statistic, the series or both", {

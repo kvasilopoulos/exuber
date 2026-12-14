@@ -33,7 +33,12 @@ shade(
   ...
 )
 
-shade_exceedance(fill = "#c93a1b", opacity = 0.8, ...)
+shade_exceedance(
+  fill = "#c93a1b",
+  fill_negative = "#3b5b92",
+  opacity = 0.8,
+  ...
+)
 }
 \arguments{
 \item{object}{An object of class \code{obj}.}
