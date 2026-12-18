@@ -82,7 +82,15 @@ if (getRversion() >= "2.15.1") {
       "recovery",
       "rho",
       "rho_lower",
-      "rho_upper"
+      "rho_upper",
+      # autoplot() episode bands, highlights and datestamp styles; radf_tt() join key
+      "episode",
+      "from",
+      "gap",
+      "hi",
+      "lo",
+      "x",
+      "key_tt"
     )
   )
 }
