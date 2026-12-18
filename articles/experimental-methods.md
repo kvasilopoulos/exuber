@@ -34,12 +34,10 @@ regime, so the forward machinery run backwards dates both.
 
 # sim_ps1(): unit root -> explosive (40-60) -> collapse (61-70) -> recovery (71+)
 y <- sim_ps1(n = 100, seed = 2)
-res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1)
+res <- radf_recovery(y, minw = 15, nrep = 200, seed = 1, min_duration = psy_ds(y))
 res
 #> 
 #> ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────
-#> 
-#> ℹ With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section.
 #> 
 #>    series  f_c  f_r  detected  censored
 #>   series1   57   67      TRUE     FALSE
@@ -60,12 +58,16 @@ The estimate `f_c` (crisis onset, 57) falls just before the true
 collapse start (61). The estimate `f_r` (recovery, 67) falls after it,
 inside the collapse regime and before the true recovery date (70). The
 two dates come out in the right order by construction, because the
-down-crossing search only starts at the up-crossing. The disclosed gap
-is that `f_c` and the overall false-detection rate are exploratory until
-they are validated further (see the Caveats section of
+down-crossing search only starts at the up-crossing. A series is dated
+only when the GSADF statistic of the reversed series rejects, which
+keeps the false-detection rate under a random walk at the nominal level.
+The disclosed gap concerns `f_c`. With the default `min_duration = 0`,
+short runs of noise in the recovery segment make it late by 14
+observations on average in our checks. The minimum duration of Phillips,
+Shi & Yu, `psy_ds(y)` (5 periods here), brings that bias under two
+observations, which is why the call above sets it (see the Caveats
+section of
 [`?radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)).
-The ordering of the dates is reliable, but the calibration of false
-alarms is not yet.
 
 ## `datestamp(option = "svadf")`: theory not yet peer reviewed
 
@@ -118,11 +120,16 @@ autoplot(datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 
 ## Using them responsibly
 
-Both methods are worth using. The date ordering from
+Both methods are worth using.
 [`radf_recovery()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)
-and the point statistic from `datestamp(option = "svadf")` are reliable.
-Neither should be the only basis for a claim about false-alarm rates or
-exact calibration, though. When that matters, prefer
+dates only a series whose reversed GSADF test rejects, so its
+false-detection rate is at the nominal level, and with
+`min_duration = psy_ds(n)` its crisis origination date is close to
+unbiased in our checks. The point statistic of
+`datestamp(option = "svadf")` is reliable, but its thresholds rest on
+theory that has not been peer reviewed, so it should not be the only
+basis for a claim about false-alarm rates or exact calibration. When
+that matters, prefer
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
 or one of the peer-reviewed alternatives in

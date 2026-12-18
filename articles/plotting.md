@@ -161,7 +161,7 @@ it is its length in periods. `style = "bar"` draws plain bars.
 `style = "heatmap"` draws one cell per date, darker the further the
 statistic is above its critical value, which shows when within an
 episode the evidence for explosiveness is strongest.
-`style = "original"` keeps the plain grey bars of exuber 1.x:
+`style = "original"` keeps the plain gray bars of exuber 1.x:
 
 ``` r
 
@@ -286,8 +286,8 @@ result, `autoplot(ds, ...)` takes `trunc` and `labs` as above, and:
 
 | Argument | Values | Effect |
 |----|----|----|
-| `style` | `"range"` (default), `"bar"`, `"heatmap"`, `"original"` | Ranges with end caps, the peak and the length. Plain bars with the peak. One cell per date, darker where the statistic is further above its critical value. Or the grey bars of exuber 1.x |
-| `col`, `col_negative` | colors, red and blue by default (grey for `"original"`) | Episodes with a positive or a negative `Signal` |
+| `style` | `"range"` (default), `"bar"`, `"heatmap"`, `"original"` | Ranges with end caps, the peak and the length. Plain bars with the peak. One cell per date, darker where the statistic is further above its critical value. Or the gray bars of exuber 1.x |
+| `col`, `col_negative` | colors, red and blue by default (gray for `"original"`) | Episodes with a positive or a negative `Signal` |
 | `col_ongoing` | `NULL` (default) or a color | Episodes still running at the end of the sample. By default they keep the color of their `Signal` and end in an arrow |
 | `col_peak` | near-black (default), a color, or `NULL` | The marker at the `Peak` of each episode. `NULL` drops it. The heatmap and the original style have none |
 | `linewidth` | number | Thickness of the ranges and bars |

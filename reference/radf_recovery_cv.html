@@ -125,13 +125,9 @@ position, aligned in the same way as the <code>bsadf_cv</code> of
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> are not yet implemented for the class of
-this object. <code>recovery_cv</code> has no <code>tidy_radf_cv</code> method. The objects
-from <code><a href="radf_sign_cv.html">radf_sign_cv()</a></code> and <code><a href="radf_tt_cv.html">radf_tt_cv()</a></code> fall back to the method of
-<code>mc_cv</code>, but that fallback does not apply here, because this object has no
-<code>adf_cv</code> and <code>sadf_cv</code> fields. Inspect <code>cv$gsadf_cv</code> and
-<code>cv$bsadf_cv</code> directly. Calling <code>print(cv)</code> or <code>tidy(cv)</code>
-currently gives an error.</p>
+    <p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> show the GSADF critical values only,
+because the object has no <code>adf_cv</code> or <code>sadf_cv</code>. Inspect
+<code>cv$bsadf_cv</code> directly for the date-by-date boundary.</p>
     </div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>

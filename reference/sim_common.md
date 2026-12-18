@@ -195,7 +195,7 @@ x
 #> 99  52.02949 194.56735  81.09303 327.0415 204.41187
 #> 100 51.19496 192.96756  80.35920 324.1082 202.63747
 
-# Plot every observed series (grey) against the shared latent factor (red)
+# Plot every observed series (gray) against the shared latent factor (red)
 matplot(x, type = "l", col = "grey60", lty = 1, xlab = "t", ylab = "value",
   main = "sim_common(): observed series driven by one latent bubble factor")
 lines(attr(x, "factor"), col = "red", lwd = 2)

@@ -62,16 +62,9 @@ is aligned to `radf()$bsadf`.
 ## Note
 
 [`print()`](https://rdrr.io/r/base/print.html) and
-[`tidy()`](https://generics.r-lib.org/reference/tidy.html) are not yet
-implemented for the class of this object. `recovery_cv` has no
-`tidy_radf_cv` method. The objects from
-[`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
-and
-[`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
-fall back to the method of `mc_cv`, but that fallback does not apply
-here, because this object has no `adf_cv` and `sadf_cv` fields. Inspect
-`cv$gsadf_cv` and `cv$bsadf_cv` directly. Calling `print(cv)` or
-`tidy(cv)` currently gives an error.
+[`tidy()`](https://generics.r-lib.org/reference/tidy.html) show the
+GSADF critical values only, because the object has no `adf_cv` or
+`sadf_cv`. Inspect `cv$bsadf_cv` directly for the date-by-date boundary.
 
 ## Status
 

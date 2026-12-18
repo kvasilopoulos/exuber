@@ -109,7 +109,7 @@ by an independent Brownian motion. Both are simulated for every window,
 so no QR fits are needed and the boundary is cheap.
 
 With `boundary = "bootstrap"` the function applies Algorithm 1 of Wu,
-Shi & Wu (2025) to the whole path. It resamples the centred first
+Shi & Wu (2025) to the whole path. It resamples the centered first
 differences of the series with replacement, cumulates them into a null
 random walk and recomputes the QPWY or QPSY path on it, `nrep` times.
 The boundary is the quantile of the `nrep` path maxima. It follows the

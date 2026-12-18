@@ -2,107 +2,13 @@
 
 ## exuber 2.0.0
 
-#### Plotting
-
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  has new default colors. The statistic is near-black, the critical
-  value is a gray dashed line, and the dated episodes are shaded red for
-  an explosive rise and blue for an explosive fall. Inside each episode
-  the statistic is drawn in the same color wherever it is above the
-  critical value, and the color switches at the crossing itself. Before
-  this release a fall was shaded like a rise. The test statistic is the
-  same for a series and its mirror image, so the color is now the only
-  mark of the direction. `shade(highlight = FALSE)` drops the colored
-  statistic and keeps the bands.
-  [`scale_exuber_manual()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
-  and `shade(fill = , fill_negative = )` restore any other colors.
-  `shade(col = , col_negative = )` set the color of the statistic above
-  the critical value on its own, and follow `fill` and `fill_negative`
-  when they are not set.
-- The shaded band of each episode runs between the two points where the
-  statistic crosses its critical value, found by linear interpolation,
-  so it starts and ends where the colored statistic does. Before, it ran
-  from the first observation above the critical value to the first one
-  back below, up to a period past the crossing. The colored part of the
-  series in `display = "series"` and `"both"` uses the same edges. The
-  fill of
-  [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
-  meets the statistic at the same interpolated crossings, so it stays
-  between the two lines. Before, its edge ran straight from the critical
-  value at the last observation below to the statistic at the first one
-  above, and spilled outside them. An edge stays on its observation when
-  there is no crossing to find: at the start of the sample, or at the
-  end of an episode still running.
-- The facets of
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  share one y scale (`scales = "free_x"`), so the peaks of the statistic
-  compare across series. Pass `scales = "free"` for the earlier
-  behavior. Facets that show the series keep free scales, because the
-  levels of the series differ.
-- [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
-  draws horizontal gridlines only, as solid hairlines, with no panel
-  border or axis ticks and smaller bold facet titles.
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  of a
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  result colors rises red and falls blue.
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  gains a `display` argument. `display = "statistic"` (the default)
-  draws the test statistic against its critical value, as before.
-  `display = "series"` draws the series itself with its shaded episodes,
-  and `display = "both"` draws each series above its statistic on a
-  shared time axis. In the series panels the series is colored over each
-  episode, red for a rise and blue for a fall.
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  of a
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  result gains a `style` argument. `style = "range"` (the default) draws
-  each episode as a range with end caps, a marker at its peak and its
-  length in periods. `style = "bar"` draws plain bars, close to the
-  earlier plot. `style = "heatmap"` draws one cell per date inside an
-  episode, darker the further the statistic is above its critical value,
-  so it shows when the evidence is strongest. `style = "original"` draws
-  the plain grey bars of exuber 1.x on
-  [`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html).
-  For the heatmap,
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  now stores that distance in an `exceedance` attribute. An episode
-  still running at the end of the sample ends in an arrow, and with
-  `nonrejected = TRUE` a series without an episode keeps an empty row
-  that says so.
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  of a
-  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
-  or
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  result gains `labs`, a named list of labels passed to
-  [`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html),
-  such as `labs = list(title = "...", subtitle = "...", x = "Date")`. It
-  adds nothing by default.
-  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
-  hides axis titles, so an axis title appears only when `labs` names it.
-  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
-  now also sets the title in bold near-black and the subtitle and
-  caption in gray.
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  of
-  [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md),
-  [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md),
-  [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md),
-  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
-  and
-  [`ssu_test()`](https://kvasilopoulos.github.io/exuber/reference/ssu_test.md)
-  draws its vertical lines again: a dotted line at the end of the
-  training window and a solid line at the alarm date. They were mapped
-  to a linetype the plot had no value for, so ggplot2 dropped them.
-- [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
-  is deprecated in favor of `autoplot(display = "series")`. It still
-  works and gives a deprecation warning, because it shipped in 1.0.0.
-
-This release adds new methods from the `docs/` research programme. We
-checked each one against a published number, either by a formula-exact
-check, a table lookup or a direct Monte Carlo reproduction of a theorem
-in the source paper. `docs/README.md` records what was checked and how.
+This release adds tests, dating procedures and monitoring procedures
+from the recent literature on explosive time series. We checked each one
+against a published number, either by a formula-exact check, a table
+lookup or a direct Monte Carlo reproduction of a theorem in the source
+paper. The replication record on the package website
+(<https://exuber.kvasilopoulos.com/replication>) lists what was checked
+and how.
 
 #### Critical values
 
@@ -181,6 +87,46 @@ in the source paper. `docs/README.md` records what was checked and how.
   reviewed. This caveat is shown the first time the option is used in an
   R session and in the Caveats section of
   [`?datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md).
+- [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
+  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
+  and
+  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
+  now all compute `badf_cv` and `bsadf_cv`, a time-varying boundary, and
+  not only the three scalar critical values. The results of
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md),
+  [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md)
+  and
+  [`radf_sign_dm()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm.md)
+  therefore work with the full
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  pipeline, and no longer only with
+  [`summary()`](https://rdrr.io/r/base/summary.html) and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html). We found
+  the problem first in
+  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
+  after a user reported a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  crash on a
+  [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md)
+  result. That report led us to check all three functions of the
+  GLS-demeaned family, and the same fix applied to the other two. We
+  validated each function in three ways. The last row of `badf_cv` is
+  bit-identical to `adf_cv`, which is an exact identity. The empirical
+  false-alarm rate is at or below the nominal 5% (`radf_tt` 3.3%,
+  `radf_sign` 5.5%, `radf_sign_dm` 3.5%). The detection power on an
+  identical synthetic bubble is in the same range as the 16% of the
+  established
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  and
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+  baseline: `radf_tt` 18%, `radf_sign` 20% and `radf_sign_dm` 8%. The
+  lower power of `radf_sign_dm` is an expected property of the
+  sign-based tests, which pay for their invariance to
+  heteroskedasticity, and it is not a validation concern. See
+  [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md).
 
 #### Dating and root inference
 
@@ -261,12 +207,136 @@ in the source paper. `docs/README.md` records what was checked and how.
   small samples, and QPSY is badly oversized, with a false-alarm rate of
   20% to 47% at a nominal 5% in our checks. A caveat message at call
   time says so. `boundary = "bootstrap"` applies Algorithm 1 of the
-  paper to the whole path: it resamples the centred first differences,
+  paper to the whole path: it resamples the centered first differences,
   cumulates them and recomputes the QPWY or QPSY path, and it takes the
   quantile of the path maxima. It follows the finite-sample distribution
   of the statistic and brings the false-alarm rate back to about 5% in
   most of our checks, at the cost of one full statistic path for each
   replicate.
+
+#### Plotting
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  has new default colors. The statistic is near-black, the critical
+  value is a gray dashed line, and the dated episodes are shaded red for
+  an explosive rise and blue for an explosive fall. Inside each episode
+  the statistic is drawn in the same color wherever it is above the
+  critical value, and the color switches at the crossing itself. Before
+  this release a fall was shaded like a rise. The test statistic is the
+  same for a series and its mirror image, so the color is now the only
+  mark of the direction. `shade(highlight = FALSE)` drops the colored
+  statistic and keeps the bands.
+  [`scale_exuber_manual()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  and `shade(fill = , fill_negative = )` restore any other colors.
+  `shade(col = , col_negative = )` set the color of the statistic above
+  the critical value on its own, and follow `fill` and `fill_negative`
+  when they are not set.
+- [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+  is a new shading option for
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
+  Passed as `shade_opt = shade_exceedance()`, it fills the area between
+  the critical value and the statistic within each dated episode, in
+  place of the shaded bands of
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  It shows how far the statistic exceeds the critical value and not only
+  when. `min_duration` and the rejection gate apply as they do for
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  draws no critical value, so it stops with an error for this option. An
+  explosive rise is filled red and a fall blue (`fill`,
+  `fill_negative`), as in
+  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
+  The fill is the color of the statistic at `opacity = 0.8`. It reads as
+  the same red, and the statistic and the gridlines stay visible through
+  it.
+- The shaded band of each episode runs between the two points where the
+  statistic crosses its critical value, found by linear interpolation,
+  so it starts and ends where the colored statistic does. Before, it ran
+  from the first observation above the critical value to the first one
+  back below, up to a period past the crossing. The colored part of the
+  series in `display = "series"` and `"both"` uses the same edges. The
+  fill of
+  [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
+  meets the statistic at the same interpolated crossings, so it stays
+  between the two lines. Before, its edge ran straight from the critical
+  value at the last observation below to the statistic at the first one
+  above, and spilled outside them. An edge stays on its observation when
+  there is no crossing to find: at the start of the sample, or at the
+  end of an episode still running.
+- The facets of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  share one y scale (`scales = "free_x"`), so the peaks of the statistic
+  compare across series. Pass `scales = "free"` for the earlier
+  behavior. Facets that show the series keep free scales, because the
+  levels of the series differ.
+- [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  draws horizontal gridlines only, as solid hairlines, with no panel
+  border or axis ticks and smaller bold facet titles.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result colors rises red and falls blue.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  gains a `display` argument. `display = "statistic"` (the default)
+  draws the test statistic against its critical value, as before.
+  `display = "series"` draws the series itself with its shaded episodes,
+  and `display = "both"` draws each series above its statistic on a
+  shared time axis. In the series panels the series is colored over each
+  episode, red for a rise and blue for a fall.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gains a `style` argument. `style = "range"` (the default) draws
+  each episode as a range with end caps, a marker at its peak and its
+  length in periods. `style = "bar"` draws plain bars, close to the
+  earlier plot. `style = "heatmap"` draws one cell per date inside an
+  episode, darker the further the statistic is above its critical value,
+  so it shows when the evidence is strongest. `style = "original"` draws
+  the plain gray bars of exuber 1.x on
+  [`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html).
+  For the heatmap,
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  now stores that distance in an `exceedance` attribute. An episode
+  still running at the end of the sample ends in an arrow, and with
+  `nonrejected = TRUE` a series without an episode keeps an empty row
+  that says so.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gained `col_peak`, the color of the marker at the `Peak` of
+  each episode. The marker is drawn by default, and `col_peak = NULL`
+  removes it. A panel result has no `Peak`, so there is no marker there.
+  The help page now documents the arguments that `...` passes to the
+  bars (`col`, `col_negative`, `col_ongoing`, `col_peak` and
+  `linewidth`), where it used to say that `...` was not used.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of a
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  or
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  result gains `labs`, a named list of labels passed to
+  [`ggplot2::labs()`](https://ggplot2.tidyverse.org/reference/labs.html),
+  such as `labs = list(title = "...", subtitle = "...", x = "Date")`. It
+  adds nothing by default.
+  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  hides axis titles, so an axis title appears only when `labs` names it.
+  [`theme_exuber()`](https://kvasilopoulos.github.io/exuber/reference/scale_exuber_manual.md)
+  now also sets the title in bold near-black and the subtitle and
+  caption in gray.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  of
+  [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md),
+  [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md),
+  [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md),
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  and
+  [`ssu_test()`](https://kvasilopoulos.github.io/exuber/reference/ssu_test.md)
+  draws its vertical lines again: a dotted line at the end of the
+  training window and a solid line at the alarm date. They were mapped
+  to a linetype the plot had no value for, so ggplot2 dropped them.
+- [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  is deprecated in favor of `autoplot(display = "series")`. It still
+  works and gives a deprecation warning, because it shipped in 1.0.0.
 
 #### Naming
 
@@ -322,70 +392,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   remain as deprecated aliases that warn and forward to the new
   functions ([`.Deprecated()`](https://rdrr.io/r/base/Deprecated.html),
   see `?exuber-deprecated`).
-- [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
-  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
-  and
-  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
-  now all compute `badf_cv` and `bsadf_cv`, a time-varying boundary, and
-  not only the three scalar critical values. The results of
-  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md),
-  [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md)
-  and
-  [`radf_sign_dm()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm.md)
-  therefore work with the full
-  [`summary()`](https://rdrr.io/r/base/summary.html),
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
-  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  pipeline, and no longer only with
-  [`summary()`](https://rdrr.io/r/base/summary.html) and
-  [`tidy()`](https://generics.r-lib.org/reference/tidy.html). We found
-  the problem first in
-  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
-  after a user reported a
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  crash on a
-  [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md)
-  result. That report led us to check all three functions of the
-  GLS-demeaned family, and the same fix applied to the other two. We
-  validated each function in three ways. The last row of `badf_cv` is
-  bit-identical to `adf_cv`, which is an exact identity. The empirical
-  false-alarm rate is at or below the nominal 5% (`radf_tt` 3.3%,
-  `radf_sign` 5.5%, `radf_sign_dm` 3.5%). The detection power on an
-  identical synthetic bubble is in the same range as the 16% of the
-  established
-  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
-  and
-  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-  baseline: `radf_tt` 18%, `radf_sign` 20% and `radf_sign_dm` 8%. The
-  lower power of `radf_sign_dm` is an expected property of the
-  sign-based tests, which pay for their invariance to
-  heteroskedasticity, and it is not a validation concern. See
-  [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md).
-- [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  and
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  on a
-  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
-  result report dates of the original series.
-  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
-  computes its statistic on a time-deformed series, and its `badf` and
-  `bsadf` were indexed by position in that deformed sample but read
-  against the original dates. When volatility rises during the sample,
-  the deformation packs the calm part into a few positions, so episodes
-  appeared too early and could carry the wrong `Signal`: on
-  `sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))`, with a bubble
-  at 80–110, the dates were 21–89 with a negative signal.
-  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
-  now reports each statistic at the last original observation the
-  deformed sample has reached, and
-  [`augment_join()`](https://kvasilopoulos.github.io/exuber/reference/augment_join.md)
-  reads the boundary of
-  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
-  at the matching deformed position, so the same series dates the bubble
-  at 94–113 with a positive signal. The scalar `adf`, `sadf` and `gsadf`
-  are unchanged. The paths are `NA` until the deformed sample fills the
-  minimum window.
 
 #### Performance
 
@@ -499,35 +505,6 @@ in the source paper. `docs/README.md` records what was checked and how.
 
 #### Other
 
-- [`shade_exceedance()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md)
-  is a new shading option for
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
-  Passed as `shade_opt = shade_exceedance()`, it fills the area between
-  the critical value and the statistic within each dated episode, in
-  place of the shaded bands of
-  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
-  It shows how far the statistic exceeds the critical value and not only
-  when. `min_duration` and the rejection gate apply as they do for
-  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
-  [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
-  draws no critical value, so it stops with an error for this option. An
-  explosive rise is filled red and a fall blue (`fill`,
-  `fill_negative`), as in
-  [`shade()`](https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.md).
-  The fill is the color of the statistic at `opacity = 0.8`. It reads as
-  the same red, and the statistic and the gridlines stay visible through
-  it.
-
-- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  of a
-  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  result gained `col_peak`, the colour of the marker at the `Peak` of
-  each episode. The marker is drawn by default, and `col_peak = NULL`
-  removes it. A panel result has no `Peak`, so there is no marker there.
-  The help page now documents the arguments that `...` passes to the
-  bars (`col`, `col_negative`, `col_ongoing`, `col_peak` and
-  `linewidth`), where it used to say that `...` was not used.
-
 - [`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
   gives a confidence interval and a doubling time for the explosive
   root, using S3 dispatch. The default method fits a single sub-sample,
@@ -536,7 +513,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   episode at once. It consolidates three separate functions,
   `explosive_root()`, `root_ci()` and `root_ci_datestamp()`, before
   release.
-
 - Every
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and [`augment()`](https://generics.r-lib.org/reference/augment.html)
@@ -547,7 +523,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   and so on). The pkgdown reference index is reorganized into
   subsections for each function, so that each function is listed next to
   the methods that consume its output.
-
 - [`sim_vol_break()`](https://kvasilopoulos.github.io/exuber/reference/sim_vol_break.md)
   is new. It generates i.i.d. Gaussian innovations whose standard
   deviation shifts permanently at a chosen break fraction. This is the
@@ -563,7 +538,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   [`sim_ps1()`](https://kvasilopoulos.github.io/exuber/reference/sim_ps1.md)
   now accept any positive scalar, as documented, so a fixed explosive
   root can be set directly (`c = 0.04, alpha = 0`).
-
 - Examples and vignettes now demonstrate each method on the data
   generating process it targets and no longer use `sim_data` throughout.
   The volatility-robust tests
@@ -598,6 +572,30 @@ in the source paper. `docs/README.md` records what was checked and how.
 #### Bug fixes
 
 - [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  and
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  on a
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  result report dates of the original series.
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  computes its statistic on a time-deformed series, and its `badf` and
+  `bsadf` were indexed by position in that deformed sample but read
+  against the original dates. When volatility rises during the sample,
+  the deformation packs the calm part into a few positions, so episodes
+  appeared too early and could carry the wrong `Signal`: on
+  `sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))`, with a bubble
+  at 80–110, the dates were 21–89 with a negative signal.
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
+  now reports each statistic at the last original observation the
+  deformed sample has reached, and
+  [`augment_join()`](https://kvasilopoulos.github.io/exuber/reference/augment_join.md)
+  reads the boundary of
+  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
+  at the matching deformed position, so the same series dates the bubble
+  at 94–113 with a positive signal. The scalar `adf`, `sadf` and `gsadf`
+  are unchanged. The paths are `NA` until the deformed sample fills the
+  minimum window.
+- [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
   with a panel `cv` from
   [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   took its dates from the `cv` and not from the
@@ -611,7 +609,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   drew them at 1970 on a date axis. The dates now come from the
   [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
   result, as they already did for a single series.
-
 - [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
   [`augment()`](https://generics.r-lib.org/reference/augment.html) and
@@ -621,7 +618,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   in
   [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   (also fixed in this release), so it over-padded by two rows.
-
 - The panel critical values from
   [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   and
@@ -637,7 +633,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   empirical size is now 6%, 5% and 2.5% for 2, 5 and 10 series. A
   regression test pins the identity that a panel of identical copies has
   the same bootstrap distribution as the single series.
-
 - [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   and
   [`radf_sb_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
@@ -650,7 +645,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   fixed (`initmat[j, (lag + 1):1]`), and `bsadf_panel_cv` and
   `gsadf_panel_cv` now have the documented `nr - minw - lag` rows for
   every lag. A regression test pins the row count across `lag = 0:2`.
-
 - The `sig_lvl` argument of
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -673,7 +667,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   and
   [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   now pass their own `sig_lvl` to it.
-
 - [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
   and everything built on it failed with `subscript out of bounds` on a
   named numeric vector, for example a
@@ -682,17 +675,14 @@ in the source paper. `docs/README.md` records what was checked and how.
   [`radf_common()`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md)
   passes to it. The names leaked into the internal bookkeeping of NA
   edges.
-
 - The range check for the default `cv` said that the store covers
   `n <= 5000`. It covers `n <= 4000` and `lag <= 4`, and the message now
   says so before the function tries the network.
-
 - The `seed` argument of
   [`sim_psy1()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy1.md)
   now also covers a generator passed lazily to `e` or `coef_noise`, for
   example `sim_psy1(n, seed = 1, e = sim_vol_break(n - 1))`. Before,
   those arguments were evaluated before the seed was set.
-
 - The `Signal` column of
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
   reported every one-period episode as `"positive"`. It compared the
@@ -702,7 +692,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   explosive fall is reported as `"negative"`. Longer episodes are
   affected only when the move from that last observation reverses the
   sign of the move from `Start`.
-
 - `datestamp(option = "sadf")`, `autoplot(option = "sadf")` and
   `autoplot2(option = "sadf")` chose which series to date by the GSADF
   test. A series that rejected under SADF alone was left out, and a
@@ -714,7 +703,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   `option = "sadf"` now stops with the same error as
   [`diagnostics()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md).
   Before, it fell back to the panel GSADF without saying so.
-
 - The `dummy` attribute of
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
   ignored `min_duration`. It marked every period above the critical
@@ -722,7 +710,6 @@ in the source paper. `docs/README.md` records what was checked and how.
   table. It now marks exactly the periods of the episodes in the table.
   A series that rejects the null but has no episode long enough keeps
   its column, which is then all zeros.
-
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   of a
@@ -733,50 +720,42 @@ in the source paper. `docs/README.md` records what was checked and how.
   a table with the usual columns and no rows, and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   draws an empty plot.
-
 - [`tidy()`](https://generics.r-lib.org/reference/tidy.html) of
   [`diagnostics()`](https://kvasilopoulos.github.io/exuber/reference/diagnostics.md)
   with a panel `cv` from
   [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   returned a table with no rows, because a panel result stores no series
   names. It now returns one row with `series = "panel"`.
-
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   of a
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
   result with a panel `cv` failed with `object 'Signal' not found`. The
   panel table has no `Signal` column, and the plotting code filtered on
   it anyway. It now draws the panel episodes.
-
 - `shade(fill_ongoing = ...)` and
   `autoplot(<ds_radf>, col_ongoing = ...)` dropped the split between
   positive and negative episodes. Every finished episode was drawn
   twice, once with `fill` and once with `fill_negative`. Each finished
-  episode is now drawn once, in the colour of its `Signal`.
-
+  episode is now drawn once, in the color of its `Signal`.
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
   [`autoplot2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
   returned an empty plot when `select_series` named only series that do
   not reject the null. They now stop with an error that suggests
   `nonrejected = TRUE`.
-
 - `psy_ds(n, rule = 2)` rounded the share `delta * log(n) / n` to the
   nearest integer, so it returned 0 for every `n` and imposed no minimum
   duration. It now returns the share without rounding. Rule 1 is
   unchanged and is still the value to pass to `min_duration`.
-
 - [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
   of a `ts` without a start date, such as `ts(x)`, used the years 1, 2,
   3, … as a `Date` index. It now keeps the plain index 1, 2, 3, …, as
   for a numeric vector.
-
 - [`print()`](https://rdrr.io/r/base/print.html) of
   [`summary()`](https://rdrr.io/r/base/summary.html) with Monte Carlo
-  critical values labelled the number of replications `nboot`. It now
+  critical values labeled the number of replications `nboot`. It now
   says `nrep`, as [`print()`](https://rdrr.io/r/base/print.html) of the
   critical values does.
-
 - `datestamp(nonrejected = TRUE)` and `autoplot(nonrejected = TRUE)`
   reported and shaded episodes for series that do not reject the null
   hypothesis. Such a series gives no evidence of explosive behaviour

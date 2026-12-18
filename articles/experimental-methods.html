@@ -123,12 +123,10 @@ dates both.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># sim_ps1(): unit root -&gt; explosive (40-60) -&gt; collapse (61-70) -&gt; recovery (71+)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_ps1.html">sim_ps1</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_recovery.html">radf_recovery</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">15</span>, nrep <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_recovery.html">radf_recovery</a></span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">15</span>, nrep <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span>, min_duration <span class="op">=</span> <span class="fu"><a href="../reference/psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── radf_recovery (n = 100, minw = 15, level = 95%) ─────────────────────────────</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">ℹ</span> With min_duration = 0, f_c follows the literal crossing rule and is biased late by short noise runs; min_duration = psy_ds(n) removes most of the bias. See ?radf_recovery, Caveats section.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  f_c  f_r  detected  censored</span></span>
 <span><span class="co">#&gt;   series1   57   67      TRUE     FALSE</span></span></code></pre></div>
@@ -142,11 +140,15 @@ the true collapse start (61). The estimate <code>f_r</code> (recovery,
 67) falls after it, inside the collapse regime and before the true
 recovery date (70). The two dates come out in the right order by
 construction, because the down-crossing search only starts at the
-up-crossing. The disclosed gap is that <code>f_c</code> and the overall
-false-detection rate are exploratory until they are validated further
-(see the Caveats section of <code><a href="../reference/radf_recovery.html">?radf_recovery</a></code>). The ordering
-of the dates is reliable, but the calibration of false alarms is not
-yet.</p>
+up-crossing. A series is dated only when the GSADF statistic of the
+reversed series rejects, which keeps the false-detection rate under a
+random walk at the nominal level. The disclosed gap concerns
+<code>f_c</code>. With the default <code>min_duration = 0</code>, short
+runs of noise in the recovery segment make it late by 14 observations on
+average in our checks. The minimum duration of Phillips, Shi &amp; Yu,
+<code>psy_ds(y)</code> (5 periods here), brings that bias under two
+observations, which is why the call above sets it (see the Caveats
+section of <code><a href="../reference/radf_recovery.html">?radf_recovery</a></code>).</p>
 </div>
 <div class="section level2">
 <h2 id="datestampoption-svadf-theory-not-yet-peer-reviewed">
@@ -191,11 +193,14 @@ collapse dates, while <code>evans</code>, <code>div</code> and
 <div class="section level2">
 <h2 id="using-them-responsibly">Using them responsibly<a class="anchor" aria-label="anchor" href="#using-them-responsibly"></a>
 </h2>
-<p>Both methods are worth using. The date ordering from
-<code><a href="../reference/radf_recovery.html">radf_recovery()</a></code> and the point statistic from
-<code>datestamp(option = "svadf")</code> are reliable. Neither should be
-the only basis for a claim about false-alarm rates or exact calibration,
-though. When that matters, prefer <code><a href="../reference/radf.html">radf()</a></code> and
+<p>Both methods are worth using. <code><a href="../reference/radf_recovery.html">radf_recovery()</a></code> dates only
+a series whose reversed GSADF test rejects, so its false-detection rate
+is at the nominal level, and with <code>min_duration = psy_ds(n)</code>
+its crisis origination date is close to unbiased in our checks. The
+point statistic of <code>datestamp(option = "svadf")</code> is reliable,
+but its thresholds rest on theory that has not been peer reviewed, so it
+should not be the only basis for a claim about false-alarm rates or
+exact calibration. When that matters, prefer <code><a href="../reference/radf.html">radf()</a></code> and
 <code><a href="../reference/datestamp.html">datestamp()</a></code>, or one of the peer-reviewed alternatives in
 <code><a href="../articles/alternative-tests.html">vignette("alternative-tests")</a></code> and
 <code><a href="../articles/dating-methods.html">vignette("dating-methods")</a></code>. Treat these two methods as a

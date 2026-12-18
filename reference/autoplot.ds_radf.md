@@ -44,10 +44,10 @@ autoplot(
   when the evidence for explosiveness is strongest. It needs a
   [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
   result with critical values, so it does not work with
-  `option = "svadf"`. `"original"` is the plot of exuber 1.x: plain grey
+  `option = "svadf"`. `"original"` is the plot of exuber 1.x: plain gray
   bars on
   [`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html),
-  the same grey for rises and falls, with no peak, length or arrow.
+  the same gray for rises and falls, with no peak, length or arrow.
   `col`, `col_negative` and `col_peak` still apply.
 
 - labs:
@@ -61,11 +61,11 @@ autoplot(
 
 - ...:
 
-  Further arguments for the episode layer: `col` (the colour of the
+  Further arguments for the episode layer: `col` (the color of the
   episodes with a positive `Signal`, default red), `col_negative`
   (episodes with a negative `Signal`, default blue), `col_ongoing`
   (episodes still running at the end of the sample; by default they keep
-  the colour of their `Signal`), `col_peak` (the colour of the marker at
+  the color of their `Signal`), `col_peak` (the color of the marker at
   the `Peak` of each episode; `NULL` draws no marker, and a panel has no
   `Peak`) and `linewidth` (the thickness of the bars).
 
@@ -103,7 +103,7 @@ autoplot(ds, style = "heatmap", labs = list(
 ))
 
 
-# One colour for rises and falls, and no peak marker
+# One color for rises and falls, and no peak marker
 autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)
 
 # }

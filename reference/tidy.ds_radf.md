@@ -19,6 +19,15 @@ tidy(x, ...)
 
   Further arguments passed to methods. Not used.
 
+## Value
+
+A
+[`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
+with one row for each dated episode and the columns `id`, `Start`,
+`Peak`, `End`, `Duration`, `Signal` and `Ongoing`. A panel result has no
+`Peak` or `Signal`. With no episodes the table has these columns and no
+rows.
+
 ## Examples
 
 ``` r

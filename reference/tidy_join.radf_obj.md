@@ -26,6 +26,14 @@ tidy_join(x, y = NULL, ...)
 
   Further arguments passed to methods. Not used.
 
+## Value
+
+A
+[`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
+in long format, with one row for each series, statistic and significance
+level, holding the test statistic and its critical value. With panel
+critical values it holds the panel statistic.
+
 ## Details
 
 `tidy_join` also calls `augment_join` when `cv` is of class `sb_cv`.
