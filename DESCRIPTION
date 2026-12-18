@@ -24,7 +24,9 @@ Description: Testing for and dating periods of explosive
     dynamics (exuberance) in time series using the univariate and panel
     recursive unit root tests proposed by Phillips et al. (2015)
     <doi:10.1111/iere.12132> and Pavlidis et al. (2016)
-    <doi:10.1007/s11146-015-9531-2>. The recursive least-squares
+    <doi:10.1007/s11146-015-9531-2>. It also provides
+    heteroskedasticity-robust variants of these tests, alternative dating
+    procedures and real-time monitoring procedures. The recursive least-squares
     algorithm uses the matrix inversion lemma, so no matrix has to be
     inverted at each step, which makes the tests much faster to compute.
     The package also simulates a variety of periodically collapsing
