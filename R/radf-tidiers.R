@@ -354,6 +354,10 @@ tidy_join <- function(x, y, ...) {
 #'
 #' @details `tidy_join` also calls `augment_join` when `cv` is of class `sb_cv`.
 #'
+#' @return A [tibble::tibble()] in long format, with one row for each series,
+#'   statistic and significance level, holding the test statistic and its
+#'   critical value. With panel critical values it holds the panel statistic.
+#'
 #' @examples
 #' \donttest{
 #' rsim_data <- radf(sim_data, minw = 20)

@@ -14,6 +14,11 @@ critical value.}
 
 \item{...}{Further arguments passed to methods. Not used.}
 }
+\value{
+A \code{\link[tibble:tibble]{tibble::tibble()}} in long format, with one row for each series,
+statistic and significance level, holding the test statistic and its
+critical value. With panel critical values it holds the panel statistic.
+}
 \description{
 Tidy or augment and then join objects of class \code{radf_obj} and \code{radf_cv}. The
 \code{radf_cv} is the object of reference. For example, if you provide panel critical

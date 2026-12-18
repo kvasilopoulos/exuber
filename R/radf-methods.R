@@ -734,6 +734,11 @@ print.ds_radf <- function(x, ...) {
 #' @param x An object of class `ds_radf`.
 #' @param ... Further arguments passed to methods. Not used.
 #'
+#' @return A [tibble::tibble()] with one row for each dated episode and the
+#'   columns `id`, `Start`, `Peak`, `End`, `Duration`, `Signal` and `Ongoing`.
+#'   A panel result has no `Peak` or `Signal`. With no episodes the table has
+#'   these columns and no rows.
+#'
 #' @importFrom tibble as_tibble
 #' @importFrom dplyr bind_rows
 #' @importFrom rlang !!!

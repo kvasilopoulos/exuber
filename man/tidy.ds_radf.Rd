@@ -11,6 +11,12 @@
 
 \item{...}{Further arguments passed to methods. Not used.}
 }
+\value{
+A \code{\link[tibble:tibble]{tibble::tibble()}} with one row for each dated episode and the
+columns \code{id}, \code{Start}, \code{Peak}, \code{End}, \code{Duration}, \code{Signal} and \code{Ongoing}.
+A panel result has no \code{Peak} or \code{Signal}. With no episodes the table has
+these columns and no rows.
+}
 \description{
 Summarizes information about \code{ds_radf} object.
 }
