@@ -66,9 +66,11 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
         for (j in 1:nc) {
           boot_res <- resmat[boot_index, j]
           dboot_res <- boot_res - mean(boot_res)
+          # The estimated intercept stays out of the DGP: it would add a
+          # drift to the bootstrap levels, and the null is a driftless unit root.
           dy_boot <- c(
             initmat[j, (lag + 1):1],
-            stats::filter(coefmat[j, 1] + dboot_res, coefmat[j, -1], "rec", init = initmat[j, ])
+            stats::filter(dboot_res, coefmat[j, -1], "rec", init = initmat[j, ])
           )
           y_boot <- cumsum(c(y[1, j], dy_boot))
           yxmat_boot <- unroot(x = y_boot, lag)
