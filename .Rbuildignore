@@ -40,3 +40,4 @@
 ^rproject\.toml$
 ^\.Rprofile$
 ^wiki$
+^knowledge$
