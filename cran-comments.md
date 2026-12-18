@@ -11,9 +11,7 @@ exuber 2.0.0 is a major release. It adds new tests, dating procedures and monito
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-win-builder (R-devel) reports "Possibly misspelled words in DESCRIPTION: heteroskedasticity". The word is spelled correctly. It is the standard econometric term for a variance that changes over time.
+0 errors | 0 warnings | 0 notes
 
 The local Windows run also reports "non-standard things in the check directory: 'NULL'". This is an empty directory that the check process itself creates on this machine, and it does not appear on GitHub Actions, R-hub or win-builder.
 
