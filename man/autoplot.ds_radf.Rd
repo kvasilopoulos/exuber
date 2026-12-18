@@ -26,7 +26,7 @@ strongly the further the statistic is above its critical value, so it shows
 when the evidence for explosiveness is strongest. It needs a
 \code{datestamp()} result with critical values, so it does not work with
 \code{option = "svadf"}. \code{"original"} is the plot of exuber 1.x: plain
-grey bars on \code{theme_bw()}, the same grey for rises and falls, with no
+gray bars on \code{theme_bw()}, the same gray for rises and falls, with no
 peak, length or arrow. \code{col}, \code{col_negative} and \code{col_peak}
 still apply.}
 
@@ -36,11 +36,11 @@ The default \code{NULL} adds none. Axis titles are hidden by
 \code{theme_exuber()} and appear only for the axes named here.}
 
 \item{...}{Further arguments for the episode layer: \code{col} (the
-colour of the episodes with a positive \code{Signal}, default red),
+color of the episodes with a positive \code{Signal}, default red),
 \code{col_negative} (episodes with a negative \code{Signal}, default blue),
 \code{col_ongoing} (episodes still running at the end of the sample; by
-default they keep the colour of their \code{Signal}), \code{col_peak} (the
-colour of the marker at the \code{Peak} of each episode; \code{NULL} draws no
+default they keep the color of their \code{Signal}), \code{col_peak} (the
+color of the marker at the \code{Peak} of each episode; \code{NULL} draws no
 marker, and a panel has no \code{Peak}) and \code{linewidth} (the thickness
 of the bars).}
 }
@@ -74,7 +74,7 @@ autoplot(ds, style = "heatmap", labs = list(
   alpha = "BSADF minus critical value"
 ))
 
-# One colour for rises and falls, and no peak marker
+# One color for rises and falls, and no peak marker
 autoplot(ds, col = "black", col_negative = "black", col_peak = NULL)
 }
 }

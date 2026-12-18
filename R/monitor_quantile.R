@@ -176,7 +176,7 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' boundary is cheap.
 #'
 #' With \code{boundary = "bootstrap"} the function applies Algorithm 1 of Wu, Shi &
-#' Wu (2025) to the whole path. It resamples the centred first differences of the
+#' Wu (2025) to the whole path. It resamples the centered first differences of the
 #' series with replacement, cumulates them into a null random walk and recomputes
 #' the QPWY or QPSY path on it, \code{nrep} times. The boundary is the quantile of
 #' the \code{nrep} path maxima. It follows the finite-sample distribution of the

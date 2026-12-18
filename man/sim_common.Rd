@@ -59,7 +59,7 @@ vector.
 x <- sim_common(n_series = 5, n = 100, seed = 123)
 x
 
-# Plot every observed series (grey) against the shared latent factor (red)
+# Plot every observed series (gray) against the shared latent factor (red)
 matplot(x, type = "l", col = "grey60", lty = 1, xlab = "t", ylab = "value",
   main = "sim_common(): observed series driven by one latent bubble factor")
 lines(attr(x, "factor"), col = "red", lwd = 2)
