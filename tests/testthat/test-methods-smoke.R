@@ -41,6 +41,9 @@ test_that("every standalone class has a print() method that names its function",
   # the radf_obj family prints through print.radf_obj
   expect_output(print(radf_dta), "radf [(]minw")
   expect_output(print(mc), "Monte Carlo")
+  rcv <- radf_recovery_cv(50, minw = 10, nrep = 10, seed = 1)
+  expect_output(print(rcv), "reverse")
+  expect_named(tidy(rcv), c("sig", "gsadf"))
   expect_output(print(diagnostics(radf_dta, cv = mc)), "Diagnostics")
   expect_output(print(summary(radf_dta, cv = mc)), "Summary")
   expect_output(print(datestamp(radf_dta, cv = mc)), "Datestamp")

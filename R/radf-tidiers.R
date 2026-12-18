@@ -127,6 +127,16 @@ tidy_radf_cv.mc_cv <- function(x, format = c("wide", "long"), ...) {
   tbl_cv
 }
 
+# radf_recovery_cv() has only the GSADF critical values of the reversed series
+#' @export
+tidy_radf_cv.recovery_cv <- function(x, format = c("wide", "long"), ...) {
+  sig <- factor(sub("%$", "", names(x$gsadf_cv)))
+  if (format == "long") {
+    return(tibble(stat = factor("gsadf"), sig = sig, crit = unname(x$gsadf_cv)))
+  }
+  tibble(sig = sig, gsadf = unname(x$gsadf_cv))
+}
+
 #' @export
 tidy_radf_cv.wb_cv <- function(x, format = c("wide", "long"), ...) {
   tbl_cv <- x %>%

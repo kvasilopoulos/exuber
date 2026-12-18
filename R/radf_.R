@@ -172,7 +172,7 @@ print.radf_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 
 #' @export
 print.radf_cv <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
-  iter_char <- if (is_mc(x)) "nrep" else "nboot"
+  iter_char <- if (is_mc(x) || inherits(x, "recovery_cv")) "nrep" else "nboot"
   lag_str <- if (is_sb(x)) paste0(", lag = ", get_lag(x)) else ""
   cat_line()
   cat_rule(

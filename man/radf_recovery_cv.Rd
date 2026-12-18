@@ -44,13 +44,9 @@ endogeneity that has no analogue in the forward regression (see the Details of
 \code{\link{radf_recovery}}).
 }
 \note{
-\code{print()} and \code{tidy()} are not yet implemented for the class of
-this object. \code{recovery_cv} has no \code{tidy_radf_cv} method. The objects
-from \code{radf_sign_cv()} and \code{radf_tt_cv()} fall back to the method of
-\code{mc_cv}, but that fallback does not apply here, because this object has no
-\code{adf_cv} and \code{sadf_cv} fields. Inspect \code{cv$gsadf_cv} and
-\code{cv$bsadf_cv} directly. Calling \code{print(cv)} or \code{tidy(cv)}
-currently gives an error.
+\code{print()} and \code{tidy()} show the GSADF critical values only,
+because the object has no \code{adf_cv} or \code{sadf_cv}. Inspect
+\code{cv$bsadf_cv} directly for the date-by-date boundary.
 }
 \section{Status}{
 
