@@ -633,6 +633,21 @@ and how.
   empirical size is now 6%, 5% and 2.5% for 2, 5 and 10 series. A
   regression test pins the identity that a panel of identical copies has
   the same bootstrap distribution as the single series.
+- The bootstrap data of
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  and
+  [`radf_sb_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  no longer include the intercept of the sieve regression. Each
+  bootstrap path added the estimated intercept to its first differences,
+  so a series with a trend produced bootstrap paths with the same drift.
+  The null of the test is a unit root without drift, and a drift moves
+  the panel GSADF distribution to the right: for three random walks of
+  length 80 with a drift of 5 per period, the 95% critical value was
+  2.92 where the driftless panel gives 0.58. The intercept is still
+  estimated, so the lag coefficients and residuals are unchanged, but it
+  no longer enters the bootstrap process. A regression test checks that
+  adding a linear trend to the data leaves the bootstrap distribution
+  essentially unchanged.
 - [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
   and
   [`radf_sb_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)

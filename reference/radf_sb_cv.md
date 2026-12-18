@@ -132,9 +132,9 @@ tidy(sb)
 #> # A tibble: 3 × 3
 #>   id    sig   gsadf_panel
 #>   <fct> <fct>       <dbl>
-#> 1 panel 90          0.342
-#> 2 panel 95          0.486
-#> 3 panel 99          0.770
+#> 1 panel 90          0.180
+#> 2 panel 95          0.259
+#> 3 panel 99          0.621
 
 summary(rsim_data, cv = sb)
 #> 
@@ -144,7 +144,7 @@ summary(rsim_data, cv = sb)
 #> # A tibble: 1 × 5
 #>   stat        tstat  `90`  `95`  `99`
 #>   <fct>       <dbl> <dbl> <dbl> <dbl>
-#> 1 gsadf_panel  1.89 0.342 0.486 0.770
+#> 1 gsadf_panel  1.89 0.180 0.259 0.621
 #> 
 
 autoplot(rsim_data, cv = sb)
