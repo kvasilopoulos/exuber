@@ -10,6 +10,46 @@ namespace exubercore {
 
 using namespace arma;
 
+namespace {
+
+// Inverse of the small symmetric positive-definite matrix a (n x n, both
+// triangles filled) through its Cholesky factor, written into g. Plain loops
+// keep LAPACK out of radf(): the simulation loops call radf() from several
+// threads at once, and not every LAPACK build is safe for that (vcpkg's
+// OpenBLAS on Windows reported well-conditioned matrices as singular).
+void inv_spd(const std::vector<double>& a, int n, std::vector<double>& g) {
+  std::vector<double> l(n * n, 0.0);  // lower Cholesky factor
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j <= i; ++j) {
+      double s = a[i * n + j];
+      for (int k = 0; k < j; ++k) s -= l[i * n + k] * l[j * n + k];
+      if (i == j) {
+        if (!(s > 0)) throw std::runtime_error("radf(): X'X is singular or not positive definite");
+        l[i * n + i] = std::sqrt(s);
+      } else {
+        l[i * n + j] = s / l[j * n + j];
+      }
+    }
+  }
+  std::vector<double> m(n * n, 0.0);  // L^-1, by forward substitution
+  for (int c = 0; c < n; ++c) {
+    for (int i = c; i < n; ++i) {
+      double s = i == c ? 1.0 : 0.0;
+      for (int k = c; k < i; ++k) s -= l[i * n + k] * m[k * n + c];
+      m[i * n + c] = s / l[i * n + i];
+    }
+  }
+  for (int a2 = 0; a2 < n; ++a2) {  // (X'X)^-1 = L^-T L^-1
+    for (int c = 0; c < n; ++c) {
+      double s = 0;
+      for (int k = std::max(a2, c); k < n; ++k) s += m[k * n + a2] * m[k * n + c];
+      g[a2 * n + c] = s;
+    }
+  }
+}
+
+}  // namespace
+
 arma::vec radf(const arma::mat& yxmat, int min_win, int lag) {
   if (lag < 0) {
     throw std::invalid_argument("lag must be non-negative");
@@ -86,9 +126,7 @@ arma::vec radf(const arma::mat& yxmat, int min_win, int lag) {
         yty += ye * ye;
         const int T = start + i - j;
         if (i == j) {
-          const arma::mat ginv = arma::inv_sympd(arma::mat(xtx.data(), nc, nc));
-          for (int a = 0; a < nc; ++a)
-            for (int c = 0; c < nc; ++c) g[a * nc + c] = ginv(a, c);
+          inv_spd(xtx, nc, g);
         } else {
           // Sherman-Morrison rank-1 update of (X'X)^-1 for the new row.
           double denom = 1.0;
@@ -213,9 +251,7 @@ arma::vec radf_nested(const arma::mat& yxmat, const arma::ivec& minw, int n_min,
         const int T = e - j + 1;
         if (T < mmin) continue;
         if (T == mmin) {
-          const arma::mat ginv = arma::inv_sympd(arma::mat(xtx.data(), nc, nc));
-          for (int a = 0; a < nc; ++a)
-            for (int c = 0; c < nc; ++c) g[a * nc + c] = ginv(a, c);
+          inv_spd(xtx, nc, g);
         } else {
           // Sherman-Morrison rank-1 update of (X'X)^-1, as radf() does.
           double denom = 1.0;
