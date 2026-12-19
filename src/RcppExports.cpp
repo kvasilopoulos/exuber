@@ -38,6 +38,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// radf_gls_cpp
+arma::vec radf_gls_cpp(const arma::vec& y, int min_win);
+RcppExport SEXP _exuber_radf_gls_cpp(SEXP ySEXP, SEXP min_winSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_gls_cpp(y, min_win));
+    return rcpp_result_gen;
+END_RCPP
+}
 // radf_mc_cpp
 arma::mat radf_mc_cpp(int n, int min_win, int nrep, int lag, double seed, int nthreads);
 RcppExport SEXP _exuber_radf_mc_cpp(SEXP nSEXP, SEXP min_winSEXP, SEXP nrepSEXP, SEXP lagSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
@@ -108,14 +120,32 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// radf_gls_mc_cpp
+arma::mat radf_gls_mc_cpp(int n, int min_win, int nrep, int transform, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_gls_mc_cpp(SEXP nSEXP, SEXP min_winSEXP, SEXP nrepSEXP, SEXP transformSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nrep(nrepSEXP);
+    Rcpp::traits::input_parameter< int >::type transform(transformSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_gls_mc_cpp(n, min_win, nrep, transform, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_exuber_rls_gsadf", (DL_FUNC) &_exuber_rls_gsadf, 3},
     {"_exuber_rls_nested", (DL_FUNC) &_exuber_rls_nested, 4},
+    {"_exuber_radf_gls_cpp", (DL_FUNC) &_exuber_radf_gls_cpp, 2},
     {"_exuber_radf_mc_cpp", (DL_FUNC) &_exuber_radf_mc_cpp, 6},
     {"_exuber_radf_wb_cpp", (DL_FUNC) &_exuber_radf_wb_cpp, 6},
     {"_exuber_radf_wb_ps_cpp", (DL_FUNC) &_exuber_radf_wb_ps_cpp, 9},
     {"_exuber_radf_sb_cpp", (DL_FUNC) &_exuber_radf_sb_cpp, 9},
+    {"_exuber_radf_gls_mc_cpp", (DL_FUNC) &_exuber_radf_gls_mc_cpp, 6},
     {NULL, NULL, 0}
 };
 

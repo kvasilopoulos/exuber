@@ -9,6 +9,10 @@ rls_nested <- function(yxmat, minw, n_min, lag = 0L) {
     .Call(`_exuber_rls_nested`, yxmat, minw, n_min, lag)
 }
 
+radf_gls_cpp <- function(y, min_win) {
+    .Call(`_exuber_radf_gls_cpp`, y, min_win)
+}
+
 radf_mc_cpp <- function(n, min_win, nrep, lag, seed, nthreads) {
     .Call(`_exuber_radf_mc_cpp`, n, min_win, nrep, lag, seed, nthreads)
 }
@@ -23,5 +27,9 @@ radf_wb_ps_cpp <- function(y, phi, eps, tb, min_win, lag, nboot, seed, nthreads)
 
 radf_sb_cpp <- function(y, res, coef, init, min_win, lag, nboot, seed, nthreads) {
     .Call(`_exuber_radf_sb_cpp`, y, res, coef, init, min_win, lag, nboot, seed, nthreads)
+}
+
+radf_gls_mc_cpp <- function(n, min_win, nrep, transform, seed, nthreads) {
+    .Call(`_exuber_radf_gls_mc_cpp`, n, min_win, nrep, transform, seed, nthreads)
 }
 

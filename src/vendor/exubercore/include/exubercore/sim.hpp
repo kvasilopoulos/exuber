@@ -68,4 +68,17 @@ arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coe
                   const arma::mat& init, int min_win, int lag, int nboot,
                   std::uint64_t seed, int nthreads = 1);
 
+// Monte Carlo of radf_gls() under the null of a driftless random walk
+// y_t = sum_{s <= t} e_s, e_s ~ N(0, 1), t = 1..n. transform says what
+// radf_gls() receives:
+//   0  y itself (the time-transformed test, radf_tt_cv() in exuber);
+//   1  the cumulated signs C_t = sum_{s=2}^t sign(dy_s), C_1 = 0
+//      (radf_sign_cv());
+//   2  the recursively demeaned signs of Harvey, Leybourne & Zu (2020),
+//      sum_{s=2}^t (sign(dy_s) - C_s / (s - 1)) (radf_sign_dm_cv()).
+// Returns 2*(n - min_win) + 3 rows (the layout of radf_gls()) and nrep
+// columns.
+arma::mat radf_gls_mc(int n, int min_win, int nrep, int transform, std::uint64_t seed,
+                      int nthreads = 1);
+
 } // namespace exubercore

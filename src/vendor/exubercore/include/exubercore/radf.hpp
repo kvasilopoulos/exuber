@@ -49,4 +49,24 @@ arma::vec radf(const arma::mat& yxmat, int min_win, int lag = 0);
 // is too small to fit the regression.
 arma::vec radf_nested(const arma::mat& yxmat, const arma::ivec& minw, int n_min, int lag = 0);
 
+// The recursive Dickey-Fuller statistics without an intercept, on a levels
+// series y of length n, demeaned by its first observation (the GLS
+// demeaning of Whitehouse 2019). This is the statistic of the
+// time-transformed test of Kurozumi, Skrobotov & Tsarev (2024, eq. 9) and,
+// applied to a cumulated sign series, of the sign-based tests of Harvey,
+// Leybourne & Zu (2020). The window (a, b] regresses dy_t on y_{t-1} for
+// t = a..b with no constant, and its sums come from differences of prefix
+// sums, so the whole (a, b) triangle costs O(n^2).
+//
+// Windows hold at least min_win observations. A window whose t-statistic is
+// not finite (a flat stretch makes sum y_{t-1}^2 zero) is skipped: its badf
+// entry is NaN, and a bsadf entry with no valid window is -Inf.
+//
+// Returns a vector of length 2*total + 3 in the layout of radf(), where
+// total = n - min_win: badf, adf, sadf, gsadf, bsadf. Here bsadf is the
+// supremum over all window starts, so it needs no cummax step.
+//
+// Throws std::invalid_argument unless 2 <= min_win < n - 1.
+arma::vec radf_gls(const arma::vec& y, int min_win);
+
 } // namespace exubercore

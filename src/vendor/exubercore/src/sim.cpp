@@ -263,4 +263,34 @@ arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coe
   return out;
 }
 
+arma::mat radf_gls_mc(int n, int min_win, int nrep, int transform, std::uint64_t seed,
+                      int nthreads) {
+  check_reps(nrep);
+  if (transform < 0 || transform > 2) throw std::invalid_argument("transform must be 0, 1 or 2");
+  if (min_win < 2 || min_win >= n - 1) {
+    throw std::invalid_argument("min_win must be at least 2 and smaller than n - 1");
+  }
+  arma::mat out(2 * (n - min_win) + 3, nrep);
+  parallel_for(nrep, nthreads, [&](int i) {
+    Rng rng(seed, static_cast<std::uint64_t>(i));
+    arma::vec y(n);
+    double level = 0.0;
+    for (int t = 0; t < n; ++t) y(t) = level += rng.normal();
+    if (transform > 0) {
+      arma::vec c(n);
+      c(0) = 0.0;
+      double signs = 0.0;
+      for (int t = 1; t < n; ++t) {
+        const double d = y(t) - y(t - 1);
+        const double s = (d > 0) - (d < 0);
+        signs += s;
+        c(t) = c(t - 1) + (transform == 1 ? s : s - signs / t);
+      }
+      y = c;
+    }
+    out.col(i) = radf_gls(y, min_win);
+  });
+  return out;
+}
+
 }  // namespace exubercore
