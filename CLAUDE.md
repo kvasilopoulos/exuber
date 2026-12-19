@@ -479,9 +479,12 @@ documentation block to the helper and not to the exported function.
   `ps$cx[hi+1] - ps$cx[lo+1]`. Reuse this pattern, or these functions
   themselves, before you write a new loop over windows by hand.
 - `gls_dfstat_grid(y, minw)` in `R/radf_tt.R` computes the full `(r1, r2)` grid
-  of no-intercept recursive-DF t-statistics, vectorized with `outer()` over
-  prefix sums. It is the template for anything that needs the entire
-  double-recursive grid and not a single-recursion path.
+  of no-intercept recursive-DF t-statistics from prefix sums. Since
+  2026-12-19 it wraps exubercore's `radf_gls()`, and `gls_mc_cv()` runs its
+  Monte Carlo in C++ (`radf_gls_mc()`). A new statistic that needs the whole
+  double-recursive grid and a Monte Carlo of it at large n belongs in
+  exubercore too: the R version built n x n matrices per replication and
+  took minutes at n = 800.
 - `psy_minw(n)` and `psy_ds(n)` compute `floor((0.01 + 1.8/sqrt(n)) * n)` and
   `round(delta * log(n))`. Reuse these `log(n)`-based conventions and do not
   invent new rules for the minimum window or the minimum duration. They have
