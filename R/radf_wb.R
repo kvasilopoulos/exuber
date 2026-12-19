@@ -16,10 +16,17 @@ adf_res <- function(x, adflag = 0, type = c("fixed", "aic", "bic")) {
 # with e*_t = w_t e_l, w_t ~ N(0,1) and e_l drawn with replacement from all
 # the residuals of the full-sample null fit, initial values from the data.
 # The series has tb observations when tb is given, else as many as y.
-radf_wb_dgp_ps <- function(y, adflag = 0, type = "fixed", tb = NULL) {
-  result <- adf_res(y, adflag = adflag, type)
-  phi <- result$beta[-1]
-  eps <- result$res
+# fit is adf_res() on the data. It uses no random numbers and is the same for
+# every bootstrap path, so radf_wb_ps() computes it once per series.
+radf_wb_dgp_ps <- function(
+  y,
+  adflag = 0,
+  type = "fixed",
+  tb = NULL,
+  fit = adf_res(y, adflag = adflag, type)
+) {
+  phi <- fit$beta[-1]
+  eps <- fit$res
   p <- length(phi) # the fitted lag: adflag, or the one aic/bic selected
 
   dy <- diff(y)
@@ -120,6 +127,7 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
   with_backend({
     p <- progressor(steps = nboot * nc)
     for (j in 1:nc) {
+      fit <- adf_res(y[, j, drop = TRUE], adflag = adflag, type)
       results <- foreach(
         i = 1:nboot,
         .options.future = list(
@@ -130,7 +138,7 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
       ) %dofuture%
         {
           p()
-          ystar <- radf_wb_dgp_ps(y[, j, drop = TRUE], adflag, tb = tb, type = type)
+          ystar <- radf_wb_dgp_ps(y[, j, drop = TRUE], adflag, tb = tb, fit = fit)
           yxmat <- unroot(ystar, lag = adflag)
           rls_gsadf(yxmat, min_win = minw, lag = adflag)
         }
