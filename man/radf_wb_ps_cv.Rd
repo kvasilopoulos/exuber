@@ -68,11 +68,22 @@ SADF and GSADF distributions.
 \description{
 \code{radf_wb_ps_cv} generates critical values for the recursive unit root
 tests with the wild bootstrap of Phillips & Shi (2020). The scheme fits a null
-AR model and resamples its residuals, and it is asymptotically robust to
-non-stationary volatility. \code{radf_wb_ps_distr} computes the distribution.
-In contrast to the non-parametric multiplier bootstrap of Harvey et al. (2016)
-in \code{\link{radf_wb_cv}}, this version supports a training-window boundary
-(\code{tb}), which is what \code{\link{monitor}} uses it for.
+AR model to the whole sample and builds each bootstrap series from its
+residuals, each drawn at a random date and multiplied by a standard normal
+draw. \code{radf_wb_ps_distr} computes the distribution. Unlike the
+multiplier bootstrap of Harvey et al. (2016) in \code{\link{radf_wb_cv}},
+this version supports a training-window boundary (\code{tb}), which is what
+\code{\link{monitor}} uses it for.
+}
+\details{
+Because the residuals are drawn at random dates, the bootstrap shocks have
+the same variance in every period, and the critical values do not adapt to
+volatility that shifts during the sample. When volatility rises, the tests
+reject too often. In a sample of 200 observations of a random walk whose
+volatility triples half-way through, the SADF test at the 5\% level rejected
+35\% of the time with these critical values and 8\% with those of
+\code{\link{radf_wb_cv}}. Use \code{\link{radf_wb_cv}} when volatility may
+shift.
 }
 \examples{
 \donttest{
