@@ -121,36 +121,32 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
   badf_crit <- bsadf_crit <-
     array(NA, dim = c(pointer, nboot, nc), dimnames = list(NULL, NULL, snames))
 
-  do_par <- getOption("exuber.parallel")
-
   set_rng(seed)
-  with_backend({
-    p <- progressor(steps = nboot * nc)
-    for (j in 1:nc) {
-      fit <- adf_res(y[, j, drop = TRUE], adflag = adflag, type)
-      results <- foreach(
-        i = 1:nboot,
-        .options.future = list(
-          seed = TRUE,
-          globals = structure(TRUE, add = c("rls_gsadf", "unroot", "radf_wb_dgp_ps"))
-        ),
-        .inorder = FALSE
-      ) %dofuture%
-        {
-          p()
-          ystar <- radf_wb_dgp_ps(y[, j, drop = TRUE], adflag, tb = tb, fit = fit)
-          yxmat <- unroot(ystar, lag = adflag)
-          rls_gsadf(yxmat, min_win = minw, lag = adflag)
-        }
-      results <- do.call(cbind, results)
-      adf_crit[, j] <- results[pointer + 1, ]
-      sadf_crit[, j] <- results[pointer + 2, ]
-      gsadf_crit[, j] <- results[pointer + 3, ]
+  nthreads <- sim_threads()
+  for (j in 1:nc) {
+    # The null fit uses no random numbers, so it is made once per series.
+    # exubercore::radf_wb_ps() then runs the bootstrap of eq. 19, the same
+    # process as radf_wb_dgp_ps().
+    yj <- y[, j, drop = TRUE]
+    fit <- adf_res(yj, adflag = adflag, type)
+    results <- radf_wb_ps_cpp(
+      yj,
+      unname(fit$beta[-1]),
+      unname(fit$res),
+      tb %||% 0L,
+      minw,
+      adflag,
+      nboot,
+      sim_seed(),
+      nthreads
+    )
+    adf_crit[, j] <- results[pointer + 1, ]
+    sadf_crit[, j] <- results[pointer + 2, ]
+    gsadf_crit[, j] <- results[pointer + 3, ]
 
-      badf_crit[,, j] <- results[1:pointer, ]
-      bsadf_crit[,, j] <- results[-c(1:(pointer + 3)), ]
-    }
-  })
+    badf_crit[,, j] <- results[1:pointer, ]
+    bsadf_crit[,, j] <- results[-c(1:(pointer + 3)), ]
+  }
 
   list(
     adf = adf_crit,
@@ -168,7 +164,7 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
       lag = adflag,
       iter = nboot,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     )
 }
 
@@ -211,9 +207,6 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
 #' bootstrap, \code{\link{radf_mc_cv}} for Monte Carlo critical values and
 #' \code{\link{radf_sb_cv}} for sieve bootstrap critical values.
 #'
-#' @importFrom foreach foreach
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 #' @importFrom stats quantile rnorm
 #' @family critical values
 #' @export
@@ -377,36 +370,27 @@ radf_wb_hlst <- function(data, minw, nboot, dist_rad = FALSE, dist_skew = FALSE,
   badf_crit <- bsadf_crit <-
     array(NA, dim = c(pointer, nboot, nc), dimnames = list(NULL, NULL, snames))
 
-  do_par <- getOption("exuber.parallel")
-
+  # exubercore::radf_wb() runs the process of radf_wb_dgp_hlst(): multipliers
+  # that are N(0, 1) (0), Rademacher (1) or Hafner's skewed ones (2).
+  dist <- if (dist_skew) {
+    2L
+  } else if (dist_rad) {
+    1L
+  } else {
+    0L
+  }
   set_rng(seed)
-  with_backend({
-    p <- progressor(steps = nboot * nc)
-    for (j in 1:nc) {
-      results <- foreach(
-        i = 1:nboot,
-        .options.future = list(
-          seed = TRUE,
-          globals = structure(TRUE, add = c("rls_gsadf", "unroot", "radf_wb_dgp_hlst"))
-        ),
-        .inorder = FALSE
-      ) %dofuture%
-        {
-          p()
-          ystar <- radf_wb_dgp_hlst(y[, j], dist_rad, dist_skew)
-          yxmat <- unroot(ystar)
-          rls_gsadf(yxmat, min_win = minw)
-        }
-      results <- do.call(cbind, results)
+  nthreads <- sim_threads()
+  for (j in 1:nc) {
+    results <- radf_wb_cpp(y[, j], minw, nboot, dist, sim_seed(), nthreads)
 
-      adf_crit[, j] <- results[pointer + 1, ]
-      sadf_crit[, j] <- results[pointer + 2, ]
-      gsadf_crit[, j] <- results[pointer + 3, ]
+    adf_crit[, j] <- results[pointer + 1, ]
+    sadf_crit[, j] <- results[pointer + 2, ]
+    gsadf_crit[, j] <- results[pointer + 3, ]
 
-      badf_crit[,, j] <- results[1:pointer, ]
-      bsadf_crit[,, j] <- results[-c(1:(pointer + 3)), ]
-    }
-  })
+    badf_crit[,, j] <- results[1:pointer, ]
+    bsadf_crit[,, j] <- results[-c(1:(pointer + 3)), ]
+  }
 
   list(
     adf = adf_crit,
@@ -423,7 +407,7 @@ radf_wb_hlst <- function(data, minw, nboot, dist_rad = FALSE, dist_skew = FALSE,
       minw = minw,
       iter = nboot,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     )
 }
 
@@ -472,9 +456,6 @@ radf_wb_hlst <- function(data, minw, nboot, dist_rad = FALSE, dist_skew = FALSE,
 #' @seealso \code{\link{radf_mc_cv}} for Monte Carlo critical values and
 #' \code{\link{radf_sb_cv}} for sieve bootstrap critical values.
 #'
-#' @importFrom foreach foreach
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 #' @importFrom stats quantile rnorm
 #' @family critical values
 #' @export

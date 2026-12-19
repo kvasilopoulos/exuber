@@ -6,20 +6,18 @@ test_that("seed reproduces Monte Carlo and bootstrap critical values", {
   expect_equal(radf_wb_cv(dta, nboot = 20, seed = 123), radf_wb_cv(dta, nboot = 20, seed = 123))
 })
 
-test_that("seed reproduces across serial and parallel execution", {
+test_that("the C++ simulation loops give the same result on any number of threads", {
   skip_on_cran()
-  # multisession workers load the *installed* package; under load_all() they
-  # cannot see the dev tree's internals, so this only runs in R CMD check/CI
-  skip_if(
-    requireNamespace("pkgload", quietly = TRUE) && pkgload::is_dev_package("exuber"),
-    "parallel workers need an installed exuber"
-  )
-  withr::local_options(list(exuber.parallel = TRUE, exuber.ncores = 2))
-  x <- radf_mc_cv(20, nrep = 20, seed = 123)
-  withr::local_options(list(exuber.parallel = FALSE))
-  y <- radf_mc_cv(20, nrep = 20, seed = 123)
-  attr(x, "parallel") <- attr(y, "parallel") <- NULL
-  expect_equal(x, y)
+  run <- function(ncores) {
+    withr::local_options(list(exuber.ncores = ncores))
+    out <- list(
+      mc = radf_mc_cv(40, nrep = 30, lag = 1, seed = 123),
+      wb = radf_wb_cv(dta[, 1:2], nboot = 30, dist_rad = TRUE, seed = 123),
+      wb_ps = radf_wb_ps_cv(dta[, 1], nboot = 30, adflag = 1, seed = 123)
+    )
+    lapply(out, function(x) `attr<-`(x, "parallel", NULL))
+  }
+  expect_identical(run(1), run(4))
 })
 
 test_that("exuber.global_seed: unset draws differ, set draws repeat, local seed wins", {

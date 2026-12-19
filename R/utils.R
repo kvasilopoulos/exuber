@@ -57,6 +57,19 @@ get_rng_state <- function(seed) {
     get_rng(seed)
 }
 
+# The simulation loops of radf_mc_cv(), radf_wb_cv(), radf_wb_ps_cv() and
+# radf_sb_cv() run in exubercore with their own random-number streams. Their
+# seed is drawn from R's generator after set_rng(), so set.seed() and the
+# `seed` argument keep the results reproducible. Call it once per loop.
+sim_seed <- function() {
+  floor(stats::runif(1, 0, 2^31))
+}
+
+# Threads for those loops. The result does not depend on the number.
+sim_threads <- function() {
+  as.integer(getOption("exuber.ncores") %||% 1L)
+}
+
 # get crit data --------------------------------------------------------
 
 retrieve_crit <- function(x) {

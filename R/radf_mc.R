@@ -1,7 +1,5 @@
 #
 #' @importFrom rlang is_scalar_atomic
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 radf_mc_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
   if (!is.null(dim(n))) {
     message_glue("Did you use `data` instead of `n`? Using `NROW(n)` instead.")
@@ -14,27 +12,11 @@ radf_mc_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
   assert_positive_int(minw, greater_than = 2)
   assert_positive_int(lag, strictly = FALSE)
 
-  do_par <- getOption("exuber.parallel")
-
+  # Driftless random walks y = cumsum(N(0, 1)), one column of radf()
+  # statistics per replication (exubercore::radf_mc()).
   set_rng(seed)
-  results <- with_backend({
-    p <- progressor(steps = nrep)
-    foreach(
-      i = 1:nrep,
-      .options.future = list(
-        seed = TRUE,
-        globals = structure(TRUE, add = c("rls_gsadf", "unroot"))
-      ),
-      .inorder = FALSE
-    ) %dofuture%
-      {
-        p()
-        y <- cumsum(rnorm(n))
-        yxmat <- unroot(y, lag = lag)
-        rls_gsadf(yxmat, min_win = minw, lag = lag)
-      }
-  })
-  results <- do.call(cbind, results) # bind once: .combine = "cbind" re-copied the matrix every iteration
+  nthreads <- sim_threads()
+  results <- radf_mc_cpp(n, minw, nrep, lag, sim_seed(), nthreads)
 
   n_minw <- n - minw - lag
 
@@ -60,7 +42,7 @@ radf_mc_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
       iter = nrep,
       lag = lag,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     )
 }
 
@@ -89,7 +71,6 @@ radf_mc_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 #' @seealso \code{\link{radf_wb_cv}} for wild bootstrap critical values and
 #' \code{\link{radf_sb_cv}} for sieve bootstrap critical values
 #'
-#' @importFrom foreach foreach
 #' @importFrom stats quantile rnorm runif
 #' @importFrom lubridate is.Date
 #' @importFrom purrr detect_index
