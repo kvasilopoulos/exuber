@@ -104,15 +104,14 @@ test_that("sieve-bootstrap cv with lag > 0 lines up with radf() (no stale +2 off
   expect_s3_class(autoplot(r, sb), "ggplot")
 })
 
-test_that("the bootstrap DGP has no drift, so a linear trend in the data leaves the null distribution unchanged", {
-  # Regression test: the estimated intercept of the sieve regression was added
-  # to the bootstrap differences, so a drift in the data became a drift in
-  # every bootstrap path and pushed the panel GSADF distribution far right.
+test_that("the bootstrap DGP keeps the drift of the data", {
+  # Regression test for 2.0.0, which left the estimated intercept out of the
+  # bootstrap DGP. A drift raises the panel GSADF of the data, so the bootstrap
+  # paths must carry it too; without it the test rejected 69% of drifting
+  # random walk panels at the 5% level (5 series, drift 0.2, n = 100).
   set.seed(5)
   y <- apply(matrix(rnorm(80 * 3), 80, 3), 2, cumsum)
   plain <- radf_sb_distr(y, nboot = 50, seed = 9)
   drifted <- radf_sb_distr(y + 5 * seq_len(80), nboot = 50, seed = 9)
-  # Not exact: the start values of each path are observed differences, which
-  # still carry the drift for a few periods. With the old DGP the gap was ~2.
-  expect_lt(max(abs(drifted - plain)), 0.1)
+  expect_gt(stats::median(drifted) - stats::median(plain), 1)
 })

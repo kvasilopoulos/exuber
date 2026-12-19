@@ -66,11 +66,14 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
         for (j in 1:nc) {
           boot_res <- resmat[boot_index, j]
           dboot_res <- boot_res - mean(boot_res)
-          # The estimated intercept stays out of the DGP: it would add a
-          # drift to the bootstrap levels, and the null is a driftless unit root.
+          # The estimated intercept stays in the DGP. The drift is a nuisance
+          # parameter, not part of the null (which restricts only the root),
+          # and radf() sees the sample's drift, so the bootstrap must too.
+          # Leaving it out made the panel test oversized: 17% at a nominal 5%
+          # for 5 driftless series, 69% with a drift of 0.2 (2.0.1 NEWS).
           dy_boot <- c(
             initmat[j, (lag + 1):1],
-            stats::filter(dboot_res, coefmat[j, -1], "rec", init = initmat[j, ])
+            stats::filter(coefmat[j, 1] + dboot_res, coefmat[j, -1], "rec", init = initmat[j, ])
           )
           y_boot <- cumsum(c(y[1, j], dy_boot))
           yxmat_boot <- unroot(x = y_boot, lag)
