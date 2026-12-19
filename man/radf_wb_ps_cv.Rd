@@ -41,13 +41,16 @@ the function returns \code{NA} for them with a warning.}
 
 \item{nboot}{A positive integer. Number of bootstraps (default = 500L).}
 
-\item{adflag}{A positive integer. Number of lags when type is "fixed" or number
-of max lags when type is either "aic" or "bic".}
+\item{adflag}{A non-negative integer. The lag of the null AR model that
+generates the bootstrap series when type is "fixed", or its maximum when type
+is "aic" or "bic". The bootstrap statistics are always computed with
+\code{adflag} lags, so the critical values go with \code{radf(data, lag = adflag)}.}
 
 \item{type}{Character. "fixed" for fixed lag, "aic" or "bic" for automatic lag
 selection according to the criterion.}
 
-\item{tb}{A positive integer. The simulated sample size.}
+\item{tb}{A positive integer. The simulated sample size. The residuals are
+still drawn from the fit to the whole sample.}
 
 \item{seed}{An object specifying if and how the random number generator (rng)
 should be initialized. It is either NULL or an integer, which is passed to

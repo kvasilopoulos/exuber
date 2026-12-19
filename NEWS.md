@@ -1,3 +1,11 @@
+# exuber 2.0.1
+
+* `radf_wb_ps_cv()` and `radf_wb_ps_distr()` now follow the bootstrap of Phillips & Shi (2020) in four places where they did not.
+  - The bootstrap statistics are computed with `adflag` lags, as Step 3 of the paper and `radf(lag = adflag)` on the data are. They used to be computed without lags whatever `adflag` was, so with autocorrelated differences the critical values were far too high. For an AR(1) in differences with coefficient 0.6 (n = 201), the 95% GSADF critical value was 5.49 against 3.21 with the lags. The `badf_cv` and `bsadf_cv` sequences are now `adflag` periods shorter, the same length as those of `radf(lag = adflag)`, and the result records the lag.
+  - Every period of a bootstrap series is drawn. The last change used to be left at zero, so every bootstrap path ended flat.
+  - With `tb`, the residuals are drawn from the fit to the whole sample, as Step 2 says, and no longer from its first `tb - 1 - adflag` residuals only.
+  - `type = "aic"` and `type = "bic"` work when the selected lag is below `adflag`. They used to stop with "non-conformable arguments".
+
 # exuber 2.0.0
 
 This release adds tests, dating procedures and monitoring procedures from the recent literature on explosive time series. We checked each one against a published number, either by a formula-exact check, a table lookup or a direct Monte Carlo reproduction of a theorem in the source paper. The replication record on the package website (<https://exuber.kvasilopoulos.com/replication>) lists what was checked and how.

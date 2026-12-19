@@ -12,38 +12,31 @@ adf_res <- function(x, adflag = 0, type = c("fixed", "aic", "bic")) {
   list(beta = coefficients(reg), res = residuals(reg))
 }
 
+# Step 2 of Phillips & Shi (2020), eq. 19: dy*_t = sum_j phi_j dy*_{t-j} + e*_t
+# with e*_t = w_t e_l, w_t ~ N(0,1) and e_l drawn with replacement from all
+# the residuals of the full-sample null fit, initial values from the data.
+# The series has tb observations when tb is given, else as many as y.
 radf_wb_dgp_ps <- function(y, adflag = 0, type = "fixed", tb = NULL) {
   result <- adf_res(y, adflag = adflag, type)
-  beta <- result$beta
+  phi <- result$beta[-1]
   eps <- result$res
+  p <- length(phi) # the fitted lag: adflag, or the one aic/bic selected
 
   dy <- diff(y)
-  nr <- length(dy)
-  if (!is.null(tb)) {
-    nr <- tb - 1
-  }
+  nr <- if (is.null(tb)) length(dy) else tb - 1
 
-  rN <- sample(1:(nr - adflag), replace = TRUE)
-  wn <- rnorm(nr)
+  rN <- sample(seq_along(eps), nr - p, replace = TRUE)
+  wn <- rnorm(nr - p)
 
   dyb <- vector("numeric", nr)
-  dyb[1:adflag] <- dy[1:adflag]
-
-  if (adflag == 0) {
-    for (i in (adflag + 1):(nr - 1)) {
-      dyb[i] <- wn[i - adflag] * eps[rN[i - adflag]]
-    }
-  } else if (adflag > 0) {
-    x <- matrix(0, nrow = nr - 1, ncol = adflag)
-    for (i in (adflag + 1):(nr - 1)) {
-      for (k in 1:adflag) {
-        x[i, k] <- dyb[i - k]
-      }
-      dyb[i] <- x[i, ] %*% beta[-1] + wn[i - adflag] * eps[rN[i - adflag]]
-    }
+  if (p > 0) {
+    dyb[1:p] <- dy[1:p]
   }
-  yb <- cumsum(c(y[1], dyb))
-  yb
+  for (i in (p + 1):nr) {
+    ar <- if (p > 0) sum(phi * dyb[i - seq_len(p)]) else 0
+    dyb[i] <- ar + wn[i - p] * eps[rN[i - p]]
+  }
+  cumsum(c(y[1], dyb))
 }
 
 
@@ -112,7 +105,9 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
     nr <- tb
   }
 
-  pointer <- nr - minw
+  # The bootstrap statistics use adflag lags, as radf(lag = adflag) does on
+  # the data (Step 3 of Phillips & Shi 2020), so the sequences are as long.
+  pointer <- nr - minw - adflag
   snames <- colnames(y)
   adf_crit <- sadf_crit <- gsadf_crit <-
     array(NA, dim = c(nboot, nc), dimnames = list(NULL, snames))
@@ -136,8 +131,8 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
         {
           p()
           ystar <- radf_wb_dgp_ps(y[, j, drop = TRUE], adflag, tb = tb, type = type)
-          yxmat <- unroot(ystar)
-          rls_gsadf(yxmat, min_win = minw)
+          yxmat <- unroot(ystar, lag = adflag)
+          rls_gsadf(yxmat, min_win = minw, lag = adflag)
         }
       results <- do.call(cbind, results)
       adf_crit[, j] <- results[pointer + 1, ]
@@ -162,6 +157,7 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
       method = "Wild Bootstrap",
       n = nrow(y),
       minw = minw,
+      lag = adflag,
       iter = nboot,
       seed = get_rng_state(seed),
       parallel = do_par
@@ -181,11 +177,14 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
 #' @inheritParams radf
 #' @inheritParams radf_mc_cv
 #' @param nboot A positive integer. Number of bootstraps (default = 500L).
-#' @param adflag A positive integer. Number of lags when type is "fixed" or number
-#' of max lags when type is either "aic" or "bic".
+#' @param adflag A non-negative integer. The lag of the null AR model that
+#' generates the bootstrap series when type is "fixed", or its maximum when type
+#' is "aic" or "bic". The bootstrap statistics are always computed with
+#' \code{adflag} lags, so the critical values go with \code{radf(data, lag = adflag)}.
 #' @param type Character. "fixed" for fixed lag, "aic" or "bic" for automatic lag
 #' selection according to the criterion.
-#' @param tb A positive integer. The simulated sample size.
+#' @param tb A positive integer. The simulated sample size. The residuals are
+#' still drawn from the fit to the whole sample.
 #'
 #'
 #' @return For \code{radf_wb_ps_cv}, a list with the critical values for the ADF,
@@ -267,7 +266,7 @@ radf_wb_ps_cv <- function(
     minw <- minw %||% psy_minw(data)
     nc <- ncol(y)
     nr <- nrow(y)
-    pointer <- nr - minw
+    pointer <- nr - minw - adflag
     snames <- colnames(y)
     badf_crit <- bsadf_crit <- array(
       NA,
