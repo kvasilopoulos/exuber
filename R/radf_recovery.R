@@ -18,25 +18,17 @@
 # reverse-regression-derived alternative to the collapse date PSY's
 # forward test already dates, not a second/later event.
 #
-# Their Theorem 1 derives a DIFFERENT null limiting distribution for the
-# reverse statistic than the forward one: reversing a cumulative sum
-# makes the reverse regression's lagged level at reverse-time s-1
-# (X*_{s-1} = X_{T+2-s}) already contain the shock that appears, negated,
-# as its own "current innovation" X*_s - X*_{s-1} = -eps_{T+2-s} -- an
-# endogeneity with no forward-regression analogue. Verified empirically
-# (paired Monte Carlo, same underlying draws, n=100/minw=20/5000 reps):
-# reversing simulated H0 paths before running radf()'s existing recursive
-# computation gives measurably different bsadf-type critical values than
-# radf_mc_cv() on the same unreversed paths (differences up to ~0.10 at
-# the quantiles/positions checked) -- consistent with, not just assumed
-# from, the paper's own theorem. radf_recovery_cv() computes this
-# reversal-calibrated critical value directly via Monte Carlo, mirroring
-# radf_mc_cv()'s own simulate-then-quantile construction (including its
-# cummax(badf)-as-bsadf-boundary shortcut) with one added rev() before
-# the recursive computation, rather than reusing forward critical values
-# as an approximation of unknown quality.
+# Critical values. Under the null the reversed path is a random walk plus a
+# constant: rev(cumsum(e)) equals e_1 + ... + e_n plus the random walk with
+# increments -e_n, ..., -e_2, and those increments are iid N(0, 1). Every
+# window regression has an intercept, so the constant drops out, and the
+# reverse statistic has exactly the null distribution of the forward one
+# (checked to 1e-14 on single paths; see docs/dating-and-root-inference.md).
+# Theorem 1 of the paper writes the same limit in terms of the original-time
+# Brownian motion W, which is where its 1/2 g_w term comes from; in terms of
+# the reversed process W*(s) = W(1) - W(1 - s) it is the forward limit.
+# radf_recovery_cv() therefore runs the Monte Carlo loop of radf_mc_cv().
 
-#' @importFrom doFuture `%dofuture%`
 radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
   assert_n(n)
   assert_positive_int(n, greater_than = 5)
@@ -45,27 +37,9 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
   assert_positive_int(minw, greater_than = 2)
   assert_positive_int(lag, strictly = FALSE)
 
-  do_par <- getOption("exuber.parallel")
-
   set_rng(seed)
-  results <- with_backend({
-    p <- progressor(steps = nrep)
-    foreach(
-      i = 1:nrep,
-      .options.future = list(
-        seed = TRUE,
-        globals = structure(TRUE, add = c("rls_gsadf", "unroot"))
-      ),
-      .inorder = FALSE
-    ) %dofuture%
-      {
-        p()
-        y <- rev(cumsum(rnorm(n)))
-        yxmat <- unroot(y, lag = lag)
-        rls_gsadf(yxmat, min_win = minw, lag = lag)
-      }
-  })
-  results <- do.call(cbind, results)
+  nthreads <- sim_threads()
+  results <- radf_mc_cpp(n, minw, nrep, lag, sim_seed(), nthreads)
 
   n_minw <- n - minw - lag
   badf_crit <- results[1:n_minw, ]
@@ -80,19 +54,20 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
       iter = nrep,
       lag = lag,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     )
 }
 
 #' Monte Carlo Critical Values for Reverse-Regression Recovery Dating
 #'
 #' Computes critical values for the reverse-regression BSADF statistic that
-#' \code{\link{radf_recovery}} uses. They are calibrated to the null limiting
-#' distribution of that statistic (Theorem 1 of Phillips & Shi 2014) and not to the
-#' standard forward boundary of \code{\link{radf_mc_cv}}. The simulated null path is
-#' reversed before the recursive computation, because reversal induces an
-#' endogeneity that has no analogue in the forward regression (see the Details of
-#' \code{\link{radf_recovery}}).
+#' \code{\link{radf_recovery}} uses. Under the null, a reversed random walk is a
+#' random walk plus a constant, and the intercept in every window regression
+#' removes the constant. The reverse statistic therefore has the null distribution
+#' of the forward one, and the function runs the Monte Carlo simulation of
+#' \code{\link{radf_mc_cv}}. It differs from \code{radf_mc_cv()} in what it
+#' returns: the GSADF critical value that gates the dating, and the \code{bsadf}
+#' boundary in reverse time.
 #'
 #' @inheritParams radf_mc_cv
 #'
@@ -113,7 +88,7 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 #'
 #' @seealso \code{\link{radf_recovery}}, \code{\link{radf_mc_cv}}
 #'
-#' @importFrom stats quantile rnorm
+#' @importFrom stats quantile
 #'
 #' @examples
 #' \donttest{
@@ -143,8 +118,8 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #'
 #' \code{radf_recovery} implements the reverse-regression dating of Phillips & Shi
 #' (2014). It reverses the series and runs the existing bsadf recursion of
-#' \code{radf()} on it. It then locates the first up-crossing of a critical-value
-#' boundary calibrated for the reversal, which is the market recovery date, and the
+#' \code{radf()} on it. It then locates the first up-crossing of the critical-value
+#' boundary of \code{\link{radf_recovery_cv}}, which is the market recovery date, and the
 #' next down-crossing, which is the crisis (collapse) origination date in the
 #' original series. Both are mapped back to the original time index.
 #'
@@ -163,8 +138,8 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' A series is dated only when the GSADF statistic of the reversed series exceeds
 #' its critical value from \code{\link{radf_recovery_cv}}. The date-by-date
 #' boundary is a pointwise critical value, so a random walk crosses it somewhere in
-#' the sample far more often than the nominal level (about 29% of the time at
-#' n = 100 and the 95% level, the same rate as the forward boundary of
+#' the sample far more often than the nominal level (in about a quarter of samples
+#' at n = 100 and the 95% level, as with the forward boundary of
 #' \code{\link{radf_mc_cv}}). Requiring the sample-wide test to reject first brings
 #' the false-detection rate back to the nominal level, in the same way as
 #' \code{\link{datestamp}} gives no episodes to a series that does not reject.
@@ -179,15 +154,15 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' @section Caveats:
 #' `r lifecycle::badge("experimental")`
 #'
-#' \strong{Validation status (2026-12-03).} On synthetic
+#' \strong{Validation status (2026-12-19).} On synthetic
 #' collapse-then-recovery data (n = 100, 40 series) the recovery date \code{f_r}
 #' has a bias of a few observations, in line with the Monte Carlo study of the
 #' paper. With \code{min_duration = 0} the crisis origination date \code{f_c} is
-#' biased late, by 14 observations on average. A short run of exceedances caused
+#' biased late, by 13 observations on average. A short run of exceedances caused
 #' by noise in the recovery segment counts as the first up-crossing, and the down
 #' crossing that ends it then falls inside the recovery period. With
 #' \code{min_duration = psy_ds(n)} the mean bias of \code{f_c} is under two
-#' observations and its mean absolute error falls from 19 to 8, close to that of
+#' observations and its mean absolute error falls from 19 to 7, close to that of
 #' \code{f_r}. The function emits a short pointer to this section as a message
 #' the first time it is called with \code{min_duration = 0} in an R session (use
 #' \code{\link{suppressMessages}} to silence it) and stores it as

@@ -115,3 +115,18 @@ test_that("radf_recovery only emits the caveat for the literal crossing rule", {
   expect_silent(out <- radf_recovery(y, minw = 20, nrep = 20, seed = 1, min_duration = 5))
   expect_null(attr(out, "caveat"))
 })
+
+test_that("under H0 the reverse statistic equals radf() on a random walk", {
+  # radf_recovery_cv() runs the forward Monte Carlo loop because of this
+  # identity: rev(cumsum(e)) is a constant plus the random walk with
+  # increments -e[n:2], and the intercept removes the constant.
+  set.seed(4)
+  e <- rnorm(80)
+  for (lag in 0:2) {
+    expect_equal(
+      rls_gsadf(unroot(rev(cumsum(e)), lag), 15, lag),
+      rls_gsadf(unroot(cumsum(c(0, -e[80:2])), lag), 15, lag),
+      tolerance = 1e-10
+    )
+  }
+})

@@ -49,8 +49,8 @@ whether \code{f_c} is left-censored by the start of the reverse-time sample).
 \description{
 \code{radf_recovery} implements the reverse-regression dating of Phillips & Shi
 (2014). It reverses the series and runs the existing bsadf recursion of
-\code{radf()} on it. It then locates the first up-crossing of a critical-value
-boundary calibrated for the reversal, which is the market recovery date, and the
+\code{radf()} on it. It then locates the first up-crossing of the critical-value
+boundary of \code{\link{radf_recovery_cv}}, which is the market recovery date, and the
 next down-crossing, which is the crisis (collapse) origination date in the
 original series. Both are mapped back to the original time index.
 }
@@ -69,8 +69,8 @@ observed sample.
 A series is dated only when the GSADF statistic of the reversed series exceeds
 its critical value from \code{\link{radf_recovery_cv}}. The date-by-date
 boundary is a pointwise critical value, so a random walk crosses it somewhere in
-the sample far more often than the nominal level (about 29\% of the time at
-n = 100 and the 95\% level, the same rate as the forward boundary of
+the sample far more often than the nominal level (in about a quarter of samples
+at n = 100 and the 95\% level, as with the forward boundary of
 \code{\link{radf_mc_cv}}). Requiring the sample-wide test to reject first brings
 the false-detection rate back to the nominal level, in the same way as
 \code{\link{datestamp}} gives no episodes to a series that does not reject.
@@ -94,15 +94,15 @@ the shared pipeline and which do not.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-\strong{Validation status (2026-12-03).} On synthetic
+\strong{Validation status (2026-12-19).} On synthetic
 collapse-then-recovery data (n = 100, 40 series) the recovery date \code{f_r}
 has a bias of a few observations, in line with the Monte Carlo study of the
 paper. With \code{min_duration = 0} the crisis origination date \code{f_c} is
-biased late, by 14 observations on average. A short run of exceedances caused
+biased late, by 13 observations on average. A short run of exceedances caused
 by noise in the recovery segment counts as the first up-crossing, and the down
 crossing that ends it then falls inside the recovery period. With
 \code{min_duration = psy_ds(n)} the mean bias of \code{f_c} is under two
-observations and its mean absolute error falls from 19 to 8, close to that of
+observations and its mean absolute error falls from 19 to 7, close to that of
 \code{f_r}. The function emits a short pointer to this section as a message
 the first time it is called with \code{min_duration = 0} in an R session (use
 \code{\link{suppressMessages}} to silence it) and stores it as
