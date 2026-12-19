@@ -2,6 +2,7 @@
 // [[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
 #include "vendor/exubercore/include/exubercore/radf.hpp"
+#include "vendor/exubercore/include/exubercore/sim.hpp"
 
 // [[Rcpp::export]]
 arma::vec rls_gsadf(const arma::mat & yxmat, int min_win, int lag = 0) {
@@ -16,6 +17,52 @@ arma::vec rls_gsadf(const arma::mat & yxmat, int min_win, int lag = 0) {
 arma::vec rls_nested(const arma::mat & yxmat, const arma::ivec & minw, int n_min, int lag = 0) {
   try {
     return exubercore::radf_nested(yxmat, minw, n_min, lag);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// Simulation loops of the critical values (exubercore/sim.hpp). The seed
+// arrives as a double holding a whole number below 2^53, drawn from R's RNG
+// by sim_seed(), so set.seed() keeps the results reproducible.
+
+// [[Rcpp::export]]
+arma::mat radf_mc_cpp(int n, int min_win, int nrep, int lag, double seed, int nthreads) {
+  try {
+    return exubercore::radf_mc(n, min_win, nrep, lag, static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat radf_wb_cpp(const arma::vec& y, int min_win, int nboot, int dist, double seed,
+                      int nthreads) {
+  try {
+    return exubercore::radf_wb(y, min_win, nboot, dist, static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat radf_wb_ps_cpp(const arma::vec& y, const arma::vec& phi, const arma::vec& eps, int tb,
+                         int min_win, int lag, int nboot, double seed, int nthreads) {
+  try {
+    return exubercore::radf_wb_ps(y, phi, eps, tb, min_win, lag, nboot,
+                                  static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat radf_sb_cpp(const arma::mat& y, const arma::mat& res, const arma::mat& coef,
+                      const arma::mat& init, int min_win, int lag, int nboot, double seed,
+                      int nthreads) {
+  try {
+    return exubercore::radf_sb(y, res, coef, init, min_win, lag, nboot,
+                               static_cast<std::uint64_t>(seed), nthreads);
   } catch (const std::exception& e) {
     Rcpp::stop(e.what());
   }

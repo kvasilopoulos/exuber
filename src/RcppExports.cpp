@@ -38,10 +38,84 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// radf_mc_cpp
+arma::mat radf_mc_cpp(int n, int min_win, int nrep, int lag, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_mc_cpp(SEXP nSEXP, SEXP min_winSEXP, SEXP nrepSEXP, SEXP lagSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nrep(nrepSEXP);
+    Rcpp::traits::input_parameter< int >::type lag(lagSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_mc_cpp(n, min_win, nrep, lag, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// radf_wb_cpp
+arma::mat radf_wb_cpp(const arma::vec& y, int min_win, int nboot, int dist, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_wb_cpp(SEXP ySEXP, SEXP min_winSEXP, SEXP nbootSEXP, SEXP distSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< int >::type dist(distSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_wb_cpp(y, min_win, nboot, dist, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// radf_wb_ps_cpp
+arma::mat radf_wb_ps_cpp(const arma::vec& y, const arma::vec& phi, const arma::vec& eps, int tb, int min_win, int lag, int nboot, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_wb_ps_cpp(SEXP ySEXP, SEXP phiSEXP, SEXP epsSEXP, SEXP tbSEXP, SEXP min_winSEXP, SEXP lagSEXP, SEXP nbootSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type eps(epsSEXP);
+    Rcpp::traits::input_parameter< int >::type tb(tbSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type lag(lagSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_wb_ps_cpp(y, phi, eps, tb, min_win, lag, nboot, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// radf_sb_cpp
+arma::mat radf_sb_cpp(const arma::mat& y, const arma::mat& res, const arma::mat& coef, const arma::mat& init, int min_win, int lag, int nboot, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_sb_cpp(SEXP ySEXP, SEXP resSEXP, SEXP coefSEXP, SEXP initSEXP, SEXP min_winSEXP, SEXP lagSEXP, SEXP nbootSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type res(resSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type coef(coefSEXP);
+    Rcpp::traits::input_parameter< const arma::mat& >::type init(initSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type lag(lagSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_sb_cpp(y, res, coef, init, min_win, lag, nboot, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_exuber_rls_gsadf", (DL_FUNC) &_exuber_rls_gsadf, 3},
     {"_exuber_rls_nested", (DL_FUNC) &_exuber_rls_nested, 4},
+    {"_exuber_radf_mc_cpp", (DL_FUNC) &_exuber_radf_mc_cpp, 6},
+    {"_exuber_radf_wb_cpp", (DL_FUNC) &_exuber_radf_wb_cpp, 6},
+    {"_exuber_radf_wb_ps_cpp", (DL_FUNC) &_exuber_radf_wb_ps_cpp, 9},
+    {"_exuber_radf_sb_cpp", (DL_FUNC) &_exuber_radf_sb_cpp, 9},
     {NULL, NULL, 0}
 };
 
