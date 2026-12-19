@@ -13,7 +13,7 @@ distribution."><meta property="og:image" content="https://kvasilopoulos.github.i
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@ distribution."><meta property="og:image" content="https://kvasilopoulos.github.i
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Wild Bootstrap Critical Values</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/R/radf_wb.R" class="external-link"><code>R/radf_wb.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/R/radf_wb.R" class="external-link"><code>R/radf_wb.R</code></a></small>
       <div class="d-none name"><code>radf_wb_cv.Rd</code></div>
     </div>
 
@@ -189,11 +189,11 @@ Econometrics, 18(2), 233-249.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">wb</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   id      sig      adf  sadf gsadf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 90    -<span style="color: #BB0000;">0.135</span>  3.82  4.32</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> series1 95     0.276  4.81  5.22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> series1 99     1.16   6.57  7.24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   id      sig       adf  sadf gsadf</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 90    -<span style="color: #BB0000;">0.279</span>   3.92  4.30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> series1 95     0.052<span style="text-decoration: underline;">7</span>  4.69  5.40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> series1 99     0.732   6.90  8.01</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Change the minimum window and the number of bootstraps</span></span></span>
 <span class="r-in"><span><span class="va">wb2</span> <span class="op">&lt;-</span> <span class="fu">radf_wb_cv</span><span class="op">(</span><span class="va">y</span>, nboot <span class="op">=</span> <span class="fl">600</span>, minw <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
@@ -202,9 +202,9 @@ Econometrics, 18(2), 233-249.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id      sig       adf  sadf gsadf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 90    -<span style="color: #BB0000;">0.209</span>   3.98  4.52</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> series1 95     0.059<span style="text-decoration: underline;">3</span>  5.02  5.37</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> series1 99     0.913   7.01  7.39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 90    -<span style="color: #BB0000;">0.234</span>   4.24  4.67</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> series1 95     0.016<span style="text-decoration: underline;">0</span>  5.12  5.63</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> series1 99     0.927   7.27  7.53</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Simulate distribution</span></span></span>
 <span class="r-in"><span><span class="va">wdist</span> <span class="op">&lt;-</span> <span class="fu">radf_wb_distr</span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span></span>

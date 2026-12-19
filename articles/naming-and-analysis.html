@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Naming Conventions and the Analysis/Tidying/Plotting Pipeline</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/vignettes/naming-and-analysis.Rmd" class="external-link"><code>vignettes/naming-and-analysis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/vignettes/naming-and-analysis.Rmd" class="external-link"><code>vignettes/naming-and-analysis.Rmd</code></a></small>
       <div class="d-none name"><code>naming-and-analysis.Rmd</code></div>
     </div>
 
@@ -257,19 +257,19 @@ triples half-way through the sample). See
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat  tstat   `90`    `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.72</span> -<span style="color: #BB0000;">0.328</span> 0.001<span style="text-decoration: underline;">72</span> 0.572</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.50  1.19  1.48    1.97 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  2.63  1.99  2.27    2.87</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.72</span> -<span style="color: #BB0000;">0.426</span> -<span style="color: #BB0000;">0.075</span><span style="color: #BB0000; text-decoration: underline;">8</span> 0.500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.50  1.09   1.41   1.88 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  2.63  1.96   2.16   2.69</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; series1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
-<span><span class="co">#&gt; 1    90   95 105       15 positive   FALSE</span></span>
-<span><span class="co">#&gt; 2   106  106 109        3 positive   FALSE</span></span>
-<span><span class="co">#&gt; 3   141  141 142        1 negative   FALSE</span></span>
-<span><span class="co">#&gt; 4   145  146 147        2 negative   FALSE</span></span>
+<span><span class="co">#&gt; 1    90   95 110       20 positive   FALSE</span></span>
+<span><span class="co">#&gt; 2   141  141 142        1 negative   FALSE</span></span>
+<span><span class="co">#&gt; 3   145  146 147        2 negative   FALSE</span></span>
+<span><span class="co">#&gt; 4   156  156 157        1 negative   FALSE</span></span>
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">#&gt;   id        adf  sadf gsadf</span></span>
@@ -307,9 +307,9 @@ construction <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat   tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.997</span> 0.832  1.26  2.04</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   3.27  2.32   2.66  3.32</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  4.23  3.26   3.65  4.38</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.997</span> 0.778  1.23  1.97</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   3.27  2.33   2.67  3.28</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  4.23  3.32   3.69  4.68</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──</span></span>
@@ -336,9 +336,9 @@ construction <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat   tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.293</span> 0.932  1.35  2.14</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   4.47  2.43   2.78  3.26</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  8.88  3.46   3.88  4.98</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.293</span> 0.879  1.30  2.12</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   4.47  2.38   2.75  3.58</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  8.88  3.45   3.98  5.03</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ─────────────────────────────── Sign-Based MC ──</span></span>

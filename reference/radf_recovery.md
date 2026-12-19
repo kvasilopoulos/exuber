@@ -3,11 +3,12 @@
 `radf_recovery` implements the reverse-regression dating of Phillips &
 Shi (2014). It reverses the series and runs the existing bsadf recursion
 of [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
-on it. It then locates the first up-crossing of a critical-value
-boundary calibrated for the reversal, which is the market recovery date,
-and the next down-crossing, which is the crisis (collapse) origination
-date in the original series. Both are mapped back to the original time
-index.
+on it. It then locates the first up-crossing of the critical-value
+boundary of
+[`radf_recovery_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md),
+which is the market recovery date, and the next down-crossing, which is
+the crisis (collapse) origination date in the original series. Both are
+mapped back to the original time index.
 
 ## Usage
 
@@ -91,7 +92,8 @@ exceeds its critical value from
 [`radf_recovery_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md).
 The date-by-date boundary is a pointwise critical value, so a random
 walk crosses it somewhere in the sample far more often than the nominal
-level (about 29\\ n = 100 and the 95\\
+level (in about a quarter of samples at n = 100 and the 95% level, as
+with the forward boundary of
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)).
 Requiring the sample-wide test to reject first brings the
 false-detection rate back to the nominal level, in the same way as
@@ -122,15 +124,15 @@ for which functions fit the shared pipeline and which do not.
 
 **\[experimental\]**
 
-**Validation status (2026-12-03).** On synthetic collapse-then-recovery
+**Validation status (2026-12-19).** On synthetic collapse-then-recovery
 data (n = 100, 40 series) the recovery date `f_r` has a bias of a few
 observations, in line with the Monte Carlo study of the paper. With
 `min_duration = 0` the crisis origination date `f_c` is biased late, by
-14 observations on average. A short run of exceedances caused by noise
+13 observations on average. A short run of exceedances caused by noise
 in the recovery segment counts as the first up-crossing, and the down
 crossing that ends it then falls inside the recovery period. With
 `min_duration = psy_ds(n)` the mean bias of `f_c` is under two
-observations and its mean absolute error falls from 19 to 8, close to
+observations and its mean absolute error falls from 19 to 7, close to
 that of `f_r`. The function emits a short pointer to this section as a
 message the first time it is called with `min_duration = 0` in an R
 session (use [`suppressMessages`](https://rdrr.io/r/base/message.html)

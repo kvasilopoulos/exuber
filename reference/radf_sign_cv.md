@@ -52,8 +52,9 @@ as
 
 You can check `sadf_cv` (single-supremum, `r1 = 0` fixed) against the
 asymptotic (`T = Inf`) sPWY values in Table 1 of the paper. For
-`minw/n = 0.1`, the values at (10\\ `gsadf_cv` (double-supremum)
-corresponds to the sPSY row: (2.933, 3.180, 3.655).
+`minw/n = 0.1`, the values at (10%, 5%, 1%) are (2.410, 2.734, 3.248).
+`gsadf_cv` (double-supremum) corresponds to the sPSY row: (2.933, 3.180,
+3.655).
 
 ## Status
 
@@ -88,8 +89,8 @@ tidy(cv)
 #> # A tibble: 3 × 4
 #>   sig     adf  sadf gsadf
 #>   <fct> <dbl> <dbl> <dbl>
-#> 1 90    0.926  2.43  3.48
-#> 2 95    1.32   2.79  3.91
-#> 3 99    2.05   3.30  4.93
+#> 1 90    0.868  2.41  3.44
+#> 2 95    1.20   2.75  3.94
+#> 3 99    2.07   3.56  5.01
 # }
 ```

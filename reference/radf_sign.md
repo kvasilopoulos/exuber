@@ -154,9 +154,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat   tstat  `90`  `95`  `99`
 #>   <fct>  <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -0.293 0.855  1.32  2.06
-#> 2 sadf   4.47  2.34   2.70  3.43
-#> 3 gsadf  8.88  3.51   3.91  4.92
+#> 1 adf   -0.293 0.916  1.32  1.92
+#> 2 sadf   4.47  2.44   2.76  3.42
+#> 3 gsadf  8.88  3.48   3.95  5.15
 #> 
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4

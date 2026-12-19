@@ -37,7 +37,7 @@ pv
 #> # A tibble: 1 × 4
 #>   id        adf  sadf gsadf
 #>   <fct>   <dbl> <dbl> <dbl>
-#> 1 series1 0.743     0     0
+#> 1 series1 0.881     0 0.002
 
 # Using the Wild-Bootstrapped null instead
 wb_psy1 <- radf_wb_distr(sim_psy1(100))
@@ -46,7 +46,7 @@ calc_pvalue(radf_psy1, wb_psy1)
 #> # A tibble: 1 × 4
 #>   id        adf  sadf gsadf
 #>   <chr>   <dbl> <dbl> <dbl>
-#> 1 series1 0.932 0.036 0.036
+#> 1 series1  0.94  0.03 0.056
 
 sb_psy1 <- radf_sb_distr(sim_data, nboot = 500)
 

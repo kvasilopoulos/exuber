@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Calculate p-values</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/R/distr-pvalues.R" class="external-link"><code>R/distr-pvalues.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/R/distr-pvalues.R" class="external-link"><code>R/distr-pvalues.R</code></a></small>
       <div class="d-none name"><code>calc_pvalue.Rd</code></div>
     </div>
 
@@ -94,7 +94,7 @@ per statistic (<code>adf</code>, <code>sadf</code>, <code>gsadf</code>; the pane
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id        adf  sadf gsadf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 0.743     0     0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 0.881     0 0.002</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Using the Wild-Bootstrapped null instead</span></span></span>
 <span class="r-in"><span><span class="va">wb_psy1</span> <span class="op">&lt;-</span> <span class="fu"><a href="radf_wb_cv.html">radf_wb_distr</a></span><span class="op">(</span><span class="fu"><a href="sim_psy1.html">sim_psy1</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -103,7 +103,7 @@ per statistic (<code>adf</code>, <code>sadf</code>, <code>gsadf</code>; the pane
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   id        adf  sadf gsadf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1 0.932 0.036 0.036</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> series1  0.94  0.03 0.056</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">sb_psy1</span> <span class="op">&lt;-</span> <span class="fu"><a href="radf_sb_cv.html">radf_sb_distr</a></span><span class="op">(</span><span class="va">sim_data</span>, nboot <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

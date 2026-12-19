@@ -49,7 +49,7 @@ cobubble_test(
 
   Significance level, on the same 0 to 100 scale as the `sig_lvl` of
   [`datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
-  (default `95`, which gives a 5\\ upper-tail rejection region).
+  (default `95`, which gives a 5% upper-tail rejection region).
 
 - seed:
 

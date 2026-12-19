@@ -141,9 +141,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf   -1.72 -0.328 0.00172 0.572
-#> 2 sadf   1.50  1.19  1.48    1.97 
-#> 3 gsadf  2.63  1.99  2.27    2.87 
+#> 1 adf   -1.72 -0.426 -0.0758 0.500
+#> 2 sadf   1.50  1.09   1.41   1.88 
+#> 3 gsadf  2.63  1.96   2.16   2.69 
 #> 
 autoplot(res, cv = cv)
 

@@ -51,16 +51,16 @@ aj
 #> # A tibble: 2,400 × 8
 #>      key index id     data stat   tstat sig      crit
 #>    <int> <dbl> <fct> <dbl> <fct>  <dbl> <fct>   <dbl>
-#>  1    21    21 psy1  110.  badf  -2.36  90    -0.156 
-#>  2    22    22 psy1   98.1 badf  -2.49  90    -0.0356
-#>  3    23    23 psy1   91.0 badf  -2.26  90    -0.0959
-#>  4    24    24 psy1   80.4 badf  -1.63  90    -0.0460
-#>  5    25    25 psy1   69.2 badf  -0.815 90    -0.0967
-#>  6    26    26 psy1   72.3 badf  -0.960 90    -0.185 
-#>  7    27    27 psy1   67.7 badf  -0.693 90    -0.296 
-#>  8    28    28 psy1   69.1 badf  -0.771 90    -0.350 
-#>  9    29    29 psy1   65.4 badf  -0.609 90    -0.450 
-#> 10    30    30 psy1   72.4 badf  -0.939 90    -0.423 
+#>  1    21    21 psy1  110.  badf  -2.36  90    -0.174 
+#>  2    22    22 psy1   98.1 badf  -2.49  90    -0.183 
+#>  3    23    23 psy1   91.0 badf  -2.26  90    -0.235 
+#>  4    24    24 psy1   80.4 badf  -1.63  90    -0.116 
+#>  5    25    25 psy1   69.2 badf  -0.815 90    -0.0824
+#>  6    26    26 psy1   72.3 badf  -0.960 90    -0.210 
+#>  7    27    27 psy1   67.7 badf  -0.693 90    -0.293 
+#>  8    28    28 psy1   69.1 badf  -0.771 90    -0.370 
+#>  9    29    29 psy1   65.4 badf  -0.609 90    -0.478 
+#> 10    30    30 psy1   72.4 badf  -0.939 90    -0.465 
 #> # ℹ 2,390 more rows
 
 # Reproduce (a simplified version of) autoplot()'s own bsadf-vs-crit line plot

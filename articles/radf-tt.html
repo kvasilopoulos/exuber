@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Time-Transformed Test (STADF/GSTADF)</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/vignettes/radf-tt.Rmd" class="external-link"><code>vignettes/radf-tt.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/vignettes/radf-tt.Rmd" class="external-link"><code>vignettes/radf-tt.Rmd</code></a></small>
       <div class="d-none name"><code>radf-tt.Rmd</code></div>
     </div>
 
@@ -145,7 +145,7 @@ bootstrap for each dataset:</p>
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_tt_cv.html">radf_tt_cv</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">300</span>, minw <span class="op">=</span> <span class="fl">30</span>, nrep <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">cv</span><span class="op">$</span><span class="va">gsadf_cv</span></span>
 <span><span class="co">#&gt;      90%      95%      99% </span></span>
-<span><span class="co">#&gt; 3.248911 3.584415 4.246916</span></span></code></pre></div>
+<span><span class="co">#&gt; 3.279252 3.649351 4.412327</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="what-is-estimated">What is estimated<a class="anchor" aria-label="anchor" href="#what-is-estimated"></a>
@@ -188,9 +188,9 @@ unchanged:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat   tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.997</span> 0.876  1.26  1.95</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   3.27  2.33   2.63  3.19</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  4.23  3.29   3.63  4.39</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">0.997</span> 0.810  1.19  2.00</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   3.27  2.28   2.65  3.35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  4.23  3.30   3.69  4.32</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──</span></span>

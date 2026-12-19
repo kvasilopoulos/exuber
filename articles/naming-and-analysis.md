@@ -117,19 +117,19 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf   -1.72 -0.328 0.00172 0.572
-#> 2 sadf   1.50  1.19  1.48    1.97 
-#> 3 gsadf  2.63  1.99  2.27    2.87
+#> 1 adf   -1.72 -0.426 -0.0758 0.500
+#> 2 sadf   1.50  1.09   1.41   1.88 
+#> 3 gsadf  2.63  1.96   2.16   2.69
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    90   95 105       15 positive   FALSE
-#> 2   106  106 109        3 positive   FALSE
-#> 3   141  141 142        1 negative   FALSE
-#> 4   145  146 147        2 negative   FALSE
+#> 1    90   95 110       20 positive   FALSE
+#> 2   141  141 142        1 negative   FALSE
+#> 3   145  146 147        2 negative   FALSE
+#> 4   156  156 157        1 negative   FALSE
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4
 #>   id        adf  sadf gsadf
@@ -179,9 +179,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat   tstat  `90`  `95`  `99`
 #>   <fct>  <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -0.997 0.832  1.26  2.04
-#> 2 sadf   3.27  2.32   2.66  3.32
-#> 3 gsadf  4.23  3.26   3.65  4.38
+#> 1 adf   -0.997 0.778  1.23  1.97
+#> 2 sadf   3.27  2.33   2.67  3.28
+#> 3 gsadf  4.23  3.32   3.69  4.68
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──
@@ -212,9 +212,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat   tstat  `90`  `95`  `99`
 #>   <fct>  <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -0.293 0.932  1.35  2.14
-#> 2 sadf   4.47  2.43   2.78  3.26
-#> 3 gsadf  8.88  3.46   3.88  4.98
+#> 1 adf   -0.293 0.879  1.30  2.12
+#> 2 sadf   4.47  2.38   2.75  3.58
+#> 3 gsadf  8.88  3.45   3.98  5.03
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ─────────────────────────────── Sign-Based MC ──

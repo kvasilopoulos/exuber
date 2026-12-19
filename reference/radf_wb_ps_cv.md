@@ -2,10 +2,10 @@
 
 `radf_wb_ps_cv` generates critical values for the recursive unit root
 tests with the wild bootstrap of Phillips & Shi (2020). The scheme fits
-a null AR model and resamples its residuals, and it is asymptotically
-robust to non-stationary volatility. `radf_wb_ps_distr` computes the
-distribution. In contrast to the non-parametric multiplier bootstrap of
-Harvey et al. (2016) in
+a null AR model to the whole sample and builds each bootstrap series
+from its residuals, each drawn at a random date and multiplied by a
+standard normal draw. `radf_wb_ps_distr` computes the distribution.
+Unlike the multiplier bootstrap of Harvey et al. (2016) in
 [`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),
 this version supports a training-window boundary (`tb`), which is what
 [`monitor`](https://kvasilopoulos.github.io/exuber/reference/monitor.md)
@@ -60,8 +60,11 @@ radf_wb_ps_distr(
 
 - adflag:
 
-  A positive integer. Number of lags when type is "fixed" or number of
-  max lags when type is either "aic" or "bic".
+  A non-negative integer. The lag of the null AR model that generates
+  the bootstrap series when type is "fixed", or its maximum when type is
+  "aic" or "bic". The bootstrap statistics are always computed with
+  `adflag` lags, so the critical values go with
+  `radf(data, lag = adflag)`.
 
 - type:
 
@@ -70,7 +73,8 @@ radf_wb_ps_distr(
 
 - tb:
 
-  A positive integer. The simulated sample size.
+  A positive integer. The simulated sample size. The residuals are still
+  drawn from the fit to the whole sample.
 
 - seed:
 
@@ -87,6 +91,20 @@ radf_wb_ps_distr(
 For `radf_wb_ps_cv`, a list with the critical values for the ADF, BADF,
 BSADF and GSADF tests. For `radf_wb_ps_distr`, a list with the ADF, SADF
 and GSADF distributions.
+
+## Details
+
+Because the residuals are drawn at random dates, the bootstrap shocks
+have the same variance in every period, and the critical values do not
+adapt to volatility that shifts during the sample. When volatility
+rises, the tests reject too often. In a sample of 200 observations of a
+random walk whose volatility triples half-way through, the SADF test at
+the 5% level rejected 35% of the time with these critical values and 8%
+with those of
+[`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md).
+Use
+[`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md)
+when volatility may shift.
 
 ## References
 
@@ -128,46 +146,46 @@ wb <- radf_wb_ps_cv(sim_data)
 
 tidy(wb)
 #> # A tibble: 15 × 5
-#>    id    sig       adf  sadf gsadf
-#>    <fct> <fct>   <dbl> <dbl> <dbl>
-#>  1 psy1  90    -0.423   1.14  2.13
-#>  2 psy2  90    -0.426   1.44  2.33
-#>  3 evans 90    -0.431   1.42  2.67
-#>  4 div   90    -0.218   1.10  1.90
-#>  5 blan  90    -0.493   1.25  2.27
-#>  6 psy1  95    -0.0690  1.59  2.49
-#>  7 psy2  95    -0.151   2.02  3.01
-#>  8 evans 95    -0.109   2.02  3.27
-#>  9 div   95     0.119   1.54  2.38
-#> 10 blan  95    -0.168   1.64  2.73
-#> 11 psy1  99     0.788   2.81  3.86
-#> 12 psy2  99     0.735   3.38  4.77
-#> 13 evans 99     0.504   3.29  5.21
-#> 14 div   99     0.819   2.05  3.25
-#> 15 blan  99     0.522   2.40  3.92
+#>    id    sig        adf  sadf gsadf
+#>    <fct> <fct>    <dbl> <dbl> <dbl>
+#>  1 psy1  90    -0.596    1.31  2.12
+#>  2 psy2  90    -0.455    1.45  2.48
+#>  3 evans 90    -0.394    1.52  2.77
+#>  4 div   90    -0.305    1.06  2.18
+#>  5 blan  90    -0.395    1.38  2.39
+#>  6 psy1  95    -0.266    1.79  2.54
+#>  7 psy2  95    -0.134    1.81  2.82
+#>  8 evans 95     0.0240   1.99  3.22
+#>  9 div   95    -0.00257  1.36  2.71
+#> 10 blan  95    -0.0385   2.03  2.88
+#> 11 psy1  99     0.416    2.58  3.59
+#> 12 psy2  99     0.526    3.06  4.08
+#> 13 evans 99     0.875    2.87  5.63
+#> 14 div   99     0.559    2.69  3.82
+#> 15 blan  99     0.567    3.06  4.14
 
 # Change the minimum window and the number of bootstraps
 wb2 <- radf_wb_ps_cv(sim_data, nboot = 600, minw = 20)
 
 tidy(wb2)
 #> # A tibble: 15 × 5
-#>    id    sig         adf  sadf gsadf
-#>    <fct> <fct>     <dbl> <dbl> <dbl>
-#>  1 psy1  90    -0.382     1.26  2.08
-#>  2 psy2  90    -0.398     1.40  2.34
-#>  3 evans 90    -0.399     1.32  2.63
-#>  4 div   90    -0.365     1.16  2.01
-#>  5 blan  90    -0.337     1.45  2.35
-#>  6 psy1  95    -0.124     1.75  2.51
-#>  7 psy2  95    -0.0329    1.78  2.94
-#>  8 evans 95     0.0270    1.87  3.19
-#>  9 div   95    -0.0363    1.54  2.46
-#> 10 blan  95    -0.000135  1.91  3.04
-#> 11 psy1  99     0.563     2.51  3.16
-#> 12 psy2  99     0.453     2.84  4.67
-#> 13 evans 99     0.729     3.17  4.54
-#> 14 div   99     0.455     2.14  3.56
-#> 15 blan  99     0.967     2.94  4.01
+#>    id    sig       adf  sadf gsadf
+#>    <fct> <fct>   <dbl> <dbl> <dbl>
+#>  1 psy1  90    -0.263   1.19  2.11
+#>  2 psy2  90    -0.453   1.43  2.25
+#>  3 evans 90    -0.335   1.33  2.68
+#>  4 div   90    -0.453   1.01  1.88
+#>  5 blan  90    -0.324   1.47  2.33
+#>  6 psy1  95     0.153   1.48  2.43
+#>  7 psy2  95    -0.131   1.93  2.83
+#>  8 evans 95    -0.0833  1.76  3.33
+#>  9 div   95    -0.163   1.45  2.26
+#> 10 blan  95     0.0301  2.00  2.93
+#> 11 psy1  99     0.610   2.19  3.85
+#> 12 psy2  99     0.507   3.23  4.17
+#> 13 evans 99     0.423   2.95  4.75
+#> 14 div   99     0.492   2.23  3.54
+#> 15 blan  99     0.862   2.77  3.91
 
 # Simulate distribution
 wdist <- radf_wb_ps_distr(sim_data)

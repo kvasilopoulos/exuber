@@ -55,10 +55,11 @@ is accepted.
 
 You can check the `sadf_cv` column (STADF, that is, `r1 = 0` fixed)
 against the asymptotic values of Whitehouse (2019) quoted in footnote 4
-of Kurozumi, Skrobotov & Tsarev. For `minw/n = 0.1`, the values at (10\\
-1\\ GSTADF (`gsadf_cv`). The paper gives its GSTADF critical values not
-as numbers in the text but only as "easily computed from" the code of
-the authors in R.
+of Kurozumi, Skrobotov & Tsarev. For `minw/n = 0.1`, the values at (10%,
+5%, 1%) are (2.319, 2.626, 3.223). This published triple is for STADF
+and not for GSTADF (`gsadf_cv`). The paper gives its GSTADF critical
+values not as numbers in the text but only as "easily computed from" the
+code of the authors in R.
 
 ## Note
 
@@ -78,11 +79,12 @@ the boundary is the per-time-point quantile across replicates. We
 validated the function in three ways. The last row of `badf_cv` is
 bit-identical to `adf_cv`, an exact identity because `adf` is the last
 point of `badf` in every replicate. The empirical false-alarm rate under
-`H0` is conservative relative to the nominal level (3.3\\ power on a
-synthetic bubble matches the established
+`H0` is conservative relative to the nominal level (3.3% at 5%, n = 100,
+minw = 20, nrep = 2000). The detection power on a synthetic bubble
+matches the established
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
 [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-pipeline almost exactly (18\\ series.
+pipeline almost exactly (18% against 16%) on the identical series.
 [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
 and
 [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
@@ -122,9 +124,9 @@ tidy(cv)
 #> # A tibble: 3 × 4
 #>   sig     adf  sadf gsadf
 #>   <fct> <dbl> <dbl> <dbl>
-#> 1 90    0.899  2.35  3.32
-#> 2 95    1.34   2.63  3.67
-#> 3 99    1.97   3.27  4.39
+#> 1 90    0.778  2.33  3.32
+#> 2 95    1.23   2.67  3.69
+#> 3 99    1.97   3.28  4.68
 
 # Volatility triples half-way through the sample. This is the case of
 # non-stationary volatility that this test is built for, and plain radf()

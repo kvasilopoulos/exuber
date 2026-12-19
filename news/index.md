@@ -1,5 +1,103 @@
 # Changelog
 
+## exuber 2.0.1
+
+- The replication loops of
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
+  [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),
+  [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md),
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  and their `_distr()` versions run in C++ (exubercore 0.4.0) on
+  `getOption("exuber.ncores")` threads. At n = 100 with 2000
+  replications on 8 threads,
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+  takes 0.15 s instead of 2.1 s,
+  [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md)
+  0.17 s instead of 2.0 s,
+  [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
+  with one lag 1.1 s instead of 5.8 s, and
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  on three series 3.2 s instead of 16.5 s. Each replication draws from
+  its own random-number stream, so a seed gives the same result on any
+  number of threads. pyexuber runs the same loops, and given the same
+  exubercore seed the two packages return the same numbers. The draws
+  differ from those of the R loops, so seeded results from these
+  functions change. The distributions do not: we compared each with the
+  R loop it replaces by a Kolmogorov–Smirnov test. `exuber.parallel` no
+  longer affects these functions.
+- [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
+  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
+  and
+  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
+  run their replications in C++ (exubercore 0.5.0’s `radf_gls_mc()`) on
+  `getOption("exuber.ncores")` threads, and
+  [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md),
+  [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md)
+  and
+  [`radf_sign_dm()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm.md)
+  compute the statistic with exubercore’s `radf_gls()`, which agrees
+  with the R version to 4e-12. The R code built the full grid of window
+  starts and ends as n x n matrices for every replication. With 2000
+  replications on 8 threads,
+  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
+  at n = 800 takes 4.2 s instead of 5.8 minutes and
+  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md)
+  5.1 s instead of 2.9 minutes, and at n = 100 both take 0.1 s instead
+  of about 3 s. Seeded critical values change; against the R loops the
+  distributions pass a Kolmogorov–Smirnov test.
+- [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
+  runs the Monte Carlo loop of
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
+  Its help used to say that the reverse-regression statistic has a
+  different null distribution from the forward one. It has the same one:
+  under the null a reversed random walk is a random walk plus a
+  constant, and the intercept of every window regression removes the
+  constant, so the two statistics agree to 1e-12 path by path. The
+  5000-replication comparison behind the old claim was within simulation
+  noise. Seeded results change, and so do the validation numbers in
+  [`?radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md),
+  which were rerun.
+- [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  and
+  [`radf_sb_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  again include the intercept of the sieve regression in the bootstrap
+  process, as Appendix B of Pavlidis et al. (2016) does and every
+  release before 2.0.0 did. Version 2.0.0 left it out, which made the
+  panel test oversized. The intercept carries the drift of the data into
+  the bootstrap paths, and the drift is a nuisance parameter that the
+  bootstrap has to reproduce: the null restricts only the autoregressive
+  root, and the statistic of
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  is computed on data with that drift. Without it, the panel GSADF test
+  at the 5% level rejected 10%, 17% and 24% of panels of 2, 5 and 10
+  driftless random walks (n = 100), and 41%, 69% and 92% of the same
+  panels with a drift of 0.2 per period. With the intercept the
+  rejection rate is between 4.0% and 5.0% in all six cases. The trend
+  test added in 2.0.0, which required a drift to leave the bootstrap
+  distribution unchanged, checked the wrong property and is replaced by
+  one that requires the drift to carry through.
+- [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
+  and
+  [`radf_wb_ps_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
+  now follow the bootstrap of Phillips & Shi (2020) in four places where
+  they did not.
+  - The bootstrap statistics are computed with `adflag` lags, as Step 3
+    of the paper and `radf(lag = adflag)` on the data are. They used to
+    be computed without lags whatever `adflag` was, so with
+    autocorrelated differences the critical values were far too high.
+    For an AR(1) in differences with coefficient 0.6 (n = 201), the 95%
+    GSADF critical value was 5.49 against 3.21 with the lags. The
+    `badf_cv` and `bsadf_cv` sequences are now `adflag` periods shorter,
+    the same length as those of `radf(lag = adflag)`, and the result
+    records the lag.
+  - Every period of a bootstrap series is drawn. The last change used to
+    be left at zero, so every bootstrap path ended flat.
+  - With `tb`, the residuals are drawn from the fit to the whole sample,
+    as Step 2 says, and no longer from its first `tb - 1 - adflag`
+    residuals only.
+  - `type = "aic"` and `type = "bic"` work when the selected lag is
+    below `adflag`. They used to stop with “non-conformable arguments”.
+
 ## exuber 2.0.0
 
 CRAN release: 2026-12-18

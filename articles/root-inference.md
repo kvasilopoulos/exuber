@@ -62,11 +62,11 @@ summary(r, cv = cv)
 #> 
 #> series1 :
 #> # A tibble: 3 × 5
-#>   stat  tstat   `90`    `95`  `99`
-#>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf    28.1 -0.404 -0.0903 0.545
-#> 2 sadf   28.1  0.983  1.22   1.89 
-#> 3 gsadf  28.1  1.59   1.82   2.51
+#>   stat  tstat   `90`   `95`  `99`
+#>   <fct> <dbl>  <dbl>  <dbl> <dbl>
+#> 1 adf    28.1 -0.258 0.0377 0.839
+#> 2 sadf   28.1  0.842 1.32   1.82 
+#> 3 gsadf  28.1  1.56  1.84   2.32
 ds
 #> 
 #> ── Datestamp (min_duration = 3) ───────────────────────────────── Monte Carlo ──

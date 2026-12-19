@@ -131,11 +131,11 @@ wb <- radf_wb_cv(y)
 
 tidy(wb)
 #> # A tibble: 3 × 5
-#>   id      sig      adf  sadf gsadf
-#>   <fct>   <fct>  <dbl> <dbl> <dbl>
-#> 1 series1 90    -0.135  3.82  4.32
-#> 2 series1 95     0.276  4.81  5.22
-#> 3 series1 99     1.16   6.57  7.24
+#>   id      sig       adf  sadf gsadf
+#>   <fct>   <fct>   <dbl> <dbl> <dbl>
+#> 1 series1 90    -0.279   3.92  4.30
+#> 2 series1 95     0.0527  4.69  5.40
+#> 3 series1 99     0.732   6.90  8.01
 
 # Change the minimum window and the number of bootstraps
 wb2 <- radf_wb_cv(y, nboot = 600, minw = 20)
@@ -144,9 +144,9 @@ tidy(wb2)
 #> # A tibble: 3 × 5
 #>   id      sig       adf  sadf gsadf
 #>   <fct>   <fct>   <dbl> <dbl> <dbl>
-#> 1 series1 90    -0.209   3.98  4.52
-#> 2 series1 95     0.0593  5.02  5.37
-#> 3 series1 99     0.913   7.01  7.39
+#> 1 series1 90    -0.234   4.24  4.67
+#> 2 series1 95     0.0160  5.12  5.63
+#> 3 series1 99     0.927   7.27  7.53
 
 # Simulate distribution
 wdist <- radf_wb_distr(y)

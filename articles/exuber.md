@@ -61,33 +61,33 @@ summary(est_stocks, cv = cv_stocks)
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf    1.45 -0.440 -0.0429 0.537
-#> 2 sadf   4.95  1.23   1.54   2.06 
-#> 3 gsadf  5.18  2.13   2.38   3.00 
+#> 1 adf    1.45 -0.385 -0.0132 0.554
+#> 2 sadf   4.95  1.18   1.46   2.07 
+#> 3 gsadf  5.18  2.07   2.32   2.77 
 #> 
 #> SMI :
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf    1.77 -0.440 -0.0429 0.537
-#> 2 sadf   4.28  1.23   1.54   2.06 
-#> 3 gsadf  4.49  2.13   2.38   3.00 
+#> 1 adf    1.77 -0.385 -0.0132 0.554
+#> 2 sadf   4.28  1.18   1.46   2.07 
+#> 3 gsadf  4.49  2.07   2.32   2.77 
 #> 
 #> CAC :
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf   0.987 -0.440 -0.0429 0.537
-#> 2 sadf  2.91   1.23   1.54   2.06 
-#> 3 gsadf 2.97   2.13   2.38   3.00 
+#> 1 adf   0.987 -0.385 -0.0132 0.554
+#> 2 sadf  2.91   1.18   1.46   2.07 
+#> 3 gsadf 2.97   2.07   2.32   2.77 
 #> 
 #> FTSE :
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`    `95`  `99`
 #>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf   0.194 -0.440 -0.0429 0.537
-#> 2 sadf  2.56   1.23   1.54   2.06 
-#> 3 gsadf 2.67   2.13   2.38   3.00
+#> 1 adf   0.194 -0.385 -0.0132 0.554
+#> 2 sadf  2.56   1.18   1.46   2.07 
+#> 3 gsadf 2.67   2.07   2.32   2.77
 ```
 
 All four stocks appear to show exuberant behavior, and
@@ -103,7 +103,7 @@ diagnostics(est_stocks, cv = cv_stocks)
 #> 
 #> DAX:      Rejects H0 at the 1% significance level
 #> SMI:      Rejects H0 at the 1% significance level
-#> CAC:      Rejects H0 at the 5% significance level
+#> CAC:      Rejects H0 at the 1% significance level
 #> FTSE:     Rejects H0 at the 5% significance level
 ```
 
@@ -143,7 +143,7 @@ dstamp_stocks
 #> FTSE :
 #>        Start       Peak        End Duration   Signal Ongoing
 #> 1 1997-07-08 1997-08-12 1997-09-02        8 positive   FALSE
-#> 2 1997-09-23 1997-10-07 1997-11-04        6 positive   FALSE
+#> 2 1997-09-09 1997-10-07 1997-11-04        8 positive   FALSE
 #> 3 1998-02-10 1998-04-14 1998-06-24       19 positive   FALSE
 ```
 

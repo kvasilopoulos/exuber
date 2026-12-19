@@ -19,7 +19,7 @@ T -&amp;gt; Inf limit used in the paper."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,7 @@ T -&amp;gt; Inf limit used in the paper."><meta property="og:image" content="htt
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Monte Carlo critical values for the time-transformed test (STADF/GSTADF)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/R/radf_tt.R" class="external-link"><code>R/radf_tt.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/R/radf_tt.R" class="external-link"><code>R/radf_tt.R</code></a></small>
       <div class="d-none name"><code>radf_tt_cv.Rd</code></div>
     </div>
 
@@ -120,8 +120,8 @@ is accepted.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>You can check the <code>sadf_cv</code> column (STADF, that is, <code>r1 = 0</code> fixed)
 against the asymptotic values of Whitehouse (2019) quoted in footnote 4 of
-Kurozumi, Skrobotov &amp; Tsarev. For <code>minw/n = 0.1</code>, the values at (10\<!-- %, 5\\%, -->
-1\<!-- %) are (2.319, 2.626, 3.223). This published triple is for STADF and not for -->
+Kurozumi, Skrobotov &amp; Tsarev. For <code>minw/n = 0.1</code>, the values at (10%, 5%,
+1%) are (2.319, 2.626, 3.223). This published triple is for STADF and not for
 GSTADF (<code>gsadf_cv</code>). The paper gives its GSTADF critical values not as
 numbers in the text but only as "easily computed from" the code of the authors
 in R.</p>
@@ -140,9 +140,9 @@ per-time-point quantile across replicates. We validated the function in three
 ways. The last row of <code>badf_cv</code> is bit-identical to <code>adf_cv</code>, an exact
 identity because <code>adf</code> is the last point of <code>badf</code> in every replicate.
 The empirical false-alarm rate under <code>H0</code> is conservative relative to the
-nominal level (3.3\<!-- % at 5\\%, n = 100, minw = 20, nrep = 2000). The detection -->
+nominal level (3.3% at 5%, n = 100, minw = 20, nrep = 2000). The detection
 power on a synthetic bubble matches the established <code><a href="radf.html">radf()</a></code> and
-<code><a href="radf_mc_cv.html">radf_mc_cv()</a></code> pipeline almost exactly (18\<!-- % against 16\\%) on the identical -->
+<code><a href="radf_mc_cv.html">radf_mc_cv()</a></code> pipeline almost exactly (18% against 16%) on the identical
 series. <code><a href="radf_sign_cv.html">radf_sign_cv()</a></code> and <code><a href="radf_sign_dm_cv.html">radf_sign_dm_cv()</a></code> now compute the same
 boundary (see <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code>).</p>
     </div>
@@ -180,9 +180,9 @@ Econometrics. <a href="https://doi.org/10.1093/jjfinec/nbae026" class="external-
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sig     adf  sadf gsadf</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 90    0.899  2.35  3.32</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 95    1.34   2.63  3.67</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 99    1.97   3.27  4.39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> 90    0.778  2.33  3.32</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> 95    1.23   2.67  3.69</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> 99    1.97   3.28  4.68</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Volatility triples half-way through the sample. This is the case of</span></span></span>
 <span class="r-in"><span><span class="co"># non-stationary volatility that this test is built for, and plain radf()</span></span></span>

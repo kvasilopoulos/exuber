@@ -50,16 +50,16 @@ tidy_join(rsim_data, cv)
 #> # A tibble: 45 × 5
 #>    id    stat  tstat sig     crit
 #>    <fct> <fct> <dbl> <fct>  <dbl>
-#>  1 psy1  adf   -2.46 90    -0.584
-#>  2 psy1  adf   -2.46 95    -0.432
-#>  3 psy1  adf   -2.46 99    -0.154
-#>  4 psy1  sadf   1.95 90     1.49 
-#>  5 psy1  sadf   1.95 95     1.89 
-#>  6 psy1  sadf   1.95 99     2.77 
-#>  7 psy1  gsadf  5.19 90     2.86 
+#>  1 psy1  adf   -2.46 90    -0.547
+#>  2 psy1  adf   -2.46 95    -0.336
+#>  3 psy1  adf   -2.46 99     0.120
+#>  4 psy1  sadf   1.95 90     1.54 
+#>  5 psy1  sadf   1.95 95     2.14 
+#>  6 psy1  sadf   1.95 99     2.78 
+#>  7 psy1  gsadf  5.19 90     2.72 
 #>  8 psy1  gsadf  5.19 95     3.18 
-#>  9 psy1  gsadf  5.19 99     4.73 
-#> 10 psy2  adf   -2.86 90    -0.638
+#>  9 psy1  gsadf  5.19 99     4.61 
+#> 10 psy2  adf   -2.86 90    -0.668
 #> # ℹ 35 more rows
 
 # summary() and diagnostics() are themselves built on top of tidy_join()
@@ -69,43 +69,43 @@ summary(rsim_data, cv = cv)
 #> 
 #> psy1 :
 #> # A tibble: 3 × 5
-#>   stat  tstat   `90`   `95`   `99`
-#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>
-#> 1 adf   -2.46 -0.584 -0.432 -0.154
-#> 2 sadf   1.95  1.49   1.89   2.77 
-#> 3 gsadf  5.19  2.86   3.18   4.73 
+#>   stat  tstat   `90`   `95`  `99`
+#>   <fct> <dbl>  <dbl>  <dbl> <dbl>
+#> 1 adf   -2.46 -0.547 -0.336 0.120
+#> 2 sadf   1.95  1.54   2.14  2.78 
+#> 3 gsadf  5.19  2.72   3.18  4.61 
 #> 
 #> psy2 :
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`   `95`   `99`
 #>   <fct> <dbl>  <dbl>  <dbl>  <dbl>
-#> 1 adf   -2.86 -0.638 -0.494 -0.184
-#> 2 sadf   7.88  3.19   4.11   6.06 
-#> 3 gsadf  7.88  4.10   4.89   6.23 
+#> 1 adf   -2.86 -0.668 -0.510 -0.112
+#> 2 sadf   7.88  3.05   3.68   4.85 
+#> 3 gsadf  7.88  4.04   4.60   6.26 
 #> 
 #> evans :
 #> # A tibble: 3 × 5
-#>   stat  tstat   `90`   `95`   `99`
-#>   <fct> <dbl>  <dbl>  <dbl>  <dbl>
-#> 1 adf   -5.83 -0.531 -0.327 -0.175
-#> 2 sadf  -2.73  5.08   7.13  12.4  
-#> 3 gsadf  5.47  7.80   9.60  13.8  
+#>   stat  tstat   `90`   `95`    `99`
+#>   <fct> <dbl>  <dbl>  <dbl>   <dbl>
+#> 1 adf   -5.83 -0.574 -0.392 -0.0365
+#> 2 sadf  -2.73  4.97   7.06   9.82  
+#> 3 gsadf  5.47  7.61   9.33  12.7   
 #> 
 #> div :
 #> # A tibble: 3 × 5
-#>   stat  tstat   `90`    `95`  `99`
-#>   <fct> <dbl>  <dbl>   <dbl> <dbl>
-#> 1 adf   -1.95 -0.370 -0.0382 0.809
-#> 2 sadf   1.11  0.955  1.25   1.66 
-#> 3 gsadf  1.11  1.69   2.04   2.75 
+#>   stat  tstat   `90`   `95`  `99`
+#>   <fct> <dbl>  <dbl>  <dbl> <dbl>
+#> 1 adf   -1.95 -0.387 0.0591 0.576
+#> 2 sadf   1.11  1.02  1.31   1.73 
+#> 3 gsadf  1.11  1.68  1.97   2.61 
 #> 
 #> blan :
 #> # A tibble: 3 × 5
-#>   stat  tstat   `90`    `95`   `99`
-#>   <fct> <dbl>  <dbl>   <dbl>  <dbl>
-#> 1 adf   -5.15 -0.409 -0.0492  0.292
-#> 2 sadf   3.93  3.18   4.54    6.62 
-#> 3 gsadf 11.0   6.17   7.77   11.7  
+#>   stat  tstat   `90`   `95`  `99`
+#>   <fct> <dbl>  <dbl>  <dbl> <dbl>
+#> 1 adf   -5.15 -0.343 -0.150 0.274
+#> 2 sadf   3.93  3.03   4.47  6.90 
+#> 3 gsadf 11.0   5.50   7.47  9.68 
 #> 
 # }
 ```

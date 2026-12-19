@@ -87,9 +87,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat   tstat  `90`  `95`  `99`
 #>   <fct>  <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -0.293 0.855  1.32  2.06
-#> 2 sadf   4.47  2.34   2.70  3.43
-#> 3 gsadf  8.88  3.51   3.91  4.92
+#> 1 adf   -0.293 0.916  1.32  1.92
+#> 2 sadf   4.47  2.44   2.76  3.42
+#> 3 gsadf  8.88  3.48   3.95  5.15
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ─────────────────────────────── Sign-Based MC ──
@@ -130,20 +130,20 @@ summary(res_kp, cv = cv_kp)
 #> # A tibble: 3 × 5
 #>   stat  tstat   `90`   `95`  `99`
 #>   <fct> <dbl>  <dbl>  <dbl> <dbl>
-#> 1 adf   -1.72 -0.470 -0.140 0.535
-#> 2 sadf   1.50  1.07   1.37  1.90 
-#> 3 gsadf  2.63  1.98   2.25  2.80
+#> 1 adf   -1.72 -0.493 -0.119 0.432
+#> 2 sadf   1.50  1.18   1.47  1.96 
+#> 3 gsadf  2.63  2.01   2.22  2.83
 datestamp(res_kp, cv = cv_kp)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────────────── Monte Carlo ──
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    90   95 110       20 positive   FALSE
-#> 2   141  141 142        1 negative   FALSE
-#> 3   145  146 147        2 negative   FALSE
-#> 4   156  156 157        1 negative   FALSE
-#> 5   159  159 160        1 negative   FALSE
+#> 1    90   95 105       15 positive   FALSE
+#> 2   106  106 107        1 positive   FALSE
+#> 3   141  141 142        1 negative   FALSE
+#> 4   145  146 147        2 negative   FALSE
+#> 5   156  156 157        1 negative   FALSE
 ```
 
 ``` r

@@ -21,7 +21,7 @@ the shape of bsadf."><meta property="og:image" content="https://kvasilopoulos.gi
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ the shape of bsadf."><meta property="og:image" content="https://kvasilopoulos.gi
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>QPWY/QPSY Recursive Quantile Monitoring (Wu, Shi &amp; Wu 2025)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/v2.0.0/R/monitor_quantile.R" class="external-link"><code>R/monitor_quantile.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/kvasilopoulos/exuber/blob/main/R/monitor_quantile.R" class="external-link"><code>R/monitor_quantile.R</code></a></small>
       <div class="d-none name"><code>monitor_quantile.Rd</code></div>
     </div>
 
@@ -201,19 +201,19 @@ the shared pipeline and which do not.</p>
 
 
 <p>The asymptotic boundary is well sized near the median in finite samples, with a
-false-alarm rate of 3.5 to 4.0\<!-- % at a nominal 5\\% (Gaussian and \eqn{t_3} -->
+false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and \(t_3\)
 innovations, <code>tau = 0.5</code>). Away from the median the small early windows make
 both statistics oversized, and QPSY badly so even with Gaussian innovations. The
-false-alarm rate of QPSY is 35\<!-- % at \code{tau = 0.9} (Gaussian). With \eqn{t_3} -->
-innovations it is 21\<!-- % at \code{tau = 0.8} and 44\\% at \code{tau = 0.9} -->
-(<code>n = 100</code>). With \(t_3\) innovations the rate for QPWY is 7.5 to 8.5\<!-- % at -->
-<code>tau = 0.2</code> and <code>0.8</code> and 12.5\<!-- % at \code{tau = 0.9} (\code{n = 150}). -->
+false-alarm rate of QPSY is 35% at <code>tau = 0.9</code> (Gaussian). With \(t_3\)
+innovations it is 21% at <code>tau = 0.8</code> and 44% at <code>tau = 0.9</code>
+(<code>n = 100</code>). With \(t_3\) innovations the rate for QPWY is 7.5 to 8.5% at
+<code>tau = 0.2</code> and <code>0.8</code> and 12.5% at <code>tau = 0.9</code> (<code>n = 150</code>).
 Wu, Shi &amp; Wu advise against extreme quantiles in small samples and use bootstrap
 critical values for monitoring, which is what <code>boundary = "bootstrap"</code>
-provides. With it the false-alarm rate was between 4.5 and 6.5\<!-- % in all but one of -->
+provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of
 the cases above (<code>n = 100</code> for QPWY, <code>n = 60</code> for QPSY), including QPSY at
 <code>tau = 0.8</code> and <code>0.9</code>. The exception is QPSY with \(t_3\) innovations at
-<code>tau = 0.9</code>, which stays at 10\<!-- % when \code{nrep = 99}. A larger \code{nrep} and a -->
+<code>tau = 0.9</code>, which stays at 10% when <code>nrep = 99</code>. A larger <code>nrep</code> and a
 less extreme <code>tau</code> help. For <code>type = "qpsy"</code> with <code>tau</code> away from 0.5 and the
 asymptotic boundary, the function emits a short pointer as a message, once per R
 session (see <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></code>), and stores it as <code>attr(x, "caveat")</code>. The

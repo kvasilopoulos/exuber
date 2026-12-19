@@ -188,7 +188,7 @@ print(mon)
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────
 #> 
 #>    series  alarm  alarm_date  boundary
-#>   series1    156         156     2.051
+#>   series1    156         156     1.985
 #> 
 autoplot(mon)
 

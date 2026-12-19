@@ -76,13 +76,14 @@ critical values (`supDF_cv`, `supBZ_cv`, `U_cv`) for each series.
 ## Details
 
 The value of `U`, and not only its significance, is defined with a
-bootstrap-calibrated scaling ratio between the 95\\ `supDF` and `supBZ`
-(Section 2.3 of the paper). The union also keeps its size guarantee
-(Theorem 3 of the paper) only if the joint bootstrap computes `supDF`
-and `supBZ` from the *same* resampled series in each replication. This
-coupling is why the function stays a single bundled function, and does
-not split into a statistic and a critical-value function as most of
-exuber does. `supBZ` alone has no such coupling, so it does split. See
+bootstrap-calibrated scaling ratio between the 95% critical values of
+`supDF` and `supBZ` (Section 2.3 of the paper). The union also keeps its
+size guarantee (Theorem 3 of the paper) only if the joint bootstrap
+computes `supDF` and `supBZ` from the *same* resampled series in each
+replication. This coupling is why the function stays a single bundled
+function, and does not split into a statistic and a critical-value
+function as most of exuber does. `supBZ` alone has no such coupling, so
+it does split. See
 [`radf_sbz`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md)
 and
 [`radf_sbz_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md)

@@ -83,7 +83,7 @@ monitor(y, r_star = 0.5, nboot = 200, seed = 1)
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────
 #> 
 #>    series  alarm  alarm_date  boundary
-#>   series1    156         156      2.17
+#>   series1    156         156     1.766
 monitor(y, r_star = 0.5, boundary = "kurozumi")
 #> 
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = kurozumi) ─────

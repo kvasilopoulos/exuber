@@ -70,7 +70,7 @@ in contrast, runs a separate bootstrap for each dataset:
 cv <- radf_tt_cv(n = 300, minw = 30, nrep = 1000, seed = 1)
 cv$gsadf_cv
 #>      90%      95%      99% 
-#> 3.248911 3.584415 4.246916
+#> 3.279252 3.649351 4.412327
 ```
 
 ## What is estimated
@@ -117,9 +117,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat   tstat  `90`  `95`  `99`
 #>   <fct>  <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -0.997 0.876  1.26  1.95
-#> 2 sadf   3.27  2.33   2.63  3.19
-#> 3 gsadf  4.23  3.29   3.63  4.39
+#> 1 adf   -0.997 0.810  1.19  2.00
+#> 2 sadf   3.27  2.28   2.65  3.35
+#> 3 gsadf  4.23  3.30   3.69  4.32
 datestamp(res, cv = cv)
 #> 
 #> ── Datestamp (min_duration = 0) ───────────────────────── Time-Transformed MC ──

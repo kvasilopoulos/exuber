@@ -37,16 +37,16 @@ tidy_join(rsim, mc)
 #> # A tibble: 45 × 5
 #>    id    stat  tstat sig     crit
 #>    <fct> <fct> <dbl> <fct>  <dbl>
-#>  1 psy1  adf   -2.46 90    -0.424
-#>  2 psy1  adf   -2.46 95    -0.114
-#>  3 psy1  adf   -2.46 99     0.149
-#>  4 psy1  sadf   1.95 90     0.854
-#>  5 psy1  sadf   1.95 95     1.28 
-#>  6 psy1  sadf   1.95 99     1.79 
-#>  7 psy1  gsadf  5.19 90     1.62 
-#>  8 psy1  gsadf  5.19 95     2.03 
-#>  9 psy1  gsadf  5.19 99     2.56 
-#> 10 psy2  adf   -2.86 90    -0.424
+#>  1 psy1  adf   -2.46 90    -0.542
+#>  2 psy1  adf   -2.46 95    -0.198
+#>  3 psy1  adf   -2.46 99     0.304
+#>  4 psy1  sadf   1.95 90     0.948
+#>  5 psy1  sadf   1.95 95     1.14 
+#>  6 psy1  sadf   1.95 99     1.90 
+#>  7 psy1  gsadf  5.19 90     1.53 
+#>  8 psy1  gsadf  5.19 95     1.89 
+#>  9 psy1  gsadf  5.19 99     2.74 
+#> 10 psy2  adf   -2.86 90    -0.542
 #> # ℹ 35 more rows
 augment_join(rsim, mc)
 #> # A tibble: 2,430 × 8

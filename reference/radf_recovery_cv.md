@@ -2,14 +2,15 @@
 
 Computes critical values for the reverse-regression BSADF statistic that
 [`radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)
-uses. They are calibrated to the null limiting distribution of that
-statistic (Theorem 1 of Phillips & Shi 2014) and not to the standard
-forward boundary of
+uses. Under the null, a reversed random walk is a random walk plus a
+constant, and the intercept in every window regression removes the
+constant. The reverse statistic therefore has the null distribution of
+the forward one, and the function runs the Monte Carlo simulation of
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
-The simulated null path is reversed before the recursive computation,
-because reversal induces an endogeneity that has no analogue in the
-forward regression (see the Details of
-[`radf_recovery`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)).
+It differs from
+[`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+in what it returns: the GSADF critical value that gates the dating, and
+the `bsadf` boundary in reverse time.
 
 ## Usage
 
@@ -92,6 +93,6 @@ Other critical values:
 # \donttest{
 cv <- radf_recovery_cv(n = 100, minw = 20, nrep = 200)
 range(cv$bsadf_cv)
-#> [1] -0.3351885  1.9060722
+#> [1] -0.472077  1.463792
 # }
 ```

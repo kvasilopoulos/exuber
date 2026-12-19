@@ -6,8 +6,10 @@ proposed by Phillips et al. (2015)
 [doi:10.1111/iere.12132](https://doi.org/10.1111/iere.12132) and
 Pavlidis et al. (2016)
 [doi:10.1007/s11146-015-9531-2](https://doi.org/10.1007/s11146-015-9531-2)
-. The recursive least-squares algorithm uses the matrix inversion lemma,
-so no matrix has to be inverted at each step, which makes the tests much
+. It also provides heteroscedasticity-robust variants of these tests,
+alternative dating procedures and real-time monitoring procedures. The
+recursive least-squares algorithm uses the matrix inversion lemma, so no
+matrix has to be inverted at each step, which makes the tests much
 faster to compute. The package also simulates a variety of periodically
 collapsing bubble processes. Details can be found in Vasilopoulos et al.
 (2022)
@@ -18,30 +20,43 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
 `exuber.show_progress`
 
 - Should lengthy operations such as
-  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-  show a progress bar? Default: TRUE
+  [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
+  show a progress bar? Default: TRUE. The simulations that run in C++
+  (see `exuber.ncores`) show none.
 
 `exuber.parallel`
 
-- Should lengthy operations use parallel computation? Default: TRUE in
-  an interactive session and FALSE otherwise (scripts, knitr and R CMD
-  check), because starting workers costs a few seconds. Set it to TRUE
-  in a script to opt in. The worker cluster is started once per session
-  and reused. The `radf_*_cv()` and `radf_*_distr()` simulation engines
-  honor the option
-  ([`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
-  [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),
-  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md),
+- Should lengthy operations run on parallel worker processes? Default:
+  TRUE in an interactive session and FALSE otherwise (scripts, knitr and
+  R CMD check), because starting workers costs a few seconds. Set it to
+  TRUE in a script to opt in. The worker cluster is started once per
+  session and reused. The simulations of
   [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
   and
-  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)).
-  The standalone tests and monitors run serially regardless.
+  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
+  honor the option. The standalone tests and monitors run serially
+  regardless.
 
 `exuber.ncores`
 
-- How many cores to use for parallel computation. Default: the number of
-  system cores minus 1 (2 in a non-interactive session), capped by the
-  `MC_CORES` environment variable when it is set.
+- How many cores to use. It is the number of worker processes when
+  `exuber.parallel` is TRUE. It is also, always, the number of threads
+  on which
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
+  [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),
+  [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md),
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  and their `_distr()` versions,
+  [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md),
+  [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
+  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
+  and
+  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
+  run their replications in C++. Threads start at no noticeable cost,
+  and the results of these functions do not depend on the number of
+  threads. Default: the number of system cores minus 1 (2 in a
+  non-interactive session), capped by the `MC_CORES` environment
+  variable when it is set.
 
 `exuber.global_seed`
 
