@@ -45,6 +45,13 @@
   5.1 s instead of 2.9 minutes, and at n = 100 both take 0.1 s instead
   of about 3 s. Seeded critical values change; against the R loops the
   distributions pass a Kolmogorov–Smirnov test.
+- exuber vendors exubercore 0.5.1. With lags,
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  inverts the cross-product matrix of each first window with a Cholesky
+  factorisation written in C++ and no longer calls LAPACK, so the C++
+  replication loops do not depend on the LAPACK build being safe to call
+  from several threads. Statistics agree with the previous version to
+  2e-13.
 - [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
   runs the Monte Carlo loop of
   [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
