@@ -218,7 +218,7 @@ print.radf_sign_obj <- function(x, digits = max(3L, getOption("digits") - 3L), .
 #'
 #' You can check \code{sadf_cv} (single-supremum, \code{r1 = 0} fixed) against the
 #' asymptotic (\code{T = Inf}) sPWY values in Table 1 of the paper. For
-#' \code{minw/n = 0.1}, the values at (10\%, 5\%, 1\%) are (2.410, 2.734, 3.248).
+#' \code{minw/n = 0.1}, the values at (10%, 5%, 1%) are (2.410, 2.734, 3.248).
 #' \code{gsadf_cv} (double-supremum) corresponds to the sPSY row: (2.933, 3.180,
 #' 3.655).
 #'

@@ -84,7 +84,7 @@ coexplosive_select_lag <- function(y, x, lags) {
 #' \code{-6:6} follows the simulation design of the paper.
 #' @param nboot Number of wild bootstrap replications.
 #' @param sig_lvl Significance level, on the same 0 to 100 scale as the
-#' \code{sig_lvl} of \code{\link{datestamp}} (default \code{95}, which gives a 5\%
+#' \code{sig_lvl} of \code{\link{datestamp}} (default \code{95}, which gives a 5%
 #' upper-tail rejection region).
 #' @param seed Optional seed for the bootstrap draws.
 #'

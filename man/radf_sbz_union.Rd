@@ -61,7 +61,7 @@ is more powerful for a given series.
 }
 \details{
 The value of \code{U}, and not only its significance, is defined with a
-bootstrap-calibrated scaling ratio between the 95\\% critical values of
+bootstrap-calibrated scaling ratio between the 95\% critical values of
 \code{supDF} and \code{supBZ} (Section 2.3 of the paper). The union also keeps
 its size guarantee (Theorem 3 of the paper) only if the joint bootstrap computes
 \code{supDF} and \code{supBZ} from the \emph{same} resampled series in each

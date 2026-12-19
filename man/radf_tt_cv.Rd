@@ -41,8 +41,8 @@ T -> Inf limit used in the paper.
 \details{
 You can check the \code{sadf_cv} column (STADF, that is, \code{r1 = 0} fixed)
 against the asymptotic values of Whitehouse (2019) quoted in footnote 4 of
-Kurozumi, Skrobotov & Tsarev. For \code{minw/n = 0.1}, the values at (10\\%, 5\\%,
-1\\%) are (2.319, 2.626, 3.223). This published triple is for STADF and not for
+Kurozumi, Skrobotov & Tsarev. For \code{minw/n = 0.1}, the values at (10\%, 5\%,
+1\%) are (2.319, 2.626, 3.223). This published triple is for STADF and not for
 GSTADF (\code{gsadf_cv}). The paper gives its GSTADF critical values not as
 numbers in the text but only as "easily computed from" the code of the authors
 in R.
@@ -60,9 +60,9 @@ per-time-point quantile across replicates. We validated the function in three
 ways. The last row of \code{badf_cv} is bit-identical to \code{adf_cv}, an exact
 identity because \code{adf} is the last point of \code{badf} in every replicate.
 The empirical false-alarm rate under \code{H0} is conservative relative to the
-nominal level (3.3\\% at 5\\%, n = 100, minw = 20, nrep = 2000). The detection
+nominal level (3.3\% at 5\%, n = 100, minw = 20, nrep = 2000). The detection
 power on a synthetic bubble matches the established \code{radf()} and
-\code{radf_mc_cv()} pipeline almost exactly (18\\% against 16\\%) on the identical
+\code{radf_mc_cv()} pipeline almost exactly (18\% against 16\%) on the identical
 series. \code{radf_sign_cv()} and \code{radf_sign_dm_cv()} now compute the same
 boundary (see \code{vignette("naming-and-analysis")}).
 }

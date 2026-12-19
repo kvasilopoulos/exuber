@@ -29,7 +29,7 @@ variance (\code{i_hat} in Section VI).}
 \item{nboot}{Number of wild bootstrap replications.}
 
 \item{sig_lvl}{Significance level, on the same 0 to 100 scale as the
-\code{sig_lvl} of \code{\link{datestamp}} (default \code{95}, which gives a 5\\%
+\code{sig_lvl} of \code{\link{datestamp}} (default \code{95}, which gives a 5\%
 upper-tail rejection region).}
 
 \item{seed}{Optional seed for the bootstrap draws.}

@@ -163,8 +163,8 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' A series is dated only when the GSADF statistic of the reversed series exceeds
 #' its critical value from \code{\link{radf_recovery_cv}}. The date-by-date
 #' boundary is a pointwise critical value, so a random walk crosses it somewhere in
-#' the sample far more often than the nominal level (about 29\% of the time at
-#' n = 100 and the 95\% level, the same rate as the forward boundary of
+#' the sample far more often than the nominal level (about 29% of the time at
+#' n = 100 and the 95% level, the same rate as the forward boundary of
 #' \code{\link{radf_mc_cv}}). Requiring the sample-wide test to reject first brings
 #' the false-detection rate back to the nominal level, in the same way as
 #' \code{\link{datestamp}} gives no episodes to a series that does not reject.

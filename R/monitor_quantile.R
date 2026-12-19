@@ -191,19 +191,19 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #'
 #' @section Caveats:
 #' The asymptotic boundary is well sized near the median in finite samples, with a
-#' false-alarm rate of 3.5 to 4.0\% at a nominal 5\% (Gaussian and \eqn{t_3}
+#' false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and \eqn{t_3}
 #' innovations, \code{tau = 0.5}). Away from the median the small early windows make
 #' both statistics oversized, and QPSY badly so even with Gaussian innovations. The
-#' false-alarm rate of QPSY is 35\% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
-#' innovations it is 21\% at \code{tau = 0.8} and 44\% at \code{tau = 0.9}
-#' (\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 7.5 to 8.5\% at
-#' \code{tau = 0.2} and \code{0.8} and 12.5\% at \code{tau = 0.9} (\code{n = 150}).
+#' false-alarm rate of QPSY is 35% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
+#' innovations it is 21% at \code{tau = 0.8} and 44% at \code{tau = 0.9}
+#' (\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 7.5 to 8.5% at
+#' \code{tau = 0.2} and \code{0.8} and 12.5% at \code{tau = 0.9} (\code{n = 150}).
 #' Wu, Shi & Wu advise against extreme quantiles in small samples and use bootstrap
 #' critical values for monitoring, which is what \code{boundary = "bootstrap"}
-#' provides. With it the false-alarm rate was between 4.5 and 6.5\% in all but one of
+#' provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of
 #' the cases above (\code{n = 100} for QPWY, \code{n = 60} for QPSY), including QPSY at
 #' \code{tau = 0.8} and \code{0.9}. The exception is QPSY with \eqn{t_3} innovations at
-#' \code{tau = 0.9}, which stays at 10\% when \code{nrep = 99}. A larger \code{nrep} and a
+#' \code{tau = 0.9}, which stays at 10% when \code{nrep = 99}. A larger \code{nrep} and a
 #' less extreme \code{tau} help. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
 #' asymptotic boundary, the function emits a short pointer as a message, once per R
 #' session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The

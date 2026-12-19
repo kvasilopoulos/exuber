@@ -174,7 +174,7 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #'
 #' @inheritParams monitor
 #' @param b_alpha The boundary constant (eq. 29 of HB). The default \code{4.6} is the
-#' one-sided asymptotic calibration of HB for a 5\% significance level (their
+#' one-sided asymptotic calibration of HB for a 5% significance level (their
 #' Section 3). It is an asymptotic upper bound on the false-alarm probability (Chu,
 #' Stinchcombe & White 1996) and not an exact size, so it is typically conservative
 #' in finite samples. It is ignored when \code{boundary = "finite"}.
