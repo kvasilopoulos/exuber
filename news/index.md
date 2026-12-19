@@ -2,6 +2,8 @@
 
 ## exuber 2.0.0
 
+CRAN release: 2026-12-18
+
 This release adds tests, dating procedures and monitoring procedures
 from the recent literature on explosive time series. We checked each one
 against a published number, either by a formula-exact check, a table
