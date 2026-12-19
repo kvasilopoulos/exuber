@@ -17,7 +17,8 @@
 #' - How many cores to use. It is the number of worker processes when
 #'   \code{exuber.parallel} is TRUE. It is also, always, the number of threads on
 #'   which \code{radf_mc_cv()}, \code{radf_wb_cv()}, \code{radf_wb_ps_cv()},
-#'   \code{radf_sb_cv()} and their \code{_distr()} versions run their replications in C++. Threads start
+#'   \code{radf_sb_cv()} and their \code{_distr()} versions, \code{radf_recovery_cv()},
+#'   \code{radf_tt_cv()}, \code{radf_sign_cv()} and \code{radf_sign_dm_cv()} run their replications in C++. Threads start
 #'   at no noticeable cost, and the results of these functions do not depend on
 #'   the number of threads. Default: the number of system cores minus 1 (2 in a
 #'   non-interactive session), capped by the \code{MC_CORES} environment variable

@@ -16,57 +16,52 @@
 # GLS-demeaning. Returns the same badf/bsadf/adf/sadf/gsadf structure as
 # exuber's `radf()`, computed without a constant in the regression.
 gls_dfstat_grid <- function(y, minw) {
-  yc <- y - y[1]
-  n1 <- length(yc) - 1L
-  dy <- diff(yc)
-  ylag <- yc[1:n1]
-
-  if (minw >= n1) {
+  if (minw >= length(y) - 1L) {
     stop_glue("Argument 'minw' should be smaller than the number of observations minus one.")
   }
+  # exubercore's radf_gls(): the window sums come from differences of prefix
+  # sums, a window with a non-finite t-statistic (a flat stretch makes
+  # sum(ylag^2) zero, e.g. after the time transform) is skipped, and bsadf is
+  # the supremum over all window starts. Output in the layout of radf().
+  v <- radf_gls_cpp(y, minw)
+  total <- length(y) - minw
+  list(
+    badf = v[seq_len(total)],
+    bsadf = v[total + 3L + seq_len(total)],
+    adf = v[total + 1L],
+    sadf = v[total + 2L],
+    gsadf = v[total + 3L]
+  )
+}
 
-  csxx <- c(0, cumsum(ylag^2))
-  csxy <- c(0, cumsum(ylag * dy))
-  csyy <- c(0, cumsum(dy^2))
+# Monte Carlo critical values of gls_dfstat_grid() under a random walk, for
+# radf_tt_cv() (transform 0: the series itself), radf_sign_cv() (1: its
+# cumulated signs) and radf_sign_dm_cv() (2: its recursively demeaned
+# signs). The replications run in C++ (exubercore's radf_gls_mc()) on
+# exuber.ncores threads. The bsadf of each replication is already the
+# supremum over window starts, so its critical value is the quantile at each
+# time point, with no cummax() step.
+gls_mc_cv <- function(n, minw, nrep, seed, transform, method) {
+  assert_n(n)
+  assert_positive_int(n, greater_than = 5)
+  assert_positive_int(nrep)
+  minw <- minw %||% psy_minw(n)
+  assert_positive_int(minw, greater_than = 2)
 
-  b_idx <- minw:n1
-  a_idx <- 1:n1
+  set_rng(seed)
+  sims <- radf_gls_mc_cpp(n, minw, nrep, transform, sim_seed(), sim_threads())
+  total <- n - minw
+  pcnt <- c(0.9, 0.95, 0.99)
+  row_cv <- function(rows) t(apply(sims[rows, , drop = FALSE], 1, quantile_narm, probs = pcnt))
 
-  sxx <- outer(csxx[b_idx + 1], csxx[a_idx], "-")
-  sxy <- outer(csxy[b_idx + 1], csxy[a_idx], "-")
-  syy <- outer(csyy[b_idx + 1], csyy[a_idx], "-")
-  L <- outer(b_idx, a_idx, "-") + 1L
-
-  # a > b cells are not valid windows; their cumulative-sum differences are
-  # meaningless (and can be negative), so mask before dividing/sqrt-ing.
-  valid <- L >= minw
-  sxx[!valid] <- NA_real_
-
-  beta <- sxy / sxx
-  ssr <- syy - beta * sxy
-  sigma2 <- ssr / (L - 1)
-  tstat <- sxy / sqrt(sigma2 * sxx)
-
-  # Sxx can be (numerically) zero for a valid window if the time-transform
-  # resampled repeated observations into it (e.g. a flat stretch of the
-  # estimated variance profile on a short series); treat those as invalid
-  # too rather than propagating NaN/Inf.
-  valid <- valid & is.finite(tstat)
-  tstat[!valid] <- NA_real_
-
-  badf <- tstat[, 1]
-  adf <- badf[length(badf)]
-  sadf <- max(badf, na.rm = TRUE)
-
-  # row-wise max via max.col (C-level) instead of apply(), which dominates
-  # runtime on the O(T^2) grid.
-  tstat_filled <- tstat
-  tstat_filled[!valid] <- -Inf
-  best_col <- max.col(tstat_filled, ties.method = "first")
-  bsadf <- tstat_filled[cbind(seq_along(best_col), best_col)]
-  gsadf <- max(bsadf)
-
-  list(badf = badf, bsadf = bsadf, adf = adf, sadf = sadf, gsadf = gsadf)
+  list(
+    adf_cv = quantile_narm(sims[total + 1L, ], probs = pcnt, drop = FALSE),
+    sadf_cv = quantile_narm(sims[total + 2L, ], probs = pcnt, drop = FALSE),
+    gsadf_cv = quantile_narm(sims[total + 3L, ], probs = pcnt, drop = FALSE),
+    badf_cv = row_cv(seq_len(total)),
+    bsadf_cv = row_cv(total + 3L + seq_len(total))
+  ) %>%
+    add_attr(method = method, n = n, minw = minw, iter = nrep)
 }
 
 # Asymptotic (pivotal) critical values ---------------------------------------
@@ -137,48 +132,7 @@ gls_dfstat_grid <- function(y, minw) {
 #' @family critical values
 #' @export
 radf_tt_cv <- function(n, minw = NULL, nrep = 2000L, seed = NULL) {
-  assert_n(n)
-  assert_positive_int(n, greater_than = 5)
-  assert_positive_int(nrep)
-  minw <- minw %||% psy_minw(n)
-  assert_positive_int(minw, greater_than = 2)
-
-  set_rng(seed)
-  pcnt <- c(0.9, 0.95, 0.99)
-
-  results <- replicate(
-    nrep,
-    {
-      y <- cumsum(rnorm(n))
-      gls_dfstat_grid(y, minw)
-    },
-    simplify = FALSE
-  )
-
-  adf <- vapply(results, `[[`, numeric(1), "adf")
-  sadf <- vapply(results, `[[`, numeric(1), "sadf")
-  gsadf <- vapply(results, `[[`, numeric(1), "gsadf")
-
-  # badf/bsadf paths, one column per replicate -- unlike radf_mc_cv()'s own
-  # bsadf_cv (a cummax(badf)-across-replicates shortcut around the base C++
-  # engine's output shape), gls_dfstat_grid() already returns the genuine
-  # sup-over-all-window-starts bsadf at each point directly, so no cummax
-  # step is needed here: just the quantile of each row (time point) across
-  # replicates, same construction radf_mc_cv() uses for bsadf_cv itself.
-  n_minw <- length(results[[1]]$badf)
-  badf_mat <- vapply(results, `[[`, numeric(n_minw), "badf")
-  bsadf_mat <- vapply(results, `[[`, numeric(n_minw), "bsadf")
-  badf_cv <- t(apply(badf_mat, 1, quantile_narm, probs = pcnt))
-  bsadf_cv <- t(apply(bsadf_mat, 1, quantile_narm, probs = pcnt))
-
-  list(
-    adf_cv = quantile_narm(adf, probs = pcnt, drop = FALSE),
-    sadf_cv = quantile_narm(sadf, probs = pcnt, drop = FALSE),
-    gsadf_cv = quantile_narm(gsadf, probs = pcnt, drop = FALSE),
-    badf_cv = badf_cv,
-    bsadf_cv = bsadf_cv
-  ) %>%
-    add_attr(method = "Time-Transformed MC", n = n, minw = minw, iter = nrep) %>%
+  gls_mc_cv(n, minw, nrep, seed, transform = 0L, method = "Time-Transformed MC") %>%
     add_class("radf_cv", "tt_cv", "mc_cv")
 }
 

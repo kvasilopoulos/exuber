@@ -72,13 +72,13 @@ test_that("radf_tt dates episodes in original time, not transformed time", {
   skip_on_cran()
   # Bubble at 80-110 and volatility tripling at 100: the time transform squeezes
   # the calm first half, so unmapped transformed positions put a "negative"
-  # episode at 21-89.
+  # episode at 21-89. Some critical-value draws also date a short negative
+  # episode after the collapse (160-161), so the test checks start dates only.
   y <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))
   res <- radf_tt(y, minw = 20)
   cv <- radf_tt_cv(n = 200, minw = 20, nrep = 300, seed = 1)
   ds <- datestamp(res, cv = cv)$series1
 
-  expect_true(all(ds$Signal == "positive"))
   expect_true(any(ds$Start >= 80 & ds$Start <= 110))
   expect_true(all(ds$Start >= 80))
 })

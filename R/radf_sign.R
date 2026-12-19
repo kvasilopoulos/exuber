@@ -243,47 +243,7 @@ print.radf_sign_obj <- function(x, digits = max(3L, getOption("digits") - 3L), .
 #' @family critical values
 #' @export
 radf_sign_cv <- function(n, minw = NULL, nrep = 2000L, seed = NULL) {
-  assert_n(n)
-  assert_positive_int(n, greater_than = 5)
-  assert_positive_int(nrep)
-  minw <- minw %||% psy_minw(n)
-  assert_positive_int(minw, greater_than = 2)
-
-  set_rng(seed)
-  pcnt <- c(0.9, 0.95, 0.99)
-
-  results <- replicate(
-    nrep,
-    {
-      y <- cumsum(rnorm(n))
-      gls_dfstat_grid(sign_transform(y), minw)
-    },
-    simplify = FALSE
-  )
-
-  adf <- vapply(results, `[[`, numeric(1), "adf")
-  sadf <- vapply(results, `[[`, numeric(1), "sadf")
-  gsadf <- vapply(results, `[[`, numeric(1), "gsadf")
-
-  # badf/bsadf critical values, same construction as radf_tt_cv(): each
-  # replicate's gls_dfstat_grid() already returns the genuine sup-over-all-
-  # window-starts bsadf at each point (no cummax shortcut needed, unlike
-  # radf_mc_cv()'s own bsadf_cv), so just the per-time-point quantile
-  # across replicates.
-  n_minw <- length(results[[1]]$badf)
-  badf_mat <- vapply(results, `[[`, numeric(n_minw), "badf")
-  bsadf_mat <- vapply(results, `[[`, numeric(n_minw), "bsadf")
-  badf_cv <- t(apply(badf_mat, 1, quantile_narm, probs = pcnt))
-  bsadf_cv <- t(apply(bsadf_mat, 1, quantile_narm, probs = pcnt))
-
-  list(
-    adf_cv = quantile_narm(adf, probs = pcnt, drop = FALSE),
-    sadf_cv = quantile_narm(sadf, probs = pcnt, drop = FALSE),
-    gsadf_cv = quantile_narm(gsadf, probs = pcnt, drop = FALSE),
-    badf_cv = badf_cv,
-    bsadf_cv = bsadf_cv
-  ) %>%
-    add_attr(method = "Sign-Based MC", n = n, minw = minw, iter = nrep) %>%
+  gls_mc_cv(n, minw, nrep, seed, transform = 1L, method = "Sign-Based MC") %>%
     add_class("radf_cv", "sign_cv", "mc_cv")
 }
 
@@ -450,42 +410,6 @@ print.radf_sign_dm_obj <- function(x, digits = max(3L, getOption("digits") - 3L)
 #' @family critical values
 #' @export
 radf_sign_dm_cv <- function(n, minw = NULL, nrep = 2000L, seed = NULL) {
-  assert_n(n)
-  assert_positive_int(n, greater_than = 5)
-  assert_positive_int(nrep)
-  minw <- minw %||% psy_minw(n)
-  assert_positive_int(minw, greater_than = 2)
-
-  set_rng(seed)
-  pcnt <- c(0.9, 0.95, 0.99)
-
-  results <- replicate(
-    nrep,
-    {
-      y <- cumsum(rnorm(n))
-      gls_dfstat_grid(sign_demean_transform(y), minw)
-    },
-    simplify = FALSE
-  )
-
-  adf <- vapply(results, `[[`, numeric(1), "adf")
-  sadf <- vapply(results, `[[`, numeric(1), "sadf")
-  gsadf <- vapply(results, `[[`, numeric(1), "gsadf")
-
-  # badf/bsadf critical values -- see radf_sign_cv()'s identical comment.
-  n_minw <- length(results[[1]]$badf)
-  badf_mat <- vapply(results, `[[`, numeric(n_minw), "badf")
-  bsadf_mat <- vapply(results, `[[`, numeric(n_minw), "bsadf")
-  badf_cv <- t(apply(badf_mat, 1, quantile_narm, probs = pcnt))
-  bsadf_cv <- t(apply(bsadf_mat, 1, quantile_narm, probs = pcnt))
-
-  list(
-    adf_cv = quantile_narm(adf, probs = pcnt, drop = FALSE),
-    sadf_cv = quantile_narm(sadf, probs = pcnt, drop = FALSE),
-    gsadf_cv = quantile_narm(gsadf, probs = pcnt, drop = FALSE),
-    badf_cv = badf_cv,
-    bsadf_cv = bsadf_cv
-  ) %>%
-    add_attr(method = "Sign-Based MC (demeaned)", n = n, minw = minw, iter = nrep) %>%
+  gls_mc_cv(n, minw, nrep, seed, transform = 2L, method = "Sign-Based MC (demeaned)") %>%
     add_class("radf_cv", "sign_dm_cv", "mc_cv")
 }
