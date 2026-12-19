@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="2.0.1" id="exuber-201">exuber 2.0.1<a class="anchor" aria-label="anchor" href="#exuber-201"></a></h2>
+<h2 class="pkg-version" data-toc-text="2.1.0" id="exuber-210">exuber 2.1.0<a class="anchor" aria-label="anchor" href="#exuber-210"></a></h2>
 <ul><li>The replication loops of <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code>, <code><a href="../reference/radf_wb_cv.html">radf_wb_cv()</a></code>, <code><a href="../reference/radf_wb_ps_cv.html">radf_wb_ps_cv()</a></code>, <code><a href="../reference/radf_sb_cv.html">radf_sb_cv()</a></code> and their <code>_distr()</code> versions run in C++ (exubercore 0.4.0) on <code>getOption("exuber.ncores")</code> threads. At n = 100 with 2000 replications on 8 threads, <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code> takes 0.15 s instead of 2.1 s, <code><a href="../reference/radf_wb_cv.html">radf_wb_cv()</a></code> 0.17 s instead of 2.0 s, <code><a href="../reference/radf_wb_ps_cv.html">radf_wb_ps_cv()</a></code> with one lag 1.1 s instead of 5.8 s, and <code><a href="../reference/radf_sb_cv.html">radf_sb_cv()</a></code> on three series 3.2 s instead of 16.5 s. Each replication draws from its own random-number stream, so a seed gives the same result on any number of threads. pyexuber runs the same loops, and given the same exubercore seed the two packages return the same numbers. The draws differ from those of the R loops, so seeded results from these functions change. The distributions do not: we compared each with the R loop it replaces by a Kolmogorov–Smirnov test. <code>exuber.parallel</code> no longer affects these functions.</li>
 <li>
 <code><a href="../reference/radf_tt_cv.html">radf_tt_cv()</a></code>, <code><a href="../reference/radf_sign_cv.html">radf_sign_cv()</a></code> and <code><a href="../reference/radf_sign_dm_cv.html">radf_sign_dm_cv()</a></code> run their replications in C++ (exubercore 0.5.0’s <code>radf_gls_mc()</code>) on <code>getOption("exuber.ncores")</code> threads, and <code><a href="../reference/radf_tt.html">radf_tt()</a></code>, <code><a href="../reference/radf_sign.html">radf_sign()</a></code> and <code><a href="../reference/radf_sign_dm.html">radf_sign_dm()</a></code> compute the statistic with exubercore’s <code>radf_gls()</code>, which agrees with the R version to 4e-12. The R code built the full grid of window starts and ends as n x n matrices for every replication. With 2000 replications on 8 threads, <code><a href="../reference/radf_sign_cv.html">radf_sign_cv()</a></code> at n = 800 takes 4.2 s instead of 5.8 minutes and <code><a href="../reference/radf_tt_cv.html">radf_tt_cv()</a></code> 5.1 s instead of 2.9 minutes, and at n = 100 both take 0.1 s instead of about 3 s. Seeded critical values change; against the R loops the distributions pass a Kolmogorov–Smirnov test.</li>
