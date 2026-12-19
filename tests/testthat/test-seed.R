@@ -13,7 +13,8 @@ test_that("the C++ simulation loops give the same result on any number of thread
     out <- list(
       mc = radf_mc_cv(40, nrep = 30, lag = 1, seed = 123),
       wb = radf_wb_cv(dta[, 1:2], nboot = 30, dist_rad = TRUE, seed = 123),
-      wb_ps = radf_wb_ps_cv(dta[, 1], nboot = 30, adflag = 1, seed = 123)
+      wb_ps = radf_wb_ps_cv(dta[, 1], nboot = 30, adflag = 1, seed = 123),
+      sb = radf_sb_cv(dta[, 1:3], nboot = 30, lag = 1, seed = 123)
     )
     lapply(out, function(x) `attr<-`(x, "parallel", NULL))
   }

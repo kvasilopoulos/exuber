@@ -25,8 +25,8 @@ bar? Default: TRUE. The simulations that run in C++ (see
 an interactive session and FALSE otherwise (scripts, knitr and R CMD check),
 because starting workers costs a few seconds. Set it to TRUE in a script to opt
 in. The worker cluster is started once per session and reused. The
-simulations of \code{radf_sb_cv()}, \code{radf_recovery_cv()} and
-\code{radf_common_cv()} honor the option. The standalone tests and monitors
+simulations of \code{radf_recovery_cv()} and \code{radf_common_cv()} honor
+the option. The standalone tests and monitors
 run serially regardless.
 }
 
@@ -34,8 +34,8 @@ run serially regardless.
 \itemize{
 \item How many cores to use. It is the number of worker processes when
 \code{exuber.parallel} is TRUE. It is also, always, the number of threads on
-which \code{radf_mc_cv()}, \code{radf_wb_cv()}, \code{radf_wb_ps_cv()} and
-their \code{_distr()} versions run their replications in C++. Threads start
+which \code{radf_mc_cv()}, \code{radf_wb_cv()}, \code{radf_wb_ps_cv()},
+\code{radf_sb_cv()} and their \code{_distr()} versions run their replications in C++. Threads start
 at no noticeable cost, and the results of these functions do not depend on
 the number of threads. Default: the number of system cores minus 1 (2 in a
 non-interactive session), capped by the \code{MC_CORES} environment variable

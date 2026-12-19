@@ -13,7 +13,7 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
   # Pedersen & Schütte (2020): a *fixed* lag order causes size distortion
   # under autocorrelated innovations; automatic AIC/BIC selection fixes it
   # (their Section 4, e.g. Table 4.8). Selected once per series and the max
-  # taken across the panel, since the rest of this function (pointer,
+  # taken across the panel, since the rest of this function (the
   # resmat/initmat dimensions, the bootstrap DGP loop) assumes one common
   # lag order for the whole panel, matching radf()'s own single-`lag` API.
   if (type != "fixed") {
@@ -24,13 +24,10 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
     ))
   }
 
-  pointer <- nr - minw - lag
-
   initmat <- matrix(0, nc, 1 + lag)
   resmat <- matrix(0, nr - 2 - lag, nc)
   coefmat <- matrix(0, nc, 2 + lag)
 
-  set_rng(seed)
   for (j in 1:nc) {
     ys <- y[, j]
     dy <- ys[-1] - ys[-nr]
@@ -44,47 +41,22 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
     resmat[, j] <- res
   }
 
-  nres <- NROW(resmat)
-
-  do_par <- getOption("exuber.parallel")
+  # The bootstrap loop runs in C++ (exubercore's radf_sb()): one shared
+  # residual index draw per replication, the intercept kept in the sieve DGP,
+  # and the panel BSADF as the cross-sectional mean of the series' paths.
   set_rng(seed)
-
-  edf_bsadf_panel <- with_backend({
-    p <- progressor(steps = nboot)
-    foreach(
-      i = 1:nboot,
-      .options.future = list(
-        seed = TRUE,
-        globals = structure(TRUE, add = c("rls_gsadf", "unroot"))
-      ),
-      .inorder = FALSE
-    ) %dofuture%
-      {
-        boot_index <- sample(1:nres, replace = TRUE)
-        p()
-        bsadf_boot <- 0
-        for (j in 1:nc) {
-          boot_res <- resmat[boot_index, j]
-          dboot_res <- boot_res - mean(boot_res)
-          # The estimated intercept stays in the DGP. The drift is a nuisance
-          # parameter, not part of the null (which restricts only the root),
-          # and radf() sees the sample's drift, so the bootstrap must too.
-          # Leaving it out made the panel test oversized: 17% at a nominal 5%
-          # for 5 driftless series, 69% with a drift of 0.2 (2.0.1 NEWS).
-          dy_boot <- c(
-            initmat[j, (lag + 1):1],
-            stats::filter(coefmat[j, 1] + dboot_res, coefmat[j, -1], "rec", init = initmat[j, ])
-          )
-          y_boot <- cumsum(c(y[1, j], dy_boot))
-          yxmat_boot <- unroot(x = y_boot, lag)
-          aux_boot <- rls_gsadf(yxmat_boot, minw, lag)
-          # panel BSADF is the cross-sectional mean of the series' BSADF paths
-          bsadf_boot <- bsadf_boot + aux_boot[-c(1:(pointer + 3))]
-        }
-        bsadf_boot / nc
-      }
-  })
-  edf_bsadf_panel <- do.call(cbind, edf_bsadf_panel)
+  nthreads <- sim_threads()
+  edf_bsadf_panel <- radf_sb_cpp(
+    y,
+    resmat,
+    coefmat,
+    initmat,
+    minw,
+    lag,
+    nboot,
+    sim_seed(),
+    nthreads
+  )
 
   bsadf_crit <- unname(edf_bsadf_panel)
   gsadf_crit <- apply(edf_bsadf_panel, 2, max) %>% unname()
@@ -99,7 +71,7 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
       lag = lag,
       iter = nboot,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     )
 }
 
@@ -122,9 +94,6 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
 #' @param max_lag Maximum lag order to search over when \code{type} is
 #' \code{"aic"} or \code{"bic"}. It is ignored when \code{type = "fixed"}.
 #'
-#' @importFrom foreach foreach
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 #' @importFrom stats quantile lm
 #' @family critical values
 #' @export
