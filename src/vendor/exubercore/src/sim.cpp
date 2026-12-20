@@ -1,3 +1,14 @@
+// Keep every floating-point operation separately rounded. GCC fuses a*b + c
+// into one FMA instruction when the target has FMA, and which sums it fuses
+// depends on the vectorised code path, which depends on buffer alignment: the
+// last bit of radf() then changed with the thread that ran it. The pragma
+// sits in the source, ahead of every include, so that every build (CMake, R,
+// Python) gets it; -ffp-contract=off in a package's flags would fail R CMD
+// check. Clang contracts only within one expression and needs nothing.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC optimize("fp-contract=off")
+#endif
+
 #include "exubercore/sim.hpp"
 
 #include "exubercore/radf.hpp"
