@@ -130,9 +130,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf    4.83 0.948  1.65  2.65
-#> 2 sadf   4.83 2.24   2.49  3.26
-#> 3 gsadf  5.29 2.77   3.00  3.58
+#> 1 adf    4.83  1.04  1.59  2.31
+#> 2 sadf   4.83  2.10  2.37  2.84
+#> 3 gsadf  5.29  2.90  3.33  4.18
 #> 
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4
@@ -148,7 +148,7 @@ datestamp(res, cv = cv)
 #> 1   129  129 130        1 positive   FALSE
 #> 2   132  132 133        1 positive   FALSE
 #> 3   134  134 135        1 positive   FALSE
-#> 4   172  200 200       29 positive    TRUE
+#> 4   171  200 200       30 positive    TRUE
 #> 
 autoplot(res, cv = cv)
 

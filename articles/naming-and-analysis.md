@@ -271,9 +271,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -1.39 0.825  1.13  1.61
-#> 2 sadf   1.67 1.58   2.11  3.36
-#> 3 gsadf  1.91 3.37   5.06  6.21
+#> 1 adf   -1.39 0.811  1.03  1.49
+#> 2 sadf   1.67 1.56   1.94  4.00
+#> 3 gsadf  1.91 3.38   4.65  7.52
 tidy(res, cv = cv)
 #> # A tibble: 1 × 4
 #>   id        adf  sadf gsadf
@@ -303,9 +303,10 @@ datestamp(res2, cv = cv2)
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1   128  129 130        2 positive   FALSE
-#> 2   132  134 135        3 positive   FALSE
-#> 3   172  200 200       29 positive    TRUE
+#> 1   128  129 133        5 positive   FALSE
+#> 2   134  134 135        1 positive   FALSE
+#> 3   167  168 169        2 positive   FALSE
+#> 4   170  200 200       31 positive    TRUE
 autoplot(res2, cv = cv2)
 ```
 

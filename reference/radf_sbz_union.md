@@ -157,8 +157,8 @@ print(res)
 #> 
 #> ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────
 #> 
-#>    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U
-#>   series1  9.264  4.829  9.264        0    0.005  0.005
+#>    series  supDF  supBZ      U  p_supDF  p_supBZ  p_U
+#>   series1  9.264  4.829  9.264        0        0    0
 #> 
 autoplot(res)
 

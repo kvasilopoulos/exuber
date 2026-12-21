@@ -179,9 +179,9 @@ summary(res_sbz, cv = cv_sbz)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -1.39 0.825  1.13  1.61
-#> 2 sadf   1.67 1.58   2.11  3.36
-#> 3 gsadf  1.91 3.37   5.06  6.21
+#> 1 adf   -1.39 0.811  1.03  1.49
+#> 2 sadf   1.67 1.56   1.94  4.00
+#> 3 gsadf  1.91 3.38   4.65  7.52
 ```
 
 The kernel-volatility weighting that makes `supBZ` robust to
@@ -208,9 +208,9 @@ summary(res_sbz2, cv = cv_sbz2)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf    4.83 0.948  1.65  2.65
-#> 2 sadf   4.83 2.24   2.49  3.26
-#> 3 gsadf  5.29 2.77   3.00  3.58
+#> 1 adf    4.83  1.04  1.59  2.31
+#> 2 sadf   4.83  2.10  2.37  2.84
+#> 3 gsadf  5.29  2.90  3.33  4.18
 datestamp(res_sbz2, cv = cv_sbz2)
 #> 
 #> ── Datestamp (min_duration = 0) ──────────────────────── Wild Bootstrap (SBZ) ──
@@ -220,7 +220,7 @@ datestamp(res_sbz2, cv = cv_sbz2)
 #> 1   129  129 130        1 positive   FALSE
 #> 2   132  132 133        1 positive   FALSE
 #> 3   134  134 135        1 positive   FALSE
-#> 4   172  200 200       29 positive    TRUE
+#> 4   171  200 200       30 positive    TRUE
 ```
 
 ``` r
@@ -243,7 +243,7 @@ radf_sbz_union(y, nboot = 200, seed = 1)
 #> ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────
 #> 
 #>    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U
-#>   series1  9.329   1.67  9.329        0    0.085  0.005
+#>   series1  9.329   1.67  9.329        0    0.075  0.015
 ```
 
 Its

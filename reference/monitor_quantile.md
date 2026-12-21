@@ -198,7 +198,7 @@ print(res)
 #> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto
 #> 
 #>    series  alarm  alarm_date  delta  boundary
-#>   series1    165         165  0.623     1.934
+#>   series1    164         164  0.623     1.636
 #> 
 autoplot(res)
 
@@ -214,7 +214,7 @@ monitor_quantile(y[101:200], tau = 0.5, nrep = 100, seed = 1, type = "qpsy")
 #> ── monitor_quantile (QPSY, n = 100, minw = 19, tau = 0.5, sig_lvl = 95%, asympto
 #> 
 #>    series  alarm  alarm_date  delta  boundary
-#>   series1     53          53  0.754     2.172
+#>   series1     53          53  0.754     2.062
 #> 
 
 # Bootstrap boundary (Algorithm 1 of Wu, Shi & Wu): one full statistic path per

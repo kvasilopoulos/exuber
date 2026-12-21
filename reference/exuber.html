@@ -75,21 +75,24 @@ Testing for and dating periods of explosive dynamics (exuberance) in time series
     <h2 id="package-options">Package options<a class="anchor" aria-label="anchor" href="#package-options"></a></h2>
 
 
-<p><code>exuber.show_progress</code></p><ul><li><p>Should lengthy operations such as <code><a href="radf_recovery_cv.html">radf_recovery_cv()</a></code> show a progress
-bar? Default: TRUE. The simulations that run in C++ (see
-<code>exuber.ncores</code>) show none.</p></li>
+<p><code>exuber.show_progress</code></p><ul><li><p>Should lengthy operations such as the bootstrap boundary of
+<code><a href="monitor_quantile.html">monitor_quantile()</a></code> show a progress bar? Default: TRUE. The
+simulations that run in C++ (see <code>exuber.ncores</code>) show none.</p></li>
 </ul><p><code>exuber.parallel</code></p><ul><li><p>Should lengthy operations run on parallel worker processes? Default: TRUE in
 an interactive session and FALSE otherwise (scripts, knitr and R CMD check),
 because starting workers costs a few seconds. Set it to TRUE in a script to opt
-in. The worker cluster is started once per session and reused. The
-simulations of <code><a href="radf_recovery_cv.html">radf_recovery_cv()</a></code> and <code><a href="radf_common_cv.html">radf_common_cv()</a></code> honor
-the option. The standalone tests and monitors
-run serially regardless.</p></li>
+in. The worker cluster is started once per session and reused. Only the
+bootstrap boundary of <code><a href="monitor_quantile.html">monitor_quantile()</a></code> uses it. The other
+simulations run in C++ threads (see <code>exuber.ncores</code>), and the
+remaining tests and monitors run serially.</p></li>
 </ul><p><code>exuber.ncores</code></p><ul><li><p>How many cores to use. It is the number of worker processes when
 <code>exuber.parallel</code> is TRUE. It is also, always, the number of threads on
 which <code><a href="radf_mc_cv.html">radf_mc_cv()</a></code>, <code><a href="radf_wb_cv.html">radf_wb_cv()</a></code>, <code><a href="radf_wb_ps_cv.html">radf_wb_ps_cv()</a></code>,
 <code><a href="radf_sb_cv.html">radf_sb_cv()</a></code> and their <code>_distr()</code> versions, <code><a href="radf_recovery_cv.html">radf_recovery_cv()</a></code>,
-<code><a href="radf_tt_cv.html">radf_tt_cv()</a></code>, <code><a href="radf_sign_cv.html">radf_sign_cv()</a></code> and <code><a href="radf_sign_dm_cv.html">radf_sign_dm_cv()</a></code> run their replications in C++. Threads start
+<code><a href="radf_tt_cv.html">radf_tt_cv()</a></code>, <code><a href="radf_sign_cv.html">radf_sign_cv()</a></code>, <code><a href="radf_sign_dm_cv.html">radf_sign_dm_cv()</a></code>,
+<code><a href="radf_sbz_cv.html">radf_sbz_cv()</a></code>, <code><a href="radf_sbz_union.html">radf_sbz_union()</a></code>, <code><a href="radf_common_cv.html">radf_common_cv()</a></code>,
+<code><a href="quantile_test.html">quantile_test()</a></code> and the asymptotic boundary of
+<code><a href="monitor_quantile.html">monitor_quantile()</a></code> run their replications in C++. Threads start
 at no noticeable cost, and the results of these functions do not depend on
 the number of threads. Default: the number of system cores minus 1 (2 in a
 non-interactive session), capped by the <code>MC_CORES</code> environment variable

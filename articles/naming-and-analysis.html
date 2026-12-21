@@ -384,9 +384,9 @@ the volatility-robustness page.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat  tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.39</span> 0.825  1.13  1.61</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.67 1.58   2.11  3.36</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  1.91 3.37   5.06  6.21</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.39</span> 0.811  1.03  1.49</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.67 1.56   1.94  4.00</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  1.91 3.38   4.65  7.52</span></span>
 <span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
 <span><span class="co">#&gt;   id        adf  sadf gsadf</span></span>
@@ -412,9 +412,10 @@ sample):</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; series1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
-<span><span class="co">#&gt; 1   128  129 130        2 positive   FALSE</span></span>
-<span><span class="co">#&gt; 2   132  134 135        3 positive   FALSE</span></span>
-<span><span class="co">#&gt; 3   172  200 200       29 positive    TRUE</span></span>
+<span><span class="co">#&gt; 1   128  129 133        5 positive   FALSE</span></span>
+<span><span class="co">#&gt; 2   134  134 135        1 positive   FALSE</span></span>
+<span><span class="co">#&gt; 3   167  168 169        2 positive   FALSE</span></span>
+<span><span class="co">#&gt; 4   170  200 200       31 positive    TRUE</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res2</span>, cv <span class="op">=</span> <span class="va">cv2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="naming-and-analysis_files/figure-html/sbz-full-reject-1.png" class="r-plt" alt="" width="700"></p>
 </div>

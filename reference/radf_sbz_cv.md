@@ -122,9 +122,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   0.103  1.14  1.56  1.81
-#> 2 sadf  3.95   2.13  2.48  3.24
-#> 3 gsadf 4.49   2.60  2.92  3.50
+#> 1 adf   0.103 0.945  1.54  1.87
+#> 2 sadf  3.95  2.05   2.35  3.05
+#> 3 gsadf 4.49  2.54   2.89  3.32
 #> 
 datestamp(res, cv = cv)
 #> 
@@ -132,9 +132,9 @@ datestamp(res, cv = cv)
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    64   82 102       38 positive   FALSE
-#> 2   109  111 113        4 positive   FALSE
-#> 3   114  114 115        1 positive   FALSE
+#> 1    64   82 101       37 positive   FALSE
+#> 2   111  111 113        2 positive   FALSE
+#> 3   114  114 117        3 positive   FALSE
 #> 
 # }
 ```

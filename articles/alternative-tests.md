@@ -126,7 +126,7 @@ quantile_test(y_t3, nrep = 100, seed = 1)
 #> ── quantile_test (n = 100, sig_lvl = 95%) ──────────────────────────────────────
 #> 
 #>    series   tau  tstat    crit  delta  detected
-#>   series1  0.25  4.684  0.6824  0.379      TRUE
+#>   series1  0.25  4.684  0.7191  0.379      TRUE
 ```
 
 ``` r

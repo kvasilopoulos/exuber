@@ -45,7 +45,34 @@
   5.1 s instead of 2.9 minutes, and at n = 100 both take 0.1 s instead
   of about 3 s. Seeded critical values change; against the R loops the
   distributions pass a Kolmogorov–Smirnov test.
-- exuber vendors exubercore 0.5.2. With lags,
+- [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md),
+  [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
+  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md),
+  [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
+  and the asymptotic boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  run their simulations in C++ (exubercore 0.6.0) on
+  `getOption("exuber.ncores")` threads, and
+  [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md)
+  computes its WLS statistic with exubercore’s `radf_wls()`, which
+  agrees with the R version to 1e-14. At n = 400 with the default
+  settings on 8 threads,
+  [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md)
+  takes 0.9 s instead of 7.5 s,
+  [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md)
+  0.7 s instead of 8.5 s,
+  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
+  0.7 s instead of 3.5 s and
+  [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
+  0.01 s instead of 1 s. 500 replications of the QPSY boundary take 0.1
+  s instead of 24 s, but `monitor_quantile(type = "qpsy")` still takes
+  about a minute at n = 400, because the quantile-regression fits of the
+  statistic stay in R. Seeded results of these functions change. Against
+  the R code they replace, the distributions pass a Kolmogorov–Smirnov
+  test (`docs/replication/core-workflow/radf_sim_cpp_validation.R`).
+  `exuber.parallel` now affects only the bootstrap boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md).
+- exuber vendors exubercore 0.6.0. With lags,
   [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
   inverts the cross-product matrix of each first window with a Cholesky
   factorisation written in C++ and no longer calls LAPACK, so the C++

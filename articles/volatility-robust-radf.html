@@ -268,9 +268,9 @@ support:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat  tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.39</span> 0.825  1.13  1.61</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.67 1.58   2.11  3.36</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  1.91 3.37   5.06  6.21</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf   -<span style="color: #BB0000;">1.39</span> 0.811  1.03  1.49</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   1.67 1.56   1.94  4.00</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  1.91 3.38   4.65  7.52</span></span></code></pre></div>
 <p>The kernel-volatility weighting that makes <code>supBZ</code> robust
 to heteroskedasticity costs some power relative to the other tests. The
 default bubble of <code><a href="../reference/sim_psy1.html">sim_psy1()</a></code> is mild (30 periods at
@@ -292,9 +292,9 @@ of the sample, on the same volatility break) does clear it:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   stat  tstat  `90`  `95`  `99`</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf    4.83 0.948  1.65  2.65</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   4.83 2.24   2.49  3.26</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  5.29 2.77   3.00  3.58</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> adf    4.83  1.04  1.59  2.31</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sadf   4.83  2.10  2.37  2.84</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> gsadf  5.29  2.90  3.33  4.18</span></span>
 <span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res_sbz2</span>, cv <span class="op">=</span> <span class="va">cv_sbz2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 0) ──────────────────────── Wild Bootstrap (SBZ) ──</span></span>
@@ -304,7 +304,7 @@ of the sample, on the same volatility break) does clear it:</p>
 <span><span class="co">#&gt; 1   129  129 130        1 positive   FALSE</span></span>
 <span><span class="co">#&gt; 2   132  132 133        1 positive   FALSE</span></span>
 <span><span class="co">#&gt; 3   134  134 135        1 positive   FALSE</span></span>
-<span><span class="co">#&gt; 4   172  200 200       29 positive    TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; 4   171  200 200       30 positive    TRUE</span></span></code></pre></div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res_sbz2</span>, cv <span class="op">=</span> <span class="va">cv_sbz2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="volatility-robust-radf_files/figure-html/sbz-strong-plot-1.png" class="r-plt" alt="" width="700"></p>
@@ -321,7 +321,7 @@ hedges against by combining <code>supBZ</code> with the classic
 <span><span class="co">#&gt; ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U</span></span>
-<span><span class="co">#&gt;   series1  9.329   1.67  9.329        0    0.085  0.005</span></span></code></pre></div>
+<span><span class="co">#&gt;   series1  9.329   1.67  9.329        0    0.075  0.015</span></span></code></pre></div>
 <p>Its <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws each of the three statistics
 against its bootstrap critical value at the 95% level:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">

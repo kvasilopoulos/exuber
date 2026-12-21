@@ -132,9 +132,9 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -2.58 0.333 0.676  1.32
-#> 2 sadf   5.78 1.86  2.12   2.71
-#> 3 gsadf  5.92 2.26  2.55   3.22
+#> 1 adf   -2.58 0.421 0.757  1.42
+#> 2 sadf   5.78 1.89  2.19   2.70
+#> 3 gsadf  5.92 2.30  2.60   3.17
 #> 
 
 # The result is an ordinary radf_obj, so autoplot() and datestamp() work directly

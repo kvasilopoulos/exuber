@@ -77,7 +77,7 @@ monitor_quantile(y, tau = 0.5, nrep = 200, seed = 1)
 #> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto
 #> 
 #>    series  alarm  alarm_date  delta  boundary
-#>   series1    161         161   0.64     1.909
+#>   series1    161         161   0.64     1.891
 monitor(y, r_star = 0.5, nboot = 200, seed = 1)
 #> 
 #> ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────
@@ -154,7 +154,7 @@ quantile_test(y, tau = 0.5, seed = 1)
 #> ── quantile_test (n = 200, sig_lvl = 95%) ──────────────────────────────────────
 #> 
 #>    series  tau  tstat    crit  delta  detected
-#>   series1  0.5  20.25  0.4884   0.64      TRUE
+#>   series1  0.5  20.25  0.5986   0.64      TRUE
 ```
 
 ``` r

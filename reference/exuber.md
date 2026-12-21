@@ -19,8 +19,8 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
 
 `exuber.show_progress`
 
-- Should lengthy operations such as
-  [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
+- Should lengthy operations such as the bootstrap boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
   show a progress bar? Default: TRUE. The simulations that run in C++
   (see `exuber.ncores`) show none.
 
@@ -30,12 +30,10 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
   TRUE in an interactive session and FALSE otherwise (scripts, knitr and
   R CMD check), because starting workers costs a few seconds. Set it to
   TRUE in a script to opt in. The worker cluster is started once per
-  session and reused. The simulations of
-  [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md)
-  and
-  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
-  honor the option. The standalone tests and monitors run serially
-  regardless.
+  session and reused. Only the bootstrap boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  uses it. The other simulations run in C++ threads (see
+  `exuber.ncores`), and the remaining tests and monitors run serially.
 
 `exuber.ncores`
 
@@ -49,9 +47,14 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
   and their `_distr()` versions,
   [`radf_recovery_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.md),
   [`radf_tt_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt_cv.md),
-  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md)
-  and
-  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md)
+  [`radf_sign_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_cv.md),
+  [`radf_sign_dm_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm_cv.md),
+  [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md),
+  [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
+  [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md),
+  [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
+  and the asymptotic boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
   run their replications in C++. Threads start at no noticeable cost,
   and the results of these functions do not depend on the number of
   threads. Default: the number of system cores minus 1 (2 in a

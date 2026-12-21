@@ -207,7 +207,7 @@ and leaving out the collapse:</p>
 <span><span class="co">#&gt; ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.5, sig_lvl = 95%, asympto</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  alarm  alarm_date  delta  boundary</span></span>
-<span><span class="co">#&gt;   series1    161         161   0.64     1.909</span></span>
+<span><span class="co">#&gt;   series1    161         161   0.64     1.891</span></span>
 <span><span class="fu"><a href="../reference/monitor.html">monitor</a></span><span class="op">(</span><span class="va">y</span>, r_star <span class="op">=</span> <span class="fl">0.5</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── monitor (T* = 100 / 200, minw = 27, sig_lvl = 95%, boundary = bootstrap) ────</span></span>
@@ -255,7 +255,7 @@ wait for a first crossing:</p>
 <span><span class="co">#&gt; ── quantile_test (n = 200, sig_lvl = 95%) ──────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  tau  tstat    crit  delta  detected</span></span>
-<span><span class="co">#&gt;   series1  0.5  20.25  0.4884   0.64      TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;   series1  0.5  20.25  0.5986   0.64      TRUE</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/lbi_test.html">lbi_test</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="monitoring_files/figure-html/static-siblings-plot-1.png" class="r-plt" alt="" width="700"></p>
