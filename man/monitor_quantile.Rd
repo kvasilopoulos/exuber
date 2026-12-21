@@ -91,12 +91,11 @@ the QPWY or QPSY path on it, \code{nrep} times. The boundary is the quantile of
 the \code{nrep} path maxima. It follows the finite-sample distribution of the
 statistic in the data at hand, so it removes most of the size distortion of the
 asymptotic boundary described below. Each replicate costs a full statistic path,
-which is \code{O(T)} QR fits for QPWY and \code{O(T^2)} for QPSY. The paper also
+which is \code{O(T)} QR fits for QPWY and \code{O(T^2)} for QPSY. The fits and the
+replicates run in C++ on \code{getOption("exuber.ncores")} threads. The paper also
 discards the first 100 draws of each resample. We omit this step because the
 statistic has an intercept, so it does not depend on the level of the series, and
 the draws are i.i.d., so the retained values already have the same distribution.
-Set \code{options(exuber.parallel = TRUE)} to spread the replicates over
-workers.
 }
 \note{
 The function simulates the critical value (the boundary) internally in each
@@ -113,20 +112,20 @@ the shared pipeline and which do not.
 \section{Caveats}{
 
 The asymptotic boundary is well sized near the median in finite samples, with a
-false-alarm rate of 3.5 to 4.0\% at a nominal 5\% (Gaussian and \eqn{t_3}
+false-alarm rate of 3.5 to 5.0\% at a nominal 5\% (Gaussian and \eqn{t_3}
 innovations, \code{tau = 0.5}). Away from the median the small early windows make
 both statistics oversized, and QPSY badly so even with Gaussian innovations. The
-false-alarm rate of QPSY is 35\% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
-innovations it is 21\% at \code{tau = 0.8} and 44\% at \code{tau = 0.9}
-(\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 7.5 to 8.5\% at
-\code{tau = 0.2} and \code{0.8} and 12.5\% at \code{tau = 0.9} (\code{n = 150}).
+false-alarm rate of QPSY is 37.5\% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
+innovations it is 24\% at \code{tau = 0.8} and 47\% at \code{tau = 0.9}
+(\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 6.5 to 9\% at
+\code{tau = 0.2} and \code{0.8} and 13.5\% at \code{tau = 0.9} (\code{n = 150}).
 Wu, Shi & Wu advise against extreme quantiles in small samples and use bootstrap
 critical values for monitoring, which is what \code{boundary = "bootstrap"}
-provides. With it the false-alarm rate was between 4.5 and 6.5\% in all but one of
-the cases above (\code{n = 100} for QPWY, \code{n = 60} for QPSY), including QPSY at
-\code{tau = 0.8} and \code{0.9}. The exception is QPSY with \eqn{t_3} innovations at
-\code{tau = 0.9}, which stays at 10\% when \code{nrep = 99}. A larger \code{nrep} and a
-less extreme \code{tau} help. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
+provides. With it the false-alarm rate was between 2.5 and 6.7\% in every case
+above (\code{n = 100} for QPWY, \code{n = 60} for QPSY, \code{nrep = 199} and
+\code{99}), including QPSY at \code{tau = 0.8} and \code{0.9}. The bootstrap
+boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so
+keep the default \code{nrep} or more there. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
 asymptotic boundary, the function emits a short pointer as a message, once per R
 session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 numbers for both boundaries are in docs/alternative-paradigms.md.

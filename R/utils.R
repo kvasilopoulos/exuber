@@ -94,43 +94,6 @@ retrieve_crit <- function(x) {
 }
 
 
-# options -----------------------------------------------------------------
-
-show_pb <- function() {
-  isTRUE(getOption("exuber.show_progress")) &&
-    interactive() &&
-    !isTRUE(getOption("rstudio.notebook.executing")) &&
-    !isTRUE(getOption("knitr.in.progress"))
-}
-
-#' @importFrom progressr with_progress handler_txtprogressbar
-# One PSOCK cluster per session, started on the first parallel call and
-# reused: future::multisession started fresh workers on every call (and the
-# plan reset on exit stopped them), a few seconds of overhead that dominated
-# every small job. Stopped in .onUnload().
-# ponytail: no liveness check; if a worker dies, restart the session.
-par_cluster <- function(n) {
-  cl <- .pkgenv$cluster
-  if (is.null(cl) || length(cl) != n) {
-    if (!is.null(cl)) {
-      parallel::stopCluster(cl)
-    }
-    cl <- .pkgenv$cluster <- parallel::makeCluster(n)
-  }
-  cl
-}
-
-with_backend <- function(expr) {
-  do_par <- getOption("exuber.parallel")
-  oplan <- if (do_par) {
-    future::plan(future::cluster, workers = par_cluster(getOption("exuber.ncores")))
-  } else {
-    future::plan(future::sequential)
-  }
-  on.exit(future::plan(oplan), add = TRUE)
-  with_progress(expr, enable = show_pb(), handlers = handler_txtprogressbar())
-}
-
 # tidy --------------------------------------------------------------------
 
 array_to_list <- function(x, var) {

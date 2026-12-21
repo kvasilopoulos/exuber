@@ -49,3 +49,11 @@ quantile_boundary_mc_cpp <- function(n, min_win, nrep, delta, qpsy, seed, nthrea
     .Call(`_exuber_quantile_boundary_mc_cpp`, n, min_win, nrep, delta, qpsy, seed, nthreads)
 }
 
+quantile_stat_path_cpp <- function(y, tau, min_win, qpsy, nthreads) {
+    .Call(`_exuber_quantile_stat_path_cpp`, y, tau, min_win, qpsy, nthreads)
+}
+
+quantile_boundary_boot_cpp <- function(y, tau, min_win, nboot, qpsy, seed, nthreads) {
+    .Call(`_exuber_quantile_boundary_boot_cpp`, y, tau, min_win, nboot, qpsy, seed, nthreads)
+}
+

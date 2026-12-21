@@ -199,6 +199,38 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// quantile_stat_path_cpp
+arma::vec quantile_stat_path_cpp(const arma::vec& y, double tau, int min_win, bool qpsy, int nthreads);
+RcppExport SEXP _exuber_quantile_stat_path_cpp(SEXP ySEXP, SEXP tauSEXP, SEXP min_winSEXP, SEXP qpsySEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type tau(tauSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< bool >::type qpsy(qpsySEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(quantile_stat_path_cpp(y, tau, min_win, qpsy, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// quantile_boundary_boot_cpp
+arma::vec quantile_boundary_boot_cpp(const arma::vec& y, double tau, int min_win, int nboot, bool qpsy, double seed, int nthreads);
+RcppExport SEXP _exuber_quantile_boundary_boot_cpp(SEXP ySEXP, SEXP tauSEXP, SEXP min_winSEXP, SEXP nbootSEXP, SEXP qpsySEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type tau(tauSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< bool >::type qpsy(qpsySEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(quantile_boundary_boot_cpp(y, tau, min_win, nboot, qpsy, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_exuber_rls_gsadf", (DL_FUNC) &_exuber_rls_gsadf, 3},
@@ -213,6 +245,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_exuber_radf_wb_wls_cpp", (DL_FUNC) &_exuber_radf_wb_wls_cpp, 7},
     {"_exuber_radf_common_mc_cpp", (DL_FUNC) &_exuber_radf_common_mc_cpp, 6},
     {"_exuber_quantile_boundary_mc_cpp", (DL_FUNC) &_exuber_quantile_boundary_mc_cpp, 7},
+    {"_exuber_quantile_stat_path_cpp", (DL_FUNC) &_exuber_quantile_stat_path_cpp, 5},
+    {"_exuber_quantile_boundary_boot_cpp", (DL_FUNC) &_exuber_quantile_boundary_boot_cpp, 7},
     {NULL, NULL, 0}
 };
 

@@ -27,34 +27,25 @@
 # simulates discretized Q and Z for every window via prefix sums, O(1) per
 # window, so the QPSY boundary costs no QR fits at all.
 
-# QR t-ratio on one window `yy` (WSW's QUr statistic, eq. 18 / Section
-# 3.2): density estimated from the window's own first differences.
-quantile_window_stat <- function(yy, tau) {
-  m <- length(yy)
-  ylag <- yy[-m]
-  yresp <- yy[-1L]
-  alpha_hat <- quantreg::rq.fit(cbind(1, ylag), yresp, tau = tau, method = "br")$coefficients[2L]
-  f_hat <- quantile_check_density(yresp - ylag, tau)$f_hat
-  yPzy <- sum((ylag - mean(ylag))^2)
-  unname((f_hat / sqrt(tau * (1 - tau))) * sqrt(yPzy) * (alpha_hat - 1))
-}
+# The statistic paths run in exubercore's quantile_stat_path(): WSW's QUr
+# t-ratio (eq. 18 / Section 3.2) on every window, with an exact linear
+# quantile regression of y_t on (1, y_{t-1}) and the density of the
+# window's first differences from a Gaussian kernel with bw.nrd0()'s
+# bandwidth. exubercore's tests match it to quantreg::rq.fit(method = "br")
+# to 1e-14. `r_idx` lists window ends, increasing and one apart, as every
+# caller has them: (minw + 1):n, or a single end.
 
-# QPWY_r(tau) for every window-end r in `r_idx` -- window fixed at [1, r].
+# QPWY_r(tau) for every window end r in `r_idx`, the window fixed at [1, r].
 qpwy_stat_path <- function(y, tau, r_idx) {
-  vapply(r_idx, function(r) quantile_window_stat(y[1:r], tau), numeric(1))
+  m <- r_idx[1L] - 1L
+  quantile_stat_path_cpp(y[seq_len(max(r_idx))], tau, m, FALSE, sim_threads())[r_idx - m]
 }
 
-# QPSY_r(tau, r0) for every window-end r in `r_idx` -- sup over window
-# starts r1 = 1, ..., r - minw (every window keeps >= minw regression
-# observations, the same floor QPWY's first window has).
+# QPSY_r(tau, r0) for every window end r in `r_idx`: the largest statistic
+# over window starts r1 = 1, ..., r - minw (every window keeps >= minw
+# regression observations, the same floor QPWY's first window has).
 qpsy_stat_path <- function(y, tau, r_idx, minw) {
-  vapply(
-    r_idx,
-    function(r) {
-      max(vapply(1:(r - minw), function(r1) quantile_window_stat(y[r1:r], tau), numeric(1)))
-    },
-    numeric(1)
-  )
+  quantile_stat_path_cpp(y[seq_len(max(r_idx))], tau, minw, TRUE, sim_threads())[r_idx - minw]
 }
 
 # Simulated null path suprema, one column per entry of `delta`: for each
@@ -77,53 +68,13 @@ quantile_boundary_sim <- function(n, minw, nrep, delta, type = "qpwy", seed = NU
 # initialisation effect. The statistic regresses with an intercept, so it
 # does not depend on the starting level of the series, and with i.i.d.
 # draws the last T values already have the same law as any other T; the
-# burn-in would change nothing and is left out. Each replicate costs one
-# full statistic path (O(T) QR fits for QPWY, O(T^2) for QPSY).
-quantile_boot_max <- function(u, tau, minw, type) {
-  n <- length(u) + 1L
-  ystar <- cumsum(c(0, sample(u, n - 1L, replace = TRUE)))
-  r_idx <- (minw + 1L):n
-  max(
-    if (type == "qpwy") {
-      qpwy_stat_path(ystar, tau, r_idx)
-    } else {
-      qpsy_stat_path(ystar, tau, r_idx, minw)
-    }
-  )
-}
-
+# burn-in would change nothing and is left out. The replications run in
+# exubercore's quantile_boundary_boot(), on exuber.ncores threads.
 quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NULL) {
   if (!is.null(seed)) {
-    set.seed(seed)
+    set_rng(seed)
   }
-  u <- diff(y)
-  u <- u - mean(u)
-  with_backend({
-    p <- progressor(steps = nrep)
-    res <- foreach(
-      i = seq_len(nrep),
-      .options.future = list(
-        seed = TRUE,
-        globals = structure(
-          TRUE,
-          add = c(
-            "quantile_boot_max",
-            "qpwy_stat_path",
-            "qpsy_stat_path",
-            "quantile_window_stat",
-            "quantile_check_density",
-            "quantile_narm"
-          )
-        )
-      ),
-      .inorder = FALSE
-    ) %dofuture%
-      {
-        p()
-        quantile_boot_max(u, tau, minw, type)
-      }
-  })
-  unlist(res)
+  quantile_boundary_boot_cpp(y, tau, minw, nrep, type == "qpsy", sim_seed(), sim_threads())
 }
 
 #' QPWY/QPSY Recursive Quantile Monitoring (Wu, Shi & Wu 2025)
@@ -162,29 +113,28 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' the \code{nrep} path maxima. It follows the finite-sample distribution of the
 #' statistic in the data at hand, so it removes most of the size distortion of the
 #' asymptotic boundary described below. Each replicate costs a full statistic path,
-#' which is \code{O(T)} QR fits for QPWY and \code{O(T^2)} for QPSY. The paper also
+#' which is \code{O(T)} QR fits for QPWY and \code{O(T^2)} for QPSY. The fits and the
+#' replicates run in C++ on \code{getOption("exuber.ncores")} threads. The paper also
 #' discards the first 100 draws of each resample. We omit this step because the
 #' statistic has an intercept, so it does not depend on the level of the series, and
 #' the draws are i.i.d., so the retained values already have the same distribution.
-#' Set \code{options(exuber.parallel = TRUE)} to spread the replicates over
-#' workers.
 #'
 #' @section Caveats:
 #' The asymptotic boundary is well sized near the median in finite samples, with a
-#' false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and \eqn{t_3}
+#' false-alarm rate of 3.5 to 5.0% at a nominal 5% (Gaussian and \eqn{t_3}
 #' innovations, \code{tau = 0.5}). Away from the median the small early windows make
 #' both statistics oversized, and QPSY badly so even with Gaussian innovations. The
-#' false-alarm rate of QPSY is 35% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
-#' innovations it is 21% at \code{tau = 0.8} and 44% at \code{tau = 0.9}
-#' (\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 7.5 to 8.5% at
-#' \code{tau = 0.2} and \code{0.8} and 12.5% at \code{tau = 0.9} (\code{n = 150}).
+#' false-alarm rate of QPSY is 37.5% at \code{tau = 0.9} (Gaussian). With \eqn{t_3}
+#' innovations it is 24% at \code{tau = 0.8} and 47% at \code{tau = 0.9}
+#' (\code{n = 100}). With \eqn{t_3} innovations the rate for QPWY is 6.5 to 9% at
+#' \code{tau = 0.2} and \code{0.8} and 13.5% at \code{tau = 0.9} (\code{n = 150}).
 #' Wu, Shi & Wu advise against extreme quantiles in small samples and use bootstrap
 #' critical values for monitoring, which is what \code{boundary = "bootstrap"}
-#' provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of
-#' the cases above (\code{n = 100} for QPWY, \code{n = 60} for QPSY), including QPSY at
-#' \code{tau = 0.8} and \code{0.9}. The exception is QPSY with \eqn{t_3} innovations at
-#' \code{tau = 0.9}, which stays at 10% when \code{nrep = 99}. A larger \code{nrep} and a
-#' less extreme \code{tau} help. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
+#' provides. With it the false-alarm rate was between 2.5 and 6.7% in every case
+#' above (\code{n = 100} for QPWY, \code{n = 60} for QPSY, \code{nrep = 199} and
+#' \code{99}), including QPSY at \code{tau = 0.8} and \code{0.9}. The bootstrap
+#' boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so
+#' keep the default \code{nrep} or more there. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
 #' asymptotic boundary, the function emits a short pointer as a message, once per R
 #' session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 #' numbers for both boundaries are in docs/alternative-paradigms.md.
@@ -253,9 +203,6 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' }
 #'
 #' @family monitoring
-#' @importFrom foreach foreach
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 #' @export
 monitor_quantile <- function(
   data,
@@ -301,7 +248,7 @@ monitor_quantile <- function(
   if (boundary_type == "asymptotic" && type == "qpsy" && abs(tau - 0.5) > 0.05) {
     caveat <- paste(
       "QPSY's asymptotic boundary is oversized away from the median in small samples",
-      "(21% at tau = 0.8 with t3 data, n = 100, nominal 5%). Use boundary = \"bootstrap\" for a boundary that follows the finite-sample distribution; see ?monitor_quantile, Caveats section."
+      "(24% at tau = 0.8 with t3 data, n = 100, nominal 5%). Use boundary = \"bootstrap\" for a boundary that follows the finite-sample distribution; see ?monitor_quantile, Caveats section."
     )
     message_once(caveat)
   }

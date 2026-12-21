@@ -152,7 +152,6 @@ quantile_test <- function(
   for (j in seq_len(nc)) {
     y <- as.numeric(x[, j])
     dy <- y[-1] - y[-n]
-    ylag <- y[-n]
 
     tau_j <- tau
     if (identical(tau_j, "optimal")) {
@@ -164,12 +163,9 @@ quantile_test <- function(
       stop_glue("'tau' must be in (0, 1) or \"optimal\".")
     }
 
-    qr_fit <- quantreg::rq(y ~ ylag, tau = tau_j, data = data.frame(y = y[-1], ylag = ylag))
-    alpha_hat <- unname(stats::coef(qr_fit)["ylag"])
-
-    f_hat <- quantile_check_density(dy, tau_j)$f_hat
-    yPzy <- sum((ylag - mean(ylag))^2)
-    tstat_j <- (f_hat / sqrt(tau_j * (1 - tau_j))) * sqrt(yPzy) * (alpha_hat - 1)
+    # The full-sample window of the QPWY path: the quantile regression of
+    # y_t on (1, y_{t-1}) and the kernel density of the differences.
+    tstat_j <- qpwy_stat_path(y, tau_j, n)
 
     psi <- tau_j - as.numeric(dy < quantile_narm(dy, probs = tau_j, names = FALSE))
     delta_j <- max(min(stats::cor(dy, psi), 1), -1)

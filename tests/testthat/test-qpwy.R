@@ -2,6 +2,7 @@ context("monitor_quantile")
 
 test_that("qpwy_stat_path at the full sample matches a manual replicate
   of quantile_test()'s own per-window QR t-ratio formula exactly", {
+  skip_if_not_installed("quantreg")
   set.seed(3)
   y <- cumsum(rnorm(60))
   full_stat <- exuber:::qpwy_stat_path(y, 0.5, 60)
@@ -39,6 +40,7 @@ test_that("the QPSY grid contains the QPWY path, so its suprema dominate", {
 
 test_that("qpsy_stat_path is the sup over window starts of quantreg::rq()
   per-window t-ratios", {
+  skip_if_not_installed("quantreg")
   set.seed(4)
   y <- cumsum(rnorm(40))
   minw <- 10
@@ -149,40 +151,10 @@ test_that("monitor_quantile has non-trivial detection power on a genuine
   expect_gt(det, 0.3)
 })
 
-test_that("quantile_boot_max is the path maximum of quantreg::rq() window
-  t-ratios on the resampled, cumulated first differences", {
-  set.seed(8)
-  y <- cumsum(rt(30, df = 3))
-  u <- diff(y)
-  u <- u - mean(u)
-  minw <- 8
-  rq_stat <- function(yy, tau) {
-    m <- length(yy)
-    ylag <- yy[1:(m - 1)]
-    yresp <- yy[2:m]
-    a <- unname(coef(quantreg::rq(yresp ~ ylag, tau = tau))["ylag"])
-    f <- exuber:::quantile_check_density(yresp - ylag, tau)$f_hat
-    (f / sqrt(tau * (1 - tau))) * sqrt(sum((ylag - mean(ylag))^2)) * (a - 1)
-  }
-  for (type in c("qpwy", "qpsy")) {
-    set.seed(12)
-    got <- exuber:::quantile_boot_max(u, 0.7, minw, type)
-    set.seed(12)
-    ys <- cumsum(c(0, sample(u, 29, replace = TRUE)))
-    want <- max(vapply(
-      (minw + 1L):30,
-      function(r) {
-        if (type == "qpwy") {
-          rq_stat(ys[1:r], 0.7)
-        } else {
-          max(vapply(1:(r - minw), function(r1) rq_stat(ys[r1:r], 0.7), numeric(1)))
-        }
-      },
-      numeric(1)
-    ))
-    expect_equal(got, want, tolerance = 1e-8)
-  }
-})
+# The check that each bootstrap replicate is the largest statistic of its
+# resampled path lives in exubercore's tests/test_sim.cpp, where
+# quantile_boundary_boot() runs: the resampling draws come from its own
+# generator, which R cannot reproduce.
 
 test_that("the bootstrap boundary is reproducible, does not depend on the
   level of the series, and is the quantile of the bootstrap path maxima", {

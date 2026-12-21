@@ -128,3 +128,24 @@ arma::mat quantile_boundary_mc_cpp(int n, int min_win, int nrep, const arma::vec
     Rcpp::stop(e.what());
   }
 }
+
+// [[Rcpp::export]]
+arma::vec quantile_stat_path_cpp(const arma::vec& y, double tau, int min_win, bool qpsy,
+                                 int nthreads) {
+  try {
+    return exubercore::quantile_stat_path(y, tau, min_win, qpsy, nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::vec quantile_boundary_boot_cpp(const arma::vec& y, double tau, int min_win, int nboot,
+                                     bool qpsy, double seed, int nthreads) {
+  try {
+    return exubercore::quantile_boundary_boot(y, tau, min_win, nboot, qpsy,
+                                              static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
