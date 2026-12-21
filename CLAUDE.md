@@ -152,13 +152,12 @@ configuration beyond `lint.yaml`.
 `.claude/skills/cran-release/checklist.md` is the consolidated usethis,
 r-pkgs.org and CRAN-policy checklist, with the status of each item from
 the last release pass. The `cran-release` skill runs it. Update the
-checklist in place and do not derive it again. It records two local
-quirks. First, `devtools::check()` on this Windows machine always leaves
-an empty `'NULL'` directory behind, which gives a local-only NOTE about
-non-standard things in the check directory. Second, a worker cluster
-that lives for the whole session in examples triggers the “connections
-left open” note of `R CMD check`. This is why `exuber.parallel` defaults
-to [`interactive()`](https://rdrr.io/r/base/interactive.html).
+checklist in place and do not derive it again. It records a local quirk:
+`devtools::check()` on this Windows machine always leaves an empty
+`'NULL'` directory behind, which gives a local-only NOTE about
+non-standard things in the check directory. Since 2.1.0 every simulation
+runs on C++ threads (`exuber.ncores`, 2 in a non-interactive session),
+and the package starts no worker processes.
 
 1.  Add NEWS.md entries under the `# exuber (development version)`
     heading as features and fixes ship. This is already the convention,

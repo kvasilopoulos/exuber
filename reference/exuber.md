@@ -17,29 +17,9 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
 
 ## Package options
 
-`exuber.show_progress`
-
-- Should lengthy operations such as the bootstrap boundary of
-  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
-  show a progress bar? Default: TRUE. The simulations that run in C++
-  (see `exuber.ncores`) show none.
-
-`exuber.parallel`
-
-- Should lengthy operations run on parallel worker processes? Default:
-  TRUE in an interactive session and FALSE otherwise (scripts, knitr and
-  R CMD check), because starting workers costs a few seconds. Set it to
-  TRUE in a script to opt in. The worker cluster is started once per
-  session and reused. Only the bootstrap boundary of
-  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
-  uses it. The other simulations run in C++ threads (see
-  `exuber.ncores`), and the remaining tests and monitors run serially.
-
 `exuber.ncores`
 
-- How many cores to use. It is the number of worker processes when
-  `exuber.parallel` is TRUE. It is also, always, the number of threads
-  on which
+- The number of threads on which
   [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
   [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),
   [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md),
@@ -53,13 +33,13 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
   [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
   [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md),
   [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
-  and the asymptotic boundary of
+  and
   [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
-  run their replications in C++. Threads start at no noticeable cost,
-  and the results of these functions do not depend on the number of
-  threads. Default: the number of system cores minus 1 (2 in a
-  non-interactive session), capped by the `MC_CORES` environment
-  variable when it is set.
+  run their replications and quantile-regression fits in C++. Threads
+  start at no noticeable cost, and the results of these functions do not
+  depend on the number of threads. Default: the number of system cores
+  minus 1 (2 in a non-interactive session), capped by the `MC_CORES`
+  environment variable when it is set.
 
 `exuber.global_seed`
 

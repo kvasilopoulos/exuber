@@ -65,15 +65,32 @@
   0.7 s instead of 3.5 s and
   [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
   0.01 s instead of 1 s. 500 replications of the QPSY boundary take 0.1
-  s instead of 18 to 24 s. `monitor_quantile(type = "qpsy")` at n = 400
-  still takes 30 to 45 s, because the quantile-regression fits of its
-  statistic, one for each of the about n^2/2 windows, stay in R. Seeded
-  results of these functions change. Against the R code they replace,
-  the distributions pass a Kolmogorov–Smirnov test
+  s instead of 18 to 24 s. Seeded results of these functions change.
+  Against the R code they replace, the distributions pass a
+  Kolmogorov–Smirnov test
   (`docs/replication/core-workflow/radf_sim_cpp_validation.R`).
-  `exuber.parallel` now affects only the bootstrap boundary of
-  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md).
-- exuber vendors exubercore 0.6.0. With lags,
+- [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  and
+  [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
+  compute their quantile-regression statistic in C++ (exubercore 0.7.0’s
+  `quantile_stat_path()`), and the bootstrap boundary of
+  [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
+  runs its replicates there (`quantile_boundary_boot()`), on
+  `getOption("exuber.ncores")` threads. Each window’s fit is an exact
+  linear quantile regression, which agrees with
+  `quantreg::rq.fit(method = "br")` to 1e-14. On 8 threads at n = 400,
+  `monitor_quantile(type = "qpsy")` takes 0.4 s instead of 64 s, and 499
+  bootstrap replicates of QPWY at n = 100 take 0.14 s instead of 36 s.
+  Seeded bootstrap boundaries change. The validation scripts of the
+  quantile monitors, which took up to 23 hours on 13 worker processes,
+  now run in minutes, and their rerun is in
+  `docs/alternative-paradigms.md`.
+- Nothing in the package runs on worker processes any more, so the
+  options `exuber.parallel` and `exuber.show_progress` no longer exist,
+  and doFuture, foreach, future and progressr are no longer
+  dependencies. quantreg moves to Suggests, because only the tests use
+  it. `getOption("exuber.ncores")` sets the number of C++ threads.
+- exuber vendors exubercore 0.7.0. With lags,
   [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
   inverts the cross-product matrix of each first window with a Cholesky
   factorisation written in C++ and no longer calls LAPACK, so the C++

@@ -177,12 +177,11 @@ the QPWY or QPSY path on it, <code>nrep</code> times. The boundary is the quanti
 the <code>nrep</code> path maxima. It follows the finite-sample distribution of the
 statistic in the data at hand, so it removes most of the size distortion of the
 asymptotic boundary described below. Each replicate costs a full statistic path,
-which is <code>O(T)</code> QR fits for QPWY and <code>O(T^2)</code> for QPSY. The paper also
+which is <code>O(T)</code> QR fits for QPWY and <code>O(T^2)</code> for QPSY. The fits and the
+replicates run in C++ on <code>getOption("exuber.ncores")</code> threads. The paper also
 discards the first 100 draws of each resample. We omit this step because the
 statistic has an intercept, so it does not depend on the level of the series, and
-the draws are i.i.d., so the retained values already have the same distribution.
-Set <code>options(exuber.parallel = TRUE)</code> to spread the replicates over
-workers.</p>
+the draws are i.i.d., so the retained values already have the same distribution.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -201,20 +200,20 @@ the shared pipeline and which do not.</p>
 
 
 <p>The asymptotic boundary is well sized near the median in finite samples, with a
-false-alarm rate of 3.5 to 4.0% at a nominal 5% (Gaussian and \(t_3\)
+false-alarm rate of 3.5 to 5.0% at a nominal 5% (Gaussian and \(t_3\)
 innovations, <code>tau = 0.5</code>). Away from the median the small early windows make
 both statistics oversized, and QPSY badly so even with Gaussian innovations. The
-false-alarm rate of QPSY is 35% at <code>tau = 0.9</code> (Gaussian). With \(t_3\)
-innovations it is 21% at <code>tau = 0.8</code> and 44% at <code>tau = 0.9</code>
-(<code>n = 100</code>). With \(t_3\) innovations the rate for QPWY is 7.5 to 8.5% at
-<code>tau = 0.2</code> and <code>0.8</code> and 12.5% at <code>tau = 0.9</code> (<code>n = 150</code>).
+false-alarm rate of QPSY is 37.5% at <code>tau = 0.9</code> (Gaussian). With \(t_3\)
+innovations it is 24% at <code>tau = 0.8</code> and 47% at <code>tau = 0.9</code>
+(<code>n = 100</code>). With \(t_3\) innovations the rate for QPWY is 6.5 to 9% at
+<code>tau = 0.2</code> and <code>0.8</code> and 13.5% at <code>tau = 0.9</code> (<code>n = 150</code>).
 Wu, Shi &amp; Wu advise against extreme quantiles in small samples and use bootstrap
 critical values for monitoring, which is what <code>boundary = "bootstrap"</code>
-provides. With it the false-alarm rate was between 4.5 and 6.5% in all but one of
-the cases above (<code>n = 100</code> for QPWY, <code>n = 60</code> for QPSY), including QPSY at
-<code>tau = 0.8</code> and <code>0.9</code>. The exception is QPSY with \(t_3\) innovations at
-<code>tau = 0.9</code>, which stays at 10% when <code>nrep = 99</code>. A larger <code>nrep</code> and a
-less extreme <code>tau</code> help. For <code>type = "qpsy"</code> with <code>tau</code> away from 0.5 and the
+provides. With it the false-alarm rate was between 2.5 and 6.7% in every case
+above (<code>n = 100</code> for QPWY, <code>n = 60</code> for QPSY, <code>nrep = 199</code> and
+<code>99</code>), including QPSY at <code>tau = 0.8</code> and <code>0.9</code>. The bootstrap
+boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so
+keep the default <code>nrep</code> or more there. For <code>type = "qpsy"</code> with <code>tau</code> away from 0.5 and the
 asymptotic boundary, the function emits a short pointer as a message, once per R
 session (see <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></code>), and stores it as <code>attr(x, "caveat")</code>. The
 numbers for both boundaries are in docs/alternative-paradigms.md.</p>
@@ -279,7 +278,7 @@ test, and <code><a href="monitor.html">monitor</a></code> for the monitoring alt
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── monitor_quantile (QPWY, n = 200, minw = 27, tau = 0.8, sig_lvl = 95%, bootstr</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    series  alarm  alarm_date  delta  boundary</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   series1    161         161  0.831     1.675</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   series1    161         161  0.831     1.883</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
