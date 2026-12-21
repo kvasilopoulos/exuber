@@ -18,6 +18,16 @@ test_that("kernel_purge reduces to (approximately) the original series under
   expect_gt(cor(diff(x), diff(y)[-1]), 0.9)
 })
 
+test_that("kernel_purge passes a user-supplied bandwidth through unchanged", {
+  set.seed(3)
+  y <- cumsum(rnorm(150))
+  vol <- exuber:::kernel_spot_vol(y, h = 0.05)
+  expect_equal(exuber:::kernel_purge(y, h = 0.05), cumsum(diff(y) / sqrt(vol$sigma2)))
+  # the default is 0.1 * T^(-0.25), with T the number of first differences
+  vol0 <- exuber:::kernel_spot_vol(y, h = 0.1 * 149^(-0.25))
+  expect_equal(exuber:::kernel_purge(y), cumsum(diff(y) / sqrt(vol0$sigma2)))
+})
+
 test_that("radf_kp's null GSADF distribution is in the published ballpark
   (Harvey, Leybourne, Taylor & Zu 2024, Table I, T = 400, with-intercept
   PSY_sigma: 90/95/99% = 1.712/1.935/2.296) and close to exuber's own

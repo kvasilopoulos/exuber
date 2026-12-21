@@ -19,7 +19,7 @@
 kernel_purge <- function(y, kernel = c("gaussian", "uniform"), h = NULL) {
   kernel <- match.arg(kernel)
   Tn <- length(y) - 1L
-  h <- h %||% 0.1 * Tn^(-0.25)
+  h <- h %||% (0.1 * Tn^(-0.25))
   vol <- kernel_spot_vol(y, kernel = kernel, h = h)
   cumsum(diff(y) / sqrt(vol$sigma2))
 }
