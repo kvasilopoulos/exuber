@@ -62,32 +62,12 @@ qpsy_stat_path <- function(y, tau, r_idx, minw) {
 # (see header). Windows are over the n - 1 regression pairs
 # (y_{t-1}, Delta y_t); window (lo, hi] of pairs <-> y[(lo + 1):(hi + 1)],
 # so QPWY's window [1, r] is (0, r - 1] and QPSY's [r1, r] is
-# (r1 - 1, r - 1].
+# (r1 - 1, r - 1]. The replications run in exubercore's
+# quantile_boundary_mc(), whose test suite checks them against a
+# brute-force fit of every window.
 quantile_boundary_sim <- function(n, minw, nrep, delta, type = "qpwy", seed = NULL) {
   set_rng(seed)
-  np <- n - 1L
-  hi <- minw:np
-  lo <- if (type == "qpwy") 0L else 0:(np - minw)
-  valid <- outer(lo, hi, function(l, h) h - l >= minw)
-  mk <- function(v) c(0, cumsum(v))
-  win <- function(cs) outer(lo, hi, function(l, h) cs[h + 1L] - cs[l + 1L])
-  L <- outer(lo, hi, function(l, h) h - l)
-  L[!valid] <- NA
-  out <- matrix(NA_real_, nrep, length(delta))
-  for (i in seq_len(nrep)) {
-    e <- stats::rnorm(np)
-    v <- stats::rnorm(np)
-    x <- c(0, cumsum(e))[1:np] # y_{t-1}
-    Sx <- win(mk(x))
-    sxx <- win(mk(x^2)) - Sx^2 / L
-    Q <- (win(mk(x * e)) - Sx * win(mk(e)) / L) / sqrt(sxx)
-    Z <- (win(mk(x * v)) - Sx * win(mk(v)) / L) / sqrt(sxx)
-    for (j in seq_along(delta)) {
-      U <- delta[j] * Q + sqrt(1 - delta[j]^2) * Z
-      out[i, j] <- max(U[valid])
-    }
-  }
-  out
+  t(quantile_boundary_mc_cpp(n, minw, nrep, delta, type == "qpsy", sim_seed(), sim_threads()))
 }
 
 # Path suprema from Algorithm 1 of WSW (i.i.d. residual bootstrap): resample
@@ -273,6 +253,9 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' }
 #'
 #' @family monitoring
+#' @importFrom foreach foreach
+#' @importFrom doFuture `%dofuture%`
+#' @importFrom progressr progressor
 #' @export
 monitor_quantile <- function(
   data,

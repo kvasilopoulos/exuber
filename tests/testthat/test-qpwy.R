@@ -18,33 +18,10 @@ test_that("qpwy_stat_path at the full sample matches a manual replicate
   expect_equal(unname(full_stat), manual, tolerance = 1e-8)
 })
 
-test_that("quantile_boundary_sim matches a brute-force per-window
-  computation of Q and Z (sup of delta*Q + sqrt(1-delta^2)*Z)", {
-  n <- 30
-  minw <- 8
-  delta <- c(0.3, 0.9)
-  for (type in c("qpwy", "qpsy")) {
-    sim <- exuber:::quantile_boundary_sim(n, minw, 2, delta, type = type, seed = 11)
-    set.seed(11)
-    for (i in 1:2) {
-      e <- rnorm(n - 1)
-      v <- rnorm(n - 1)
-      x <- c(0, cumsum(e))[1:(n - 1)]
-      U <- NULL
-      for (hi in minw:(n - 1)) {
-        los <- if (type == "qpwy") 0 else 0:(hi - minw)
-        for (lo in los) {
-          k <- (lo + 1):hi
-          xb <- x[k] - mean(x[k])
-          q <- sum(xb * e[k]) / sqrt(sum(xb^2))
-          z <- sum(xb * v[k]) / sqrt(sum(xb^2))
-          U <- rbind(U, delta * q + sqrt(1 - delta^2) * z)
-        }
-      }
-      expect_equal(sim[i, ], apply(U, 2, max), tolerance = 1e-8)
-    }
-  }
-})
+# The brute-force check of the boundary simulation (every window fitted
+# directly, on the same draws) lives in exubercore's tests/test_sim.cpp,
+# where quantile_boundary_mc() runs: the draws come from its own generator,
+# which R cannot reproduce.
 
 test_that("the boundary treats Z as a process over windows, not one z
   per replicate (the single-z boundary oversized the test)", {
