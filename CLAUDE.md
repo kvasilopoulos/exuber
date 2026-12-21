@@ -484,7 +484,10 @@ documentation block to the helper and not to the exported function.
   Monte Carlo in C++ (`radf_gls_mc()`). A new statistic that needs the whole
   double-recursive grid and a Monte Carlo of it at large n belongs in
   exubercore too: the R version built n x n matrices per replication and
-  took minutes at n = 800.
+  took minutes at n = 800. Its weighted twin `wls_dfstat_grid()` in
+  `R/radf_sbz.R` wraps `radf_wls()` since 2026-12-21, and the SBZ
+  bootstrap, the `radf_common_cv()` Monte Carlo and the boundary
+  simulation of `monitor_quantile()` run in exubercore as well.
 - `psy_minw(n)` and `psy_ds(n)` compute `floor((0.01 + 1.8/sqrt(n)) * n)` and
   `round(delta * log(n))`. Reuse these `log(n)`-based conventions and do not
   invent new rules for the minimum window or the minimum duration. They have
