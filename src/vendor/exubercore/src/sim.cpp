@@ -188,57 +188,108 @@ int ols_nearest(const double* x, const double* yv, int k) {
   return p;
 }
 
-// Slope of the linear quantile regression of yv on (1, x) at quantile tau,
-// over k points, found exactly. A solution passes through two of the
-// points, and the best line through one fixed point p is a weighted
-// quantile of the slopes from p to the others: with d_l = x_l - x_p, the
+// The best line through point p over k points. With d_l = x_l - x_p, the
 // loss sum_l rho_tau(y_l - y_p - b d_l) has derivative in b that starts at
 // -sum_{d>0} tau d - sum_{d<0} (1 - tau) |d| and rises by |d_l| as b passes
-// the slope s_l = (y_l - y_p) / d_l. The search rotates the line about one
-// of its two points, then about the new one, until the line stops moving
-// (Wesolowsky 1981, for least absolute deviations). The loss is convex, so
-// a line that neither of its points can rotate to a lower loss is optimal.
-// Returns NaN when every x is equal. `pivot` is the point to start from;
+// the slope s_l = (y_l - y_p) / d_l, so the best slope is a weighted
+// quantile of the s_l. Returns the point the new line also passes through,
+// or -1 if every x equals x[p].
+int rotate_about(const double* x, const double* yv, int k, double tau, int p,
+                 std::vector<std::pair<double, double>>& work, double& slope) {
+  work.clear();
+  double g = 0.0;
+  for (int l = 0; l < k; ++l) {
+    const double d = x[l] - x[p];
+    if (d == 0.0) continue;
+    work.emplace_back((yv[l] - yv[p]) / d, static_cast<double>(l));
+    g -= d > 0.0 ? tau * d : (1.0 - tau) * (-d);
+  }
+  if (work.empty()) return -1;
+  std::sort(work.begin(), work.end());
+  for (const auto& w : work) {
+    const int l = static_cast<int>(w.second);
+    g += std::abs(x[l] - x[p]);
+    if (g >= 0.0) {
+      slope = w.first;
+      return l;
+    }
+  }
+  // rounding left g a hair below zero: take the last slope
+  slope = work.back().first;
+  return static_cast<int>(work.back().second);
+}
+
+// Whether turning the line y = b + slope * x about point r, either way, lowers
+// the check loss. Points within `tol` of the line count as on it.
+bool rotation_improves(const double* x, const double* yv, int k, double tau, int r,
+                       double b, double slope, double tol) {
+  double up = 0.0, down = 0.0, scale = 0.0;
+  for (int l = 0; l < k; ++l) {
+    const double d = x[l] - x[r];
+    const double res = yv[l] - b - slope * x[l];
+    scale += std::abs(d);
+    if (res > tol) {
+      up -= tau * d;
+      down += tau * d;
+    } else if (res < -tol) {
+      up += (1.0 - tau) * d;
+      down -= (1.0 - tau) * d;
+    } else {
+      up += d > 0.0 ? (1.0 - tau) * d : tau * (-d);
+      down += d > 0.0 ? tau * d : (1.0 - tau) * (-d);
+    }
+  }
+  const double eps = 1e-12 * scale;
+  return up < -eps || down < -eps;
+}
+
+// The slope of the linear quantile regression of yv on (1, x) at tau over k
+// points, found exactly. A solution passes through two data points, so the
+// search rotates the line about one of its points, then about the new one,
+// until the line stops moving (Wesolowsky 1981, for least absolute
+// deviations). That stop proves optimality only when no third point lies on
+// the line. Tied differences put several points on one line (a bootstrap
+// resample always has ties), so the search then also tries a rotation about
+// every point on the line and restarts from any that lowers the loss. The
+// loss is convex and piecewise linear in (intercept, slope), and its
+// directional derivative changes slope only at those rotations, so a line
+// that none of them improves is optimal. `pivot` is the point to start from;
 // outside [0, k) the search starts from the point closest to the
 // least-squares line. On return it holds a point of the solution, a good
-// start for the next, overlapping window.
+// start for the next, overlapping window. NaN when every x is equal.
 double qr_slope(const double* x, const double* yv, int k, double tau,
                 std::vector<std::pair<double, double>>& work, int& pivot) {
   int p = pivot;
   if (p < 0 || p >= k) p = ols_nearest(x, yv, k);
   if (p < 0) return std::numeric_limits<double>::quiet_NaN();
-  int prev = -1;
+  double ymax = 0.0, xmax = 0.0;
+  for (int l = 0; l < k; ++l) {
+    ymax = std::max(ymax, std::abs(yv[l]));
+    xmax = std::max(xmax, std::abs(x[l]));
+  }
   double slope = std::numeric_limits<double>::quiet_NaN();
-  // ponytail: an iteration cap guards against cycling on exact ties
-  // (three collinear points); each step lowers the loss otherwise.
-  for (int iter = 0; iter < 2 * k + 10; ++iter) {
-    work.clear();
-    double g = 0.0;
-    for (int l = 0; l < k; ++l) {
-      const double d = x[l] - x[p];
-      if (d == 0.0) continue;
-      work.emplace_back((yv[l] - yv[p]) / d, static_cast<double>(l));
-      g -= d > 0.0 ? tau * d : (1.0 - tau) * (-d);
+  // ponytail: iteration caps instead of a proof that the restarts end; each
+  // restart strictly lowers the loss, so they are never reached in practice.
+  for (int restart = 0; restart < k + 10; ++restart) {
+    int prev = -1;
+    for (int iter = 0; iter < 2 * k + 10; ++iter) {
+      const int q = rotate_about(x, yv, k, tau, p, work, slope);
+      if (q < 0) return std::numeric_limits<double>::quiet_NaN();
+      if (q == prev) break;
+      prev = p;
+      p = q;
     }
-    if (work.empty()) return std::numeric_limits<double>::quiet_NaN();
-    std::sort(work.begin(), work.end());
-    int q = -1;
-    for (const auto& w : work) {
-      const int l = static_cast<int>(w.second);
-      g += std::abs(x[l] - x[p]);
-      if (g >= 0.0) {
-        q = l;
-        slope = w.first;
-        break;
+    const double b = yv[p] - slope * x[p];
+    const double tol = 1e-9 * (1.0 + ymax + std::abs(slope) * xmax);
+    int next = -1;
+    for (int l = 0; l < k && next < 0; ++l) {
+      if (std::abs(yv[l] - b - slope * x[l]) <= tol &&
+          rotation_improves(x, yv, k, tau, l, b, slope, tol)) {
+        next = l;
       }
     }
-    if (q < 0) {  // rounding left g a hair below zero: take the last slope
-      q = static_cast<int>(work.back().second);
-      slope = work.back().first;
-    }
-    if (q == prev) break;
-    prev = p;
-    p = q;
+    if (next < 0) break;
+    p = next;
   }
   pivot = p;
   return slope;
