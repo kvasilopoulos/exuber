@@ -33,3 +33,19 @@ radf_gls_mc_cpp <- function(n, min_win, nrep, transform, seed, nthreads) {
     .Call(`_exuber_radf_gls_mc_cpp`, n, min_win, nrep, transform, seed, nthreads)
 }
 
+radf_wls_cpp <- function(y, sigma2, min_win) {
+    .Call(`_exuber_radf_wls_cpp`, y, sigma2, min_win)
+}
+
+radf_wb_wls_cpp <- function(y, sigma2, min_win, nboot, with_sadf, seed, nthreads) {
+    .Call(`_exuber_radf_wb_wls_cpp`, y, sigma2, min_win, nboot, with_sadf, seed, nthreads)
+}
+
+radf_common_mc_cpp <- function(n, N, min_win, nrep, seed, nthreads) {
+    .Call(`_exuber_radf_common_mc_cpp`, n, N, min_win, nrep, seed, nthreads)
+}
+
+quantile_boundary_mc_cpp <- function(n, min_win, nrep, delta, qpsy, seed, nthreads) {
+    .Call(`_exuber_quantile_boundary_mc_cpp`, n, min_win, nrep, delta, qpsy, seed, nthreads)
+}
+

@@ -69,4 +69,18 @@ arma::vec radf_nested(const arma::mat& yxmat, const arma::ivec& minw, int n_min,
 // Throws std::invalid_argument unless 2 <= min_win < n - 1.
 arma::vec radf_gls(const arma::vec& y, int min_win);
 
+// The weighted (WLS) version of radf_gls(): the feasible BZ statistic of
+// Harvey, Leybourne & Zu (2019, eq. 6), whose supremum over windows is
+// their supBZ. sigma2 holds one variance estimate per difference
+// (n - 1 values, a kernel estimate of the spot volatility in exuber), and
+// observation t gets the weight w_t = 1 / sigma2_t. The variance is taken
+// as known, so the window (a, b] gives
+//   t = sum w_t y_{t-1} dy_t / sqrt(sum w_t y_{t-1}^2),
+// with y demeaned by its first observation as in radf_gls(). Windows,
+// skipped windows and the returned layout are those of radf_gls().
+//
+// Throws std::invalid_argument unless 2 <= min_win < n - 1 and sigma2 has
+// n - 1 elements.
+arma::vec radf_wls(const arma::vec& y, const arma::vec& sigma2, int min_win);
+
 } // namespace exubercore

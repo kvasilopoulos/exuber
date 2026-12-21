@@ -358,4 +358,49 @@ arma::vec radf_gls(const arma::vec& y, int min_win) {
   return out;
 }
 
+arma::vec radf_wls(const arma::vec& y, const arma::vec& sigma2, int min_win) {
+  const int n = static_cast<int>(y.n_elem);
+  const int n1 = n - 1;
+  if (min_win < 2 || min_win >= n1) {
+    throw std::invalid_argument("min_win must be at least 2 and smaller than length(y) - 1");
+  }
+  if (static_cast<int>(sigma2.n_elem) != n1) {
+    throw std::invalid_argument("sigma2 must have length(y) - 1 elements");
+  }
+  // Prefix sums of w_t y_{t-1}^2 and w_t y_{t-1} dy_t, w_t = 1 / sigma2_t,
+  // y demeaned by y(0).
+  std::vector<double> cxx(n1 + 1, 0.0), cxy(n1 + 1, 0.0);
+  for (int t = 0; t < n1; ++t) {
+    const double w = 1.0 / sigma2(t);
+    const double ylag = y(t) - y(0);
+    const double dy = (y(t + 1) - y(0)) - ylag;
+    cxx[t + 1] = cxx[t] + w * (ylag * ylag);
+    cxy[t + 1] = cxy[t] + w * (ylag * dy);
+  }
+
+  const int total = n1 - min_win + 1;
+  const double nan = std::numeric_limits<double>::quiet_NaN();
+  const double ninf = -std::numeric_limits<double>::infinity();
+  arma::vec out(2 * total + 3);
+  double sadf = ninf, gsadf = ninf;
+  for (int i = 0; i < total; ++i) {
+    const int b = min_win + i;
+    double badf = nan, bsadf = ninf;
+    for (int a = 1; a <= b - min_win + 1; ++a) {
+      const double t = (cxy[b] - cxy[a - 1]) / std::sqrt(cxx[b] - cxx[a - 1]);
+      if (!std::isfinite(t)) continue;
+      if (a == 1) badf = t;
+      if (t > bsadf) bsadf = t;
+    }
+    out(i) = badf;
+    out(total + 3 + i) = bsadf;
+    if (badf > sadf) sadf = badf;
+    if (bsadf > gsadf) gsadf = bsadf;
+  }
+  out(total) = out(total - 1);
+  out(total + 1) = sadf;
+  out(total + 2) = gsadf;
+  return out;
+}
+
 } // namespace exubercore

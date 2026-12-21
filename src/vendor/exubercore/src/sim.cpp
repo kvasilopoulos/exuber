@@ -12,11 +12,13 @@
 #include "exubercore/sim.hpp"
 
 #include "exubercore/radf.hpp"
+#include "rng.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <exception>
+#include <limits>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -26,64 +28,7 @@ namespace exubercore {
 
 namespace {
 
-std::uint64_t mix64(std::uint64_t z) {  // the SplitMix64 finaliser
-  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
-  return z ^ (z >> 31);
-}
-
-// xoshiro256** (Blackman & Vigna 2018), seeded by SplitMix64 from
-// (seed, stream) so that each replication has a stream of its own.
-class Rng {
- public:
-  Rng(std::uint64_t seed, std::uint64_t stream) {
-    std::uint64_t x = mix64(seed) ^ mix64(stream + 0x9E3779B97F4A7C15ULL);
-    for (auto& w : s_) {
-      x += 0x9E3779B97F4A7C15ULL;
-      w = mix64(x);
-    }
-  }
-
-  std::uint64_t next() {
-    const std::uint64_t out = rotl(s_[1] * 5, 7) * 9;
-    const std::uint64_t t = s_[1] << 17;
-    s_[2] ^= s_[0];
-    s_[3] ^= s_[1];
-    s_[1] ^= s_[2];
-    s_[0] ^= s_[3];
-    s_[2] ^= t;
-    s_[3] = rotl(s_[3], 45);
-    return out;
-  }
-
-  double unif() { return static_cast<double>(next() >> 11) * 0x1.0p-53; }  // [0, 1)
-
-  // An index in [0, k). The bias of the floor is below k / 2^53.
-  arma::uword index(arma::uword k) { return static_cast<arma::uword>(unif() * k); }
-
-  double normal() {  // Marsaglia's polar method, keeping the second draw
-    if (has_spare_) {
-      has_spare_ = false;
-      return spare_;
-    }
-    double u, v, s;
-    do {
-      u = 2.0 * unif() - 1.0;
-      v = 2.0 * unif() - 1.0;
-      s = u * u + v * v;
-    } while (s >= 1.0 || s == 0.0);
-    const double m = std::sqrt(-2.0 * std::log(s) / s);
-    spare_ = v * m;
-    has_spare_ = true;
-    return u * m;
-  }
-
- private:
-  static std::uint64_t rotl(std::uint64_t x, int k) { return (x << k) | (x >> (64 - k)); }
-  std::uint64_t s_[4];
-  double spare_ = 0.0;
-  bool has_spare_ = false;
-};
+using detail::Rng;
 
 // Runs f(i) for i in [0, n) on nthreads threads. The first exception thrown
 // stops the remaining work and is rethrown on the calling thread.
@@ -146,6 +91,71 @@ void check_length(int n, int min_win, int lag) {
   if (n - min_win - lag < 1) {
     throw std::invalid_argument("the series is too short for min_win and lag");
   }
+}
+
+// The HLST wild-bootstrap path of radf_wb() with N(0, 1) multipliers.
+arma::vec wb_normal_path(const arma::vec& dy, Rng& rng) {
+  const arma::uword n = dy.n_elem + 1;
+  arma::vec ystar(n);
+  ystar(0) = 0.0;
+  for (arma::uword t = 1; t < n; ++t) ystar(t) = ystar(t - 1) + rng.normal() * dy(t - 1);
+  return ystar;
+}
+
+// The first principal component of the columns of x (n x N): the scores
+// x_c v of the centred panel x_c on the leading eigenvector v of x_c' x_c,
+// as in stats::prcomp(). v comes from power iteration started at the unit
+// vector of equal weights. Everything is written as plain loops: Armadillo
+// hands products and inverses above a small size to BLAS and LAPACK, which
+// are not safe to call from worker threads with every BLAS (see radf.cpp).
+// The start vector is fixed, so the sign of v is a function of x_c' x_c
+// alone. Under a null that is symmetric in sign, the distribution of the
+// statistic therefore does not depend on which sign the rule picks.
+// ponytail: plain power iteration converges at the rate lambda2 / lambda1;
+// capped at 10000 steps, past which a near-tie of the top two eigenvalues
+// leaves the direction (and so the statistic) undetermined anyway.
+arma::vec first_pc(arma::mat x) {
+  const arma::uword n = x.n_rows, k = x.n_cols;
+  for (arma::uword j = 0; j < k; ++j) {
+    double m = 0.0;
+    for (arma::uword t = 0; t < n; ++t) m += x(t, j);
+    m /= static_cast<double>(n);
+    for (arma::uword t = 0; t < n; ++t) x(t, j) -= m;
+  }
+  std::vector<double> c(k * k);  // x_c' x_c, row-major
+  for (arma::uword a = 0; a < k; ++a) {
+    for (arma::uword b = a; b < k; ++b) {
+      double s = 0.0;
+      for (arma::uword t = 0; t < n; ++t) s += x(t, a) * x(t, b);
+      c[a * k + b] = c[b * k + a] = s;
+    }
+  }
+  std::vector<double> v(k, 1.0 / std::sqrt(static_cast<double>(k))), u(k);
+  for (int it = 0; it < 10000; ++it) {
+    double norm = 0.0;
+    for (arma::uword a = 0; a < k; ++a) {
+      double s = 0.0;
+      for (arma::uword b = 0; b < k; ++b) s += c[a * k + b] * v[b];
+      u[a] = s;
+      norm += s * s;
+    }
+    norm = std::sqrt(norm);
+    if (!(norm > 0.0)) break;
+    double change = 0.0;
+    for (arma::uword a = 0; a < k; ++a) {
+      u[a] /= norm;
+      change = std::max(change, std::abs(u[a] - v[a]));
+    }
+    v.swap(u);
+    if (change < 1e-14) break;
+  }
+  arma::vec f(n);
+  for (arma::uword t = 0; t < n; ++t) {
+    double s = 0.0;
+    for (arma::uword j = 0; j < k; ++j) s += x(t, j) * v[j];
+    f(t) = s;
+  }
+  return f;
 }
 
 }  // namespace
@@ -300,6 +310,102 @@ arma::mat radf_gls_mc(int n, int min_win, int nrep, int transform, std::uint64_t
       y = c;
     }
     out.col(i) = radf_gls(y, min_win);
+  });
+  return out;
+}
+
+arma::mat radf_wb_wls(const arma::vec& y, const arma::vec& sigma2, int min_win, int nboot,
+                      bool with_sadf, std::uint64_t seed, int nthreads) {
+  check_reps(nboot);
+  const int n = static_cast<int>(y.n_elem);
+  if (min_win < 2 || min_win >= n - 1) {
+    throw std::invalid_argument("min_win must be at least 2 and smaller than length(y) - 1");
+  }
+  if (static_cast<int>(sigma2.n_elem) != n - 1) {
+    throw std::invalid_argument("sigma2 must have length(y) - 1 elements");
+  }
+  const arma::vec dy = arma::diff(y);
+  const int total = n - min_win;
+  const int rows = 2 * total + 3;
+  arma::mat out(rows + (with_sadf ? 1 : 0), nboot);
+  parallel_for(nboot, nthreads, [&](int i) {
+    Rng rng(seed, static_cast<std::uint64_t>(i));
+    const arma::vec ystar = wb_normal_path(dy, rng);
+    out.col(i).head(rows) = radf_wls(ystar, sigma2, min_win);
+    if (with_sadf) out(rows, i) = radf(unroot(ystar, 0), min_win, 0)(total + 1);
+  });
+  return out;
+}
+
+arma::mat radf_common_mc(int n, int N, int min_win, int nrep, std::uint64_t seed,
+                         int nthreads) {
+  check_reps(nrep);
+  check_length(n, min_win, 0);
+  if (N < 2) throw std::invalid_argument("N must be at least 2");
+  arma::mat out(2 * (n - min_win) + 3, nrep);
+  parallel_for(nrep, nthreads, [&](int i) {
+    Rng rng(seed, static_cast<std::uint64_t>(i));
+    arma::mat panel(n, N);
+    for (int j = 0; j < N; ++j) {
+      double level = 0.0;
+      for (int t = 0; t < n; ++t) panel(t, j) = level += rng.normal();
+    }
+    out.col(i) = radf(unroot(first_pc(panel), 0), min_win, 0);
+  });
+  return out;
+}
+
+arma::mat quantile_boundary_mc(int n, int min_win, int nrep, const arma::vec& delta, bool qpsy,
+                               std::uint64_t seed, int nthreads) {
+  check_reps(nrep);
+  const int np = n - 1;  // regression pairs (y_{t-1}, dy_t)
+  if (min_win < 2 || min_win > np) {
+    throw std::invalid_argument("min_win must be at least 2 and at most n - 1");
+  }
+  if (delta.n_elem == 0) throw std::invalid_argument("delta must not be empty");
+  for (double d : delta) {
+    if (!(d >= -1.0 && d <= 1.0)) throw std::invalid_argument("delta must lie in [-1, 1]");
+  }
+  const arma::uword nd = delta.n_elem;
+  arma::vec root(nd);
+  for (arma::uword j = 0; j < nd; ++j) root(j) = std::sqrt(1.0 - delta(j) * delta(j));
+  const double ninf = -std::numeric_limits<double>::infinity();
+  arma::mat out(nd, nrep);
+  parallel_for(nrep, nthreads, [&](int i) {
+    Rng rng(seed, static_cast<std::uint64_t>(i));
+    std::vector<double> e(np), v(np);
+    for (auto& z : e) z = rng.normal();
+    for (auto& z : v) z = rng.normal();
+    // Prefix sums over pairs; x_k = sum_{s < k} e_s is y_{t-1}.
+    std::vector<double> cx(np + 1, 0.0), cxx(np + 1, 0.0), cxe(np + 1, 0.0), ce(np + 1, 0.0),
+        cxv(np + 1, 0.0), cv(np + 1, 0.0);
+    double x = 0.0;
+    for (int k = 0; k < np; ++k) {
+      cx[k + 1] = cx[k] + x;
+      cxx[k + 1] = cxx[k] + x * x;
+      cxe[k + 1] = cxe[k] + x * e[k];
+      ce[k + 1] = ce[k] + e[k];
+      cxv[k + 1] = cxv[k] + x * v[k];
+      cv[k + 1] = cv[k] + v[k];
+      x += e[k];
+    }
+    std::vector<double> best(nd, ninf);
+    for (int hi = min_win; hi <= np; ++hi) {
+      const int lo_max = qpsy ? hi - min_win : 0;
+      for (int lo = 0; lo <= lo_max; ++lo) {
+        const double len = hi - lo;
+        const double sx = cx[hi] - cx[lo];
+        const double sxx = (cxx[hi] - cxx[lo]) - sx * sx / len;
+        const double root_sxx = std::sqrt(sxx);
+        const double q = ((cxe[hi] - cxe[lo]) - sx * (ce[hi] - ce[lo]) / len) / root_sxx;
+        const double z = ((cxv[hi] - cxv[lo]) - sx * (cv[hi] - cv[lo]) / len) / root_sxx;
+        for (arma::uword j = 0; j < nd; ++j) {
+          const double u = delta(j) * q + root(j) * z;
+          if (u > best[j]) best[j] = u;
+        }
+      }
+    }
+    for (arma::uword j = 0; j < nd; ++j) out(j, i) = best[j];
   });
   return out;
 }

@@ -87,3 +87,44 @@ arma::mat radf_gls_mc_cpp(int n, int min_win, int nrep, int transform, double se
     Rcpp::stop(e.what());
   }
 }
+
+// [[Rcpp::export]]
+arma::vec radf_wls_cpp(const arma::vec& y, const arma::vec& sigma2, int min_win) {
+  try {
+    return exubercore::radf_wls(y, sigma2, min_win);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat radf_wb_wls_cpp(const arma::vec& y, const arma::vec& sigma2, int min_win, int nboot,
+                          bool with_sadf, double seed, int nthreads) {
+  try {
+    return exubercore::radf_wb_wls(y, sigma2, min_win, nboot, with_sadf,
+                                   static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat radf_common_mc_cpp(int n, int N, int min_win, int nrep, double seed, int nthreads) {
+  try {
+    return exubercore::radf_common_mc(n, N, min_win, nrep, static_cast<std::uint64_t>(seed),
+                                      nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}
+
+// [[Rcpp::export]]
+arma::mat quantile_boundary_mc_cpp(int n, int min_win, int nrep, const arma::vec& delta,
+                                   bool qpsy, double seed, int nthreads) {
+  try {
+    return exubercore::quantile_boundary_mc(n, min_win, nrep, delta, qpsy,
+                                            static_cast<std::uint64_t>(seed), nthreads);
+  } catch (const std::exception& e) {
+    Rcpp::stop(e.what());
+  }
+}

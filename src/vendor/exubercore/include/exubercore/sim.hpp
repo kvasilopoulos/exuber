@@ -81,4 +81,40 @@ arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coe
 arma::mat radf_gls_mc(int n, int min_win, int nrep, int transform, std::uint64_t seed,
                       int nthreads = 1);
 
+// Wild bootstrap of the weighted statistic radf_wls(), the critical values
+// of the SBZ test (Harvey, Leybourne & Zu 2019). The bootstrap paths are
+// those of radf_wb() with N(0, 1) multipliers (dist = 0), and with the same
+// seed they are the same paths. sigma2 stays fixed at the estimate from the
+// data, as in the paper. Returns 2*(n - min_win) + 3 rows (the layout of
+// radf_wls()) and nboot columns. With with_sadf, one more row holds the
+// SADF of radf() (lag 0) on the same path, the supDF that the union test of
+// the paper (Section 2.3) pairs with supBZ draw by draw.
+arma::mat radf_wb_wls(const arma::vec& y, const arma::vec& sigma2, int min_win, int nboot,
+                      bool with_sadf, std::uint64_t seed, int nthreads = 1);
+
+// Monte Carlo of the common-bubble statistic of Chen, Phillips & Shi
+// (2023) under its null: N independent driftless random walks of length n
+// (filled column by column), their first principal component (the scores
+// of the centred panel, as stats::prcomp() gives them) and radf() with lag
+// 0 on it. The sign of a principal component is arbitrary. Here it follows
+// a fixed rule that depends on the panel's cross-product matrix only, so
+// under this sign-symmetric null the distribution is the same for either
+// sign. Returns 2*(n - min_win) + 3 rows (the layout of radf()) and nrep
+// columns.
+arma::mat radf_common_mc(int n, int N, int min_win, int nrep, std::uint64_t seed,
+                         int nthreads = 1);
+
+// Null path suprema for the QPWY and QPSY monitoring boundaries of Wu, Shi
+// & Wu (2025). The limit of the quantile t-ratio on a window is
+// U = delta Q + sqrt(1 - delta^2) Z, where Q and Z are the Dickey-Fuller
+// functionals of the random walk against its own increments e and against
+// independent increments v. One replication draws e_1..e_{n-1} and then
+// v_1..v_{n-1}, all N(0, 1), and builds Q and Z for every window (lo, hi]
+// of the n - 1 regression pairs with hi - lo >= min_win from prefix sums:
+// the windows (0, hi] for QPWY, and every start for QPSY (qpsy = true).
+// Returns delta.n_elem rows and nrep columns: the supremum of U over the
+// windows, one row per value of delta.
+arma::mat quantile_boundary_mc(int n, int min_win, int nrep, const arma::vec& delta, bool qpsy,
+                               std::uint64_t seed, int nthreads = 1);
+
 } // namespace exubercore

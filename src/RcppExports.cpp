@@ -136,6 +136,69 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// radf_wls_cpp
+arma::vec radf_wls_cpp(const arma::vec& y, const arma::vec& sigma2, int min_win);
+RcppExport SEXP _exuber_radf_wls_cpp(SEXP ySEXP, SEXP sigma2SEXP, SEXP min_winSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type sigma2(sigma2SEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_wls_cpp(y, sigma2, min_win));
+    return rcpp_result_gen;
+END_RCPP
+}
+// radf_wb_wls_cpp
+arma::mat radf_wb_wls_cpp(const arma::vec& y, const arma::vec& sigma2, int min_win, int nboot, bool with_sadf, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_wb_wls_cpp(SEXP ySEXP, SEXP sigma2SEXP, SEXP min_winSEXP, SEXP nbootSEXP, SEXP with_sadfSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type sigma2(sigma2SEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
+    Rcpp::traits::input_parameter< bool >::type with_sadf(with_sadfSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_wb_wls_cpp(y, sigma2, min_win, nboot, with_sadf, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// radf_common_mc_cpp
+arma::mat radf_common_mc_cpp(int n, int N, int min_win, int nrep, double seed, int nthreads);
+RcppExport SEXP _exuber_radf_common_mc_cpp(SEXP nSEXP, SEXP NSEXP, SEXP min_winSEXP, SEXP nrepSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type N(NSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nrep(nrepSEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_common_mc_cpp(n, N, min_win, nrep, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// quantile_boundary_mc_cpp
+arma::mat quantile_boundary_mc_cpp(int n, int min_win, int nrep, const arma::vec& delta, bool qpsy, double seed, int nthreads);
+RcppExport SEXP _exuber_quantile_boundary_mc_cpp(SEXP nSEXP, SEXP min_winSEXP, SEXP nrepSEXP, SEXP deltaSEXP, SEXP qpsySEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type min_win(min_winSEXP);
+    Rcpp::traits::input_parameter< int >::type nrep(nrepSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type delta(deltaSEXP);
+    Rcpp::traits::input_parameter< bool >::type qpsy(qpsySEXP);
+    Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(quantile_boundary_mc_cpp(n, min_win, nrep, delta, qpsy, seed, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_exuber_rls_gsadf", (DL_FUNC) &_exuber_rls_gsadf, 3},
@@ -146,6 +209,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_exuber_radf_wb_ps_cpp", (DL_FUNC) &_exuber_radf_wb_ps_cpp, 9},
     {"_exuber_radf_sb_cpp", (DL_FUNC) &_exuber_radf_sb_cpp, 9},
     {"_exuber_radf_gls_mc_cpp", (DL_FUNC) &_exuber_radf_gls_mc_cpp, 6},
+    {"_exuber_radf_wls_cpp", (DL_FUNC) &_exuber_radf_wls_cpp, 3},
+    {"_exuber_radf_wb_wls_cpp", (DL_FUNC) &_exuber_radf_wb_wls_cpp, 7},
+    {"_exuber_radf_common_mc_cpp", (DL_FUNC) &_exuber_radf_common_mc_cpp, 6},
+    {"_exuber_quantile_boundary_mc_cpp", (DL_FUNC) &_exuber_quantile_boundary_mc_cpp, 7},
     {NULL, NULL, 0}
 };
 
