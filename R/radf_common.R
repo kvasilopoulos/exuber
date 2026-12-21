@@ -137,9 +137,6 @@ radf_common <- function(data, minw = NULL, r = 1) {
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
-#' @importFrom foreach foreach
-#' @importFrom doFuture `%dofuture%`
-#' @importFrom progressr progressor
 #'
 #' @examples
 #' \donttest{
@@ -158,37 +155,20 @@ radf_common_cv <- function(n, N, minw = NULL, nrep = 1000L, seed = NULL) {
   assert_positive_int(minw, greater_than = 2)
 
   pcnt <- c(0.9, 0.95, 0.99)
-  do_par <- getOption("exuber.parallel")
 
+  # exubercore's radf_common_mc(): N independent random walks, their first
+  # principal component and radf() on it, one column per replication in the
+  # layout of radf().
   set_rng(seed)
-  results <- with_backend({
-    p <- progressor(steps = nrep)
-    foreach(
-      i = 1:nrep,
-      .options.future = list(
-        seed = TRUE,
-        globals = structure(
-          TRUE,
-          add = c("radf_common", "radf", "rls_gsadf", "unroot", "parse_data")
-        )
-      ),
-      .inorder = FALSE
-    ) %dofuture%
-      {
-        p()
-        panel <- matrix(cumsum(rnorm(n * N)), nrow = n, ncol = N)
-        res <- radf_common(panel, minw = minw)
-        c(res$adf, res$sadf, res$gsadf, res$badf, res$bsadf)
-      }
-  })
-  results <- do.call(cbind, results)
+  nthreads <- sim_threads()
+  results <- radf_common_mc_cpp(n, N, minw, nrep, sim_seed(), nthreads)
 
   n_minw <- n - minw
-  adf_crit <- quantile_narm(results[1, ], probs = pcnt, drop = FALSE)
-  sadf_crit <- quantile_narm(results[2, ], probs = pcnt, drop = FALSE)
-  gsadf_crit <- quantile_narm(results[3, ], probs = pcnt, drop = FALSE)
+  adf_crit <- quantile_narm(results[n_minw + 1, ], probs = pcnt, drop = FALSE)
+  sadf_crit <- quantile_narm(results[n_minw + 2, ], probs = pcnt, drop = FALSE)
+  gsadf_crit <- quantile_narm(results[n_minw + 3, ], probs = pcnt, drop = FALSE)
 
-  bsadf_mat <- results[3 + n_minw + seq_len(n_minw), , drop = FALSE]
+  bsadf_mat <- results[n_minw + 3 + seq_len(n_minw), , drop = FALSE]
 
   bsadf_crit <- apply(bsadf_mat, 2, cummax) %>%
     apply(1, quantile_narm, probs = pcnt) %>%
@@ -216,7 +196,7 @@ radf_common_cv <- function(n, N, minw = NULL, nrep = 1000L, seed = NULL) {
       iter = nrep,
       lag = 0,
       seed = get_rng_state(seed),
-      parallel = do_par
+      parallel = nthreads > 1
     ) %>%
     add_class("radf_cv", "mc_cv")
 }
