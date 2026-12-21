@@ -24,7 +24,6 @@ test_that("radf_kp's null GSADF distribution is in the published ballpark
   radf_mc_cv() at a comparable n, per Remark 3.2's claim that the two
   distributions coincide asymptotically", {
   skip_on_cran()
-  options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
 
   set.seed(2)
   n <- 300

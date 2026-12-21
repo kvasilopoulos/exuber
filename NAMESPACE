@@ -198,7 +198,6 @@ importFrom(cli,
   col_yellow,
   symbol
 )
-importFrom(doFuture,`%dofuture%`)
 importFrom(dplyr,
   "%>%",
   all_of,
@@ -219,7 +218,6 @@ importFrom(dplyr,
   select,
   select_at
 )
-importFrom(foreach,foreach)
 importFrom(generics,
   augment,
   tidy
@@ -245,11 +243,6 @@ importFrom(lubridate,
   is.Date,
   is.POSIXt,
   round_date
-)
-importFrom(progressr,
-  handler_txtprogressbar,
-  progressor,
-  with_progress
 )
 importFrom(purrr,
   detect_index,

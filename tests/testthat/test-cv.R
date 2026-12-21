@@ -122,14 +122,6 @@ test_that("dist_skew = TRUE bootstrap correctly detects a clear mildly
   expect_gt(power, 0.5)
 })
 
-# test_that("show_progress", {
-#   options(exuber.show_progress = TRUE)
-#   expect_error(capture.output(mc_cv(100, nrep = 10)), NA)
-#   expect_error(capture.output(wb_cv(dta, nboot = 10)), NA)
-#   expect_error(capture.output(sb_cv(dta, nboot = 10)), NA)
-#   options(exuber.show_progress = FALSE)
-# })
-
 # test_that("parallel-ncores arguments",{
 #   msg <- "Argument 'ncores' is redundant"
 #   expect_warning(

@@ -1,14 +1,3 @@
-# # Set options
-options(exuber.show_progress = FALSE)
-options(exuber.parallel = FALSE)
-
-# Set options
-# options(exuber.show_progress = TRUE)
-# options(exuber.parallel = TRUE)
-#
-# getOption("exuber.parallel")
-# getOption("exuber.show_progress")
-
 # message_once() shows each notice once per session; tests that expect one
 # clear the record first
 reset_message_once <- function() {

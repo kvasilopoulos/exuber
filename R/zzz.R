@@ -11,8 +11,6 @@
   ncores <- if (mc_cores == "") sys_cores else min(as.numeric(mc_cores), sys_cores)
 
   op.exuber <- list(
-    exuber.show_progress = TRUE,
-    exuber.parallel = interactive(), # workers cost seconds to start; opt in from scripts
     exuber.ncores = ncores,
     exuber.global_seed = NA
   )
@@ -22,10 +20,6 @@
   }
 
   invisible(NULL)
-}
-
-.onUnload <- function(libpath) {
-  if (!is.null(.pkgenv$cluster)) parallel::stopCluster(.pkgenv$cluster)
 }
 
 # Set Global Variables to avoid NOTES in cmdchecks

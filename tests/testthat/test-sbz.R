@@ -42,7 +42,6 @@ test_that("kernel_spot_vol recovers roughly the right scale under a volatility s
 
 test_that("radf_sbz_union runs on sim_data and gives internally consistent output", {
   skip_on_cran()
-  options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
   set.seed(1)
   res <- radf_sbz_union(dta[, 1], minw = 20, nboot = 100, seed = 1)
   expect_s3_class(res, "radf_sbz_union_obj")
@@ -59,7 +58,6 @@ test_that("radf_sbz_union runs on sim_data and gives internally consistent outpu
 
 test_that("autoplot.radf_sbz_union_obj runs without error", {
   skip_on_cran()
-  options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
   res <- radf_sbz_union(dta[, 1], minw = 20, nboot = 50, seed = 1)
   p <- autoplot(res)
   expect_s3_class(p, "ggplot")
@@ -83,7 +81,6 @@ test_that("radf_sbz/radf_sbz_cv match wls_dfstat_grid exactly (formula-exact, no
 
 test_that("radf_sbz_cv computes badf_cv/bsadf_cv with the right shape and a hard identity", {
   skip_on_cran()
-  options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
   n <- 80
   minw <- 20
   n_minw <- n - minw
@@ -113,7 +110,6 @@ test_that("radf_sbz_union scores the bootstrap paths of radf_wb_cv(), so its
 
 test_that("radf_sbz's full Analysis/Tidying/Plotting pipeline works, not just print()", {
   skip_on_cran()
-  options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
   # supBZ's kernel-volatility weighting trades power for heteroskedasticity
   # robustness (same trade-off already accepted for radf_sbz_union's supBZ
   # leg) -- sim_data's bubbles are too mild for supBZ to reject at nboot=100,

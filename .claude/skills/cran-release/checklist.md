@@ -74,7 +74,7 @@ Local: `devtools::check(cran = TRUE, remote = TRUE, manual = FALSE, env_vars = c
 | 5.5 | Strong deps only from CRAN; Suggests used conditionally | [x] | `requireNamespace()` guards in place; `exuberdata`/`Additional_repositories` gone |
 | 5.6 | No Depends/Imports on archived packages | [x] | all Imports on CRAN as of 2026-09-14 |
 | 5.7 | Source tarball ≤ 10 MB; data + docs ≤ 5 MB | [x] | 2026-12-18: `exuber_2.0.0.tar.gz` is 0.75 MB (749,952 bytes); no object files, no `knowledge`/`wiki`/`.claude` |
-| 5.8 | ≤ 2 threads/cores by default in examples/tests | [x] | `exuber.parallel` defaults to `interactive()` → serial under check; `exuber.ncores` capped at 2 non-interactively and by `MC_CORES` |
+| 5.8 | ≤ 2 threads/cores by default in examples/tests | [x] | no worker processes since 2.1.0; `exuber.ncores` (C++ threads) capped at 2 non-interactively and by `MC_CORES` |
 | 5.9 | Writes only to `tempdir()` or `tools::R_user_dir()`; **`R_user_dir` use requires `R (>= 4.0)`** | [x] | crit cache at `R_user_dir("exuber", "cache")` (one ~2–20 KB `.bin.xz` per `(n, lag)` used); `Depends: R (>= 4.0)` raised from 3.2 |
 | 5.10 | Cache contents "actively managed", size kept small | [x] | a corrupt file is refetched; `crit_cache_dir()` documents the location |
 | 5.11 | Internet resources fail gracefully with an informative message, no check WARNING/ERROR | [!] | see §6. The default-`cv` fetch is the one open CRAN risk |
