@@ -22,6 +22,7 @@
 #include <mutex>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace exubercore {
@@ -156,6 +157,179 @@ arma::vec first_pc(arma::mat x) {
     f(t) = s;
   }
   return f;
+}
+
+// The point closest to the least-squares line of yv on (1, x), or -1 when
+// every x is equal.
+int ols_nearest(const double* x, const double* yv, int k) {
+  double mx = 0.0, my = 0.0;
+  for (int l = 0; l < k; ++l) {
+    mx += x[l];
+    my += yv[l];
+  }
+  mx /= k;
+  my /= k;
+  double sxx = 0.0, sxy = 0.0;
+  for (int l = 0; l < k; ++l) {
+    sxx += (x[l] - mx) * (x[l] - mx);
+    sxy += (x[l] - mx) * (yv[l] - my);
+  }
+  if (!(sxx > 0.0)) return -1;
+  const double b_ols = sxy / sxx;
+  int p = 0;
+  double best = std::numeric_limits<double>::infinity();
+  for (int l = 0; l < k; ++l) {
+    const double r = std::abs(yv[l] - my - b_ols * (x[l] - mx));
+    if (r < best) {
+      best = r;
+      p = l;
+    }
+  }
+  return p;
+}
+
+// Slope of the linear quantile regression of yv on (1, x) at quantile tau,
+// over k points, found exactly. A solution passes through two of the
+// points, and the best line through one fixed point p is a weighted
+// quantile of the slopes from p to the others: with d_l = x_l - x_p, the
+// loss sum_l rho_tau(y_l - y_p - b d_l) has derivative in b that starts at
+// -sum_{d>0} tau d - sum_{d<0} (1 - tau) |d| and rises by |d_l| as b passes
+// the slope s_l = (y_l - y_p) / d_l. The search rotates the line about one
+// of its two points, then about the new one, until the line stops moving
+// (Wesolowsky 1981, for least absolute deviations). The loss is convex, so
+// a line that neither of its points can rotate to a lower loss is optimal.
+// Returns NaN when every x is equal. `pivot` is the point to start from;
+// outside [0, k) the search starts from the point closest to the
+// least-squares line. On return it holds a point of the solution, a good
+// start for the next, overlapping window.
+double qr_slope(const double* x, const double* yv, int k, double tau,
+                std::vector<std::pair<double, double>>& work, int& pivot) {
+  int p = pivot;
+  if (p < 0 || p >= k) p = ols_nearest(x, yv, k);
+  if (p < 0) return std::numeric_limits<double>::quiet_NaN();
+  int prev = -1;
+  double slope = std::numeric_limits<double>::quiet_NaN();
+  // ponytail: an iteration cap guards against cycling on exact ties
+  // (three collinear points); each step lowers the loss otherwise.
+  for (int iter = 0; iter < 2 * k + 10; ++iter) {
+    work.clear();
+    double g = 0.0;
+    for (int l = 0; l < k; ++l) {
+      const double d = x[l] - x[p];
+      if (d == 0.0) continue;
+      work.emplace_back((yv[l] - yv[p]) / d, static_cast<double>(l));
+      g -= d > 0.0 ? tau * d : (1.0 - tau) * (-d);
+    }
+    if (work.empty()) return std::numeric_limits<double>::quiet_NaN();
+    std::sort(work.begin(), work.end());
+    int q = -1;
+    for (const auto& w : work) {
+      const int l = static_cast<int>(w.second);
+      g += std::abs(x[l] - x[p]);
+      if (g >= 0.0) {
+        q = l;
+        slope = w.first;
+        break;
+      }
+    }
+    if (q < 0) {  // rounding left g a hair below zero: take the last slope
+      q = static_cast<int>(work.back().second);
+      slope = work.back().first;
+    }
+    if (q == prev) break;
+    prev = p;
+    p = q;
+  }
+  pivot = p;
+  return slope;
+}
+
+// R's quantile(type = 7) of sorted s.
+double quantile7(const std::vector<double>& s, double prob) {
+  const int n = static_cast<int>(s.size());
+  const double index = 1.0 + (n - 1) * prob;
+  const int lo = static_cast<int>(std::floor(index));
+  const int hi = static_cast<int>(std::ceil(index));
+  const double qs = s[lo - 1];
+  const double h = index - lo;
+  if (!(index > lo && s[hi - 1] != qs)) return qs;
+  return (1.0 - h) * qs + h * s[hi - 1];
+}
+
+// The quantile t-ratio of Wu, Shi & Wu (2025, eq. 18) on the levels
+// y[0..m-1]: the regression of y_t on (1, y_{t-1}) at quantile tau, with the
+// density of the first differences at their tau-quantile estimated by a
+// Gaussian kernel with R's bw.nrd0() bandwidth.
+// `pivot` passes a starting point to qr_slope() and back.
+double quantile_window_stat(const double* y, int m, double tau, std::vector<double>& u,
+                            std::vector<std::pair<double, double>>& work, int& pivot) {
+  const int k = m - 1;
+  const double alpha = qr_slope(y, y + 1, k, tau, work, pivot);
+  u.resize(k);
+  double mu = 0.0, mx = 0.0;
+  for (int t = 0; t < k; ++t) {
+    u[t] = y[t + 1] - y[t];
+    mu += u[t];
+    mx += y[t];
+  }
+  mu /= k;
+  mx /= k;
+  double ss = 0.0, ypy = 0.0;
+  for (int t = 0; t < k; ++t) {
+    ss += (u[t] - mu) * (u[t] - mu);
+    ypy += (y[t] - mx) * (y[t] - mx);
+  }
+  const double sd = std::sqrt(ss / (k - 1));
+  std::vector<double>& s = u;
+  std::sort(s.begin(), s.end());
+  const double b_tau = quantile7(s, tau);
+  double lo = std::min(sd, (quantile7(s, 0.75) - quantile7(s, 0.25)) / 1.34);
+  if (lo == 0.0) lo = sd;
+  if (lo == 0.0) lo = std::abs(y[1] - y[0]);
+  if (lo == 0.0) lo = 1.0;
+  const double h = 0.9 * lo * std::pow(static_cast<double>(k), -0.2);
+  constexpr double inv_sqrt_2pi = 0.398942280401432677939946059934;
+  double f = 0.0;
+  for (int t = 0; t < k; ++t) {
+    const double z = (b_tau - s[t]) / h;
+    f += inv_sqrt_2pi * std::exp(-0.5 * z * z);
+  }
+  f = f / k / h;
+  return f / std::sqrt(tau * (1.0 - tau)) * std::sqrt(ypy) * (alpha - 1.0);
+}
+
+// QPWY (qpsy = false) or QPSY path on y[0..n-1]; entry hi - min_win is the
+// statistic of the windows that end at pair hi (see quantile_stat_path()).
+arma::vec quantile_path(const double* y, int n, double tau, int min_win, bool qpsy, int nthreads) {
+  const int np = n - 1;
+  arma::vec out(np - min_win + 1);
+  parallel_for(np - min_win + 1, nthreads, [&](int j) {
+    const int hi = min_win + j;
+    std::vector<double> u;
+    std::vector<std::pair<double, double>> work;
+    double best = -std::numeric_limits<double>::infinity();
+    const int lo_max = qpsy ? hi - min_win : 0;
+    int start = -1;  // a solution point of the last window, as an index into y
+    for (int lo = 0; lo <= lo_max; ++lo) {
+      int pivot = start - lo;  // negative when it left the window
+      const double t = quantile_window_stat(y + lo, hi - lo + 1, tau, u, work, pivot);
+      start = lo + pivot;
+      if (std::isnan(t)) {
+        best = t;
+        break;
+      }
+      if (t > best) best = t;
+    }
+    out(j) = best;
+  });
+  return out;
+}
+
+void check_quantile_args(int n, int min_win, double tau) {
+  if (min_win < 2 || min_win > n - 1) {
+    throw std::invalid_argument("min_win must be at least 2 and at most n - 1");
+  }
+  if (!(tau > 0.0 && tau < 1.0)) throw std::invalid_argument("tau must lie in (0, 1)");
 }
 
 }  // namespace
@@ -406,6 +580,45 @@ arma::mat quantile_boundary_mc(int n, int min_win, int nrep, const arma::vec& de
       }
     }
     for (arma::uword j = 0; j < nd; ++j) out(j, i) = best[j];
+  });
+  return out;
+}
+
+arma::vec quantile_stat_path(const arma::vec& y, double tau, int min_win, bool qpsy,
+                             int nthreads) {
+  const int n = static_cast<int>(y.n_elem);
+  check_quantile_args(n, min_win, tau);
+  return quantile_path(y.memptr(), n, tau, min_win, qpsy, nthreads);
+}
+
+arma::vec quantile_boundary_boot(const arma::vec& y, double tau, int min_win, int nboot,
+                                 bool qpsy, std::uint64_t seed, int nthreads) {
+  check_reps(nboot);
+  const int n = static_cast<int>(y.n_elem);
+  check_quantile_args(n, min_win, tau);
+  arma::vec u = arma::diff(y);
+  u -= arma::mean(u);
+  const int nu = static_cast<int>(u.n_elem);
+  arma::vec out(nboot);
+  parallel_for(nboot, nthreads, [&](int i) {
+    Rng rng(seed, static_cast<std::uint64_t>(i));
+    std::vector<double> ystar(n);
+    ystar[0] = 0.0;
+    for (int t = 1; t < n; ++t) {
+      int idx = static_cast<int>(rng.unif() * nu);
+      if (idx >= nu) idx = nu - 1;
+      ystar[t] = ystar[t - 1] + u(idx);
+    }
+    const arma::vec path = quantile_path(ystar.data(), n, tau, min_win, qpsy, 1);
+    double best = -std::numeric_limits<double>::infinity();
+    for (double v : path) {
+      if (std::isnan(v)) {
+        best = v;
+        break;
+      }
+      if (v > best) best = v;
+    }
+    out(i) = best;
   });
   return out;
 }

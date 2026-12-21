@@ -117,4 +117,26 @@ arma::mat radf_common_mc(int n, int N, int min_win, int nrep, std::uint64_t seed
 arma::mat quantile_boundary_mc(int n, int min_win, int nrep, const arma::vec& delta, bool qpsy,
                                std::uint64_t seed, int nthreads = 1);
 
+// The QPWY and QPSY monitoring statistics of Wu, Shi & Wu (2025, Section
+// 3.2) on the levels y. On a window of levels y_lo..y_hi (the regression
+// pairs (y_{t-1}, y_t) for t = lo+1..hi), the statistic is the quantile
+// t-ratio (f / sqrt(tau (1 - tau))) sqrt(sum (y_{t-1} - mean)^2) (alpha - 1),
+// with alpha the slope of the exact linear quantile regression of y_t on
+// (1, y_{t-1}) at tau, and f the Gaussian kernel density of the window's
+// first differences at their tau-quantile (bandwidth of R's bw.nrd0()).
+// Entry j of the result is the statistic for the windows ending at
+// hi = min_win + j, with hi - lo >= min_win: the window from the start
+// (lo = 0) for QPWY, the largest over every start for QPSY (qpsy = true).
+// That gives n - min_win entries, which run on nthreads threads.
+arma::vec quantile_stat_path(const arma::vec& y, double tau, int min_win, bool qpsy,
+                             int nthreads = 1);
+
+// Bootstrap boundary for QPWY or QPSY (Wu, Shi & Wu 2025, Algorithm 1):
+// each replication builds a random walk from 0 whose increments are drawn
+// with replacement from the demeaned first differences of y, computes the
+// statistic path of quantile_stat_path() on it, and returns its largest
+// value (NaN if any entry is NaN). Returns nboot values.
+arma::vec quantile_boundary_boot(const arma::vec& y, double tau, int min_win, int nboot,
+                                 bool qpsy, std::uint64_t seed, int nthreads = 1);
+
 } // namespace exubercore
