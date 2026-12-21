@@ -51,9 +51,12 @@ quantile_adf_tstat <- function(y) {
   unname(stats::coef(summary(fit))["ylag", "t value"])
 }
 
+# The null distribution of Q is that of the full-sample ADF t-statistic,
+# quantile_adf_tstat() of a random walk. radf() with minw = n - 1 has that
+# one window, and its adf sits in row 2 of the Monte Carlo output.
 quantile_test_ <- function(n, nrep, seed = NULL) {
   set_rng(seed)
-  vapply(seq_len(nrep), function(i) quantile_adf_tstat(cumsum(rnorm(n))), numeric(1))
+  radf_mc_cpp(n, n - 1L, nrep, 0L, sim_seed(), sim_threads())[2L, ]
 }
 
 #' Quantile Unit Root Test for Bubble Detection (Global Test)

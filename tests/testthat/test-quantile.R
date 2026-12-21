@@ -10,6 +10,14 @@ test_that("quantile_adf_tstat matches radf()'s own single-shot adf t-stat
   expect_equal(unname(full$adf), q_manual, tolerance = 1e-8)
 })
 
+test_that("the Monte Carlo of quantile_test() reads the adf of radf() with
+  minw = n - 1, the single full-sample window", {
+  set.seed(2)
+  y <- cumsum(rnorm(60))
+  v <- exuber:::rls_gsadf(exuber:::unroot(y), min_win = 59L)
+  expect_equal(v[2], exuber:::quantile_adf_tstat(y), tolerance = 1e-10)
+})
+
 test_that("quantile_test runs end to end and returns a well-formed object", {
   set.seed(1)
   y <- cumsum(rnorm(150))
