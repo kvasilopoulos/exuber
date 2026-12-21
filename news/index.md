@@ -77,13 +77,19 @@
   [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md)
   runs its replicates there (`quantile_boundary_boot()`), on
   `getOption("exuber.ncores")` threads. Each window’s fit is an exact
-  linear quantile regression, which agrees with
-  `quantreg::rq.fit(method = "br")` to 1e-14. On 8 threads at n = 400,
-  `monitor_quantile(type = "qpsy")` takes 0.4 s instead of 64 s, and 499
-  bootstrap replicates of QPWY at n = 100 take 0.14 s instead of 36 s.
-  Seeded bootstrap boundaries change. The validation scripts of the
-  quantile monitors, which took up to 23 hours on 13 worker processes,
-  now run in minutes, and their rerun is in
+  linear quantile regression. It reached the minimum check loss on all
+  of about 111,000 windows of bootstrap resamples and rounded series,
+  and it gives the statistic of `quantreg::rq.fit(method = "br")` to
+  1e-13 wherever the solution is unique. With tied values the solution
+  can have several optima (quantreg then warns that it may be
+  nonunique), and the two can pick different ones. On series rounded to
+  one decimal this happened in under 1% of windows. In medians on 8
+  threads, against the R code on 8 workers,
+  `monitor_quantile(type = "qpsy")` at n = 400 takes 0.33 s instead of
+  34 s, and 499 bootstrap replicates of QPWY at n = 100 take 0.10 s
+  instead of 4.2 s. Seeded bootstrap boundaries change. The validation
+  scripts of the quantile monitors, which took up to 23 hours on 13
+  worker processes, now run in minutes, and their rerun is in
   `docs/alternative-paradigms.md`.
 - Nothing in the package runs on worker processes any more, so the
   options `exuber.parallel` and `exuber.show_progress` no longer exist,
@@ -133,6 +139,11 @@
   test added in 2.0.0, which required a drift to leave the bootstrap
   distribution unchanged, checked the wrong property and is replaced by
   one that requires the drift to carry through.
+- [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md)
+  uses the bandwidth `h` that the user gives it. An operator-precedence
+  slip multiplied a user-supplied `h` by T^(-0.25), so at n = 400 a
+  bandwidth of 0.05 became 0.011. The default bandwidth, 0.1 T^(-0.25),
+  was not affected.
 - [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
   and
   [`radf_wb_ps_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
