@@ -65,11 +65,12 @@
   0.7 s instead of 3.5 s and
   [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md)
   0.01 s instead of 1 s. 500 replications of the QPSY boundary take 0.1
-  s instead of 24 s, but `monitor_quantile(type = "qpsy")` still takes
-  about a minute at n = 400, because the quantile-regression fits of the
-  statistic stay in R. Seeded results of these functions change. Against
-  the R code they replace, the distributions pass a Kolmogorov–Smirnov
-  test (`docs/replication/core-workflow/radf_sim_cpp_validation.R`).
+  s instead of 18 to 24 s. `monitor_quantile(type = "qpsy")` at n = 400
+  still takes 30 to 45 s, because the quantile-regression fits of its
+  statistic, one for each of the about n^2/2 windows, stay in R. Seeded
+  results of these functions change. Against the R code they replace,
+  the distributions pass a Kolmogorov–Smirnov test
+  (`docs/replication/core-workflow/radf_sim_cpp_validation.R`).
   `exuber.parallel` now affects only the bootstrap boundary of
   [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md).
 - exuber vendors exubercore 0.6.0. With lags,
