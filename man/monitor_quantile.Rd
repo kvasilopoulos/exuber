@@ -125,7 +125,12 @@ provides. With it the false-alarm rate was between 2.5 and 6.7\% in every case
 above (\code{n = 100} for QPWY, \code{n = 60} for QPSY, \code{nrep = 199} and
 \code{99}), including QPSY at \code{tau = 0.8} and \code{0.9}. The bootstrap
 boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so
-keep the default \code{nrep} or more there. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
+keep the default \code{nrep} or more there. Tied values, such as those of a
+rounded index, can give the regression on a window several solutions.
+\pkg{quantreg} then warns that the solution may be nonunique, and this
+function can pick a different one, which changes the statistic of that
+window. On series rounded to one decimal this happened in under 1\% of
+windows. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
 asymptotic boundary, the function emits a short pointer as a message, once per R
 session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 numbers for both boundaries are in docs/alternative-paradigms.md.

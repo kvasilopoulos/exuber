@@ -31,8 +31,9 @@
 # t-ratio (eq. 18 / Section 3.2) on every window, with an exact linear
 # quantile regression of y_t on (1, y_{t-1}) and the density of the
 # window's first differences from a Gaussian kernel with bw.nrd0()'s
-# bandwidth. exubercore's tests match it to quantreg::rq.fit(method = "br")
-# to 1e-14. `r_idx` lists window ends, increasing and one apart, as every
+# bandwidth. It reaches the minimum check loss on every window, and
+# exubercore's tests match it to quantreg::rq.fit(method = "br") to 1e-13
+# where the solution is unique. `r_idx` lists window ends, increasing and one apart, as every
 # caller has them: (minw + 1):n, or a single end.
 
 # QPWY_r(tau) for every window end r in `r_idx`, the window fixed at [1, r].
@@ -134,7 +135,12 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' above (\code{n = 100} for QPWY, \code{n = 60} for QPSY, \code{nrep = 199} and
 #' \code{99}), including QPSY at \code{tau = 0.8} and \code{0.9}. The bootstrap
 #' boundary of one series is noisy for QPSY with heavy tails at extreme quantiles, so
-#' keep the default \code{nrep} or more there. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
+#' keep the default \code{nrep} or more there. Tied values, such as those of a
+#' rounded index, can give the regression on a window several solutions.
+#' \pkg{quantreg} then warns that the solution may be nonunique, and this
+#' function can pick a different one, which changes the statistic of that
+#' window. On series rounded to one decimal this happened in under 1% of
+#' windows. For \code{type = "qpsy"} with \code{tau} away from 0.5 and the
 #' asymptotic boundary, the function emits a short pointer as a message, once per R
 #' session (see \code{\link{suppressMessages}}), and stores it as \code{attr(x, "caveat")}. The
 #' numbers for both boundaries are in docs/alternative-paradigms.md.
