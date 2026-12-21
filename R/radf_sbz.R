@@ -4,8 +4,8 @@
 # 38(10), 1131-1151; open working paper: Granger Centre DP 18/05).
 #
 # Size control under time-varying volatility comes from the *same* wild
-# bootstrap exuber already implements for supDF (radf_wb_dgp_hlst() /
-# radf_wb_cv()) -- HLST (2016) is this paper's own size-control device too
+# bootstrap exuber already implements for supDF (radf_wb_cv(); both loops
+# run in exubercore, radf_wb() and radf_wb_wls()) -- HLST (2016) is this paper's own size-control device too
 # (Section 4) -- applied *jointly* to supDF and supBZ so the union procedure
 # is correctly sized (Theorem 3).
 #
@@ -83,39 +83,17 @@ kernel_spot_vol <- function(y, kernel = c("gaussian", "uniform"), h = NULL) {
 # GLS-demeaned series y_check_t = y_t - y_1. `sigma2` has length T (=
 # length(y) - 1), one spot-variance estimate per differenced observation.
 wls_dfstat_grid <- function(y, sigma2, minw) {
-  yc <- y - y[1]
-  n1 <- length(yc) - 1L
-  dy <- diff(yc)
-  ylag <- yc[1:n1]
-  w <- 1 / sigma2
-
-  csxx <- c(0, cumsum(w * ylag^2))
-  csxy <- c(0, cumsum(w * ylag * dy))
-
-  b_idx <- minw:n1
-  a_idx <- 1:n1
-
-  sxx <- outer(csxx[b_idx + 1], csxx[a_idx], "-")
-  sxy <- outer(csxy[b_idx + 1], csxy[a_idx], "-")
-  L <- outer(b_idx, a_idx, "-") + 1L
-
-  valid <- L >= minw
-  sxx[!valid] <- NA_real_
-  tstat <- sxy / sqrt(sxx)
-  valid <- valid & is.finite(tstat)
-  tstat[!valid] <- NA_real_
-
-  badf <- tstat[, 1]
-  adf <- badf[length(badf)]
-  sadf <- max(badf, na.rm = TRUE)
-
-  tstat_filled <- tstat
-  tstat_filled[!valid] <- -Inf
-  best_col <- max.col(tstat_filled, ties.method = "first")
-  bsadf <- tstat_filled[cbind(seq_along(best_col), best_col)]
-  gsadf <- max(bsadf)
-
-  list(badf = badf, bsadf = bsadf, adf = adf, sadf = sadf, gsadf = gsadf)
+  # exubercore's radf_wls(): the window sums come from differences of prefix
+  # sums, in the layout of radf(): badf, adf, sadf, gsadf, bsadf.
+  v <- radf_wls_cpp(y, sigma2, minw)
+  total <- length(y) - minw
+  list(
+    badf = v[seq_len(total)],
+    bsadf = v[total + 3L + seq_len(total)],
+    adf = v[total + 1L],
+    sadf = v[total + 2L],
+    gsadf = v[total + 3L]
+  )
 }
 
 #' WLS/Kernel-Volatility Bubble Statistic (SBZ)
@@ -316,23 +294,20 @@ radf_sbz_cv <- function(
     yj <- as.numeric(x[, j])
     vol <- kernel_spot_vol(yj, kernel = kernel, h = h)
 
-    boot_adf <- boot_sadf <- boot_gsadf <- numeric(nboot)
-    boot_badf <- boot_bsadf <- matrix(NA_real_, n_minw, nboot)
-    for (b in seq_len(nboot)) {
-      ystar <- radf_wb_dgp_hlst(yj, dist_rad = FALSE)
-      res <- wls_dfstat_grid(ystar, vol$sigma2, minw)
-      boot_adf[b] <- res$adf
-      boot_sadf[b] <- res$sadf
-      boot_gsadf[b] <- res$gsadf
-      boot_badf[, b] <- res$badf
-      boot_bsadf[, b] <- res$bsadf
-    }
+    # exubercore's radf_wb_wls(): the paths of radf_wb_cv() (normal
+    # multipliers), each scored with radf_wls() on the data's sigma2.
+    boot <- radf_wb_wls_cpp(yj, vol$sigma2, minw, nboot, FALSE, sim_seed(), sim_threads())
 
-    adf_cv[j, ] <- quantile_narm(boot_adf, pcnt)
-    sadf_cv[j, ] <- quantile_narm(boot_sadf, pcnt)
-    gsadf_cv[j, ] <- quantile_narm(boot_gsadf, pcnt)
-    badf_cv[,, j] <- t(apply(boot_badf, 1, quantile_narm, probs = pcnt))
-    bsadf_cv[,, j] <- t(apply(boot_bsadf, 1, quantile_narm, probs = pcnt))
+    adf_cv[j, ] <- quantile_narm(boot[n_minw + 1L, ], pcnt)
+    sadf_cv[j, ] <- quantile_narm(boot[n_minw + 2L, ], pcnt)
+    gsadf_cv[j, ] <- quantile_narm(boot[n_minw + 3L, ], pcnt)
+    badf_cv[,, j] <- t(apply(boot[seq_len(n_minw), , drop = FALSE], 1, quantile_narm, probs = pcnt))
+    bsadf_cv[,, j] <- t(apply(
+      boot[n_minw + 3L + seq_len(n_minw), , drop = FALSE],
+      1,
+      quantile_narm,
+      probs = pcnt
+    ))
   }
 
   list(
@@ -463,13 +438,12 @@ radf_sbz_union <- function(
     supDF_obs[j] <- rls_gsadf(unroot(yj), min_win = minw)[length(yj) - minw + 2]
     supBZ_obs[j] <- wls_dfstat_grid(yj, vol$sigma2, minw)$sadf
 
-    boot_df <- boot_bz <- numeric(nboot)
-    for (b in 1:nboot) {
-      ystar <- radf_wb_dgp_hlst(yj, dist_rad = FALSE)
-      pointer <- length(ystar) - minw
-      boot_df[b] <- rls_gsadf(unroot(ystar), min_win = minw)[pointer + 2]
-      boot_bz[b] <- wls_dfstat_grid(ystar, vol$sigma2, minw)$sadf
-    }
+    # One set of bootstrap paths scored twice, by radf_wls() (supBZ) and by
+    # radf() (supDF, the extra last row), in exubercore's radf_wb_wls().
+    boot <- radf_wb_wls_cpp(yj, vol$sigma2, minw, nboot, TRUE, sim_seed(), sim_threads())
+    total <- length(yj) - minw
+    boot_bz <- boot[total + 2L, ]
+    boot_df <- boot[nrow(boot), ]
 
     supDF_cv[j, ] <- quantile_narm(boot_df, pcnt)
     supBZ_cv[j, ] <- quantile_narm(boot_bz, pcnt)

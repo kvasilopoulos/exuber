@@ -100,6 +100,17 @@ test_that("radf_sbz_cv computes badf_cv/bsadf_cv with the right shape and a hard
   expect_equal(unname(cv$badf_cv[n_minw, , 1]), unname(cv$adf_cv[1, ]))
 })
 
+test_that("radf_sbz_union scores the bootstrap paths of radf_wb_cv(), so its
+  supDF critical values are radf_wb_cv()'s SADF ones for the same seed", {
+  set.seed(5)
+  y <- cumsum(rnorm(70))
+  u <- radf_sbz_union(y, minw = 15, nboot = 60, seed = 9)
+  wb <- radf_wb_cv(y, minw = 15, nboot = 60, seed = 9)
+  expect_equal(unname(u$supDF_cv[1, ]), unname(wb$sadf_cv[1, ]))
+  cv <- radf_sbz_cv(y, minw = 15, nboot = 60, seed = 9)
+  expect_equal(unname(u$supBZ_cv[1, ]), unname(cv$sadf_cv[1, ]))
+})
+
 test_that("radf_sbz's full Analysis/Tidying/Plotting pipeline works, not just print()", {
   skip_on_cran()
   options(exuber.parallel = FALSE, exuber.show_progress = FALSE)
