@@ -1,6 +1,6 @@
 # Changelog
 
-## exuber 2.1.0
+## exuber (development version)
 
 - The replication loops of
   [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),

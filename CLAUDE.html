@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">exuber</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,8 +128,9 @@
 <li>Refresh <code>cran-comments.md</code>, in particular the test environments and the R CMD check NOTEs, with the output of the current run and not that of the last release.</li>
 <li>Run the CRAN-facing gates before you submit. They are the same ones listed above and not new checks for release day: <code>devtools::check(cran = TRUE)</code> locally, <code>devtools::check_win_devel()</code> (win-builder), and a manual trigger of <code>.github/workflows/rhub.yaml</code> for the R-hub CRAN-platform checks.</li>
 <li>Submit with <code>devtools::release()</code>, which walks through the standard checklist, or upload directly at <a href="https://cran.r-project.org/submit.html" class="external-link uri">https://cran.r-project.org/submit.html</a> with <code>cran-comments.md</code> as the covering note.</li>
-<li>After acceptance, tag the release commit, cut a GitHub release, and retitle the top heading of NEWS.md back to <code># exuber (development version)</code> for the next cycle.</li>
-</ol></div>
+<li>After acceptance, tag the release commit (<code>vX.Y.Z</code>), cut a GitHub release, and run <code>usethis::use_dev_version()</code>: <code>Version:</code> becomes <code>X.Y.Z.9000</code> and the NEWS heading goes back to <code># exuber (development version)</code>.</li>
+</ol><p>Between releases <code>main</code> carries <code>X.Y.Z.9000</code>, the R Packages book convention for a development version. It stays at <code>.9000</code> for the whole cycle and is not bumped per commit; raise it to <code>.9001</code> only when another package must require a feature that exists only in the development version. The number of the next release is chosen at step 2, not earlier. The root <code>CLAUDE.md</code> has the version policy for all three packages.</p>
+</div>
 <div class="section level2">
 <h2 id="deprecation-policy">Deprecation policy<a class="anchor" aria-label="anchor" href="#deprecation-policy"></a></h2>
 <p>The policy depends on whether the old name ever shipped in a CRAN release. Check that first and do not rely on habit.</p>
