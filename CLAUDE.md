@@ -160,9 +160,16 @@ worker processes.
 5. Submit with `devtools::release()`, which walks through the standard
    checklist, or upload directly at <https://cran.r-project.org/submit.html>
    with `cran-comments.md` as the covering note.
-6. After acceptance, tag the release commit, cut a GitHub release, and retitle
-   the top heading of NEWS.md back to `# exuber (development version)` for the
-   next cycle.
+6. After acceptance, tag the release commit (`vX.Y.Z`), cut a GitHub release,
+   and run `usethis::use_dev_version()`: `Version:` becomes `X.Y.Z.9000` and
+   the NEWS heading goes back to `# exuber (development version)`.
+
+Between releases `main` carries `X.Y.Z.9000`, the R Packages book convention
+for a development version. It stays at `.9000` for the whole cycle and is not
+bumped per commit; raise it to `.9001` only when another package must require
+a feature that exists only in the development version. The number of the next
+release is chosen at step 2, not earlier. The root `CLAUDE.md` has the version
+policy for all three packages.
 
 ## Deprecation policy
 
