@@ -34,10 +34,18 @@
 # software x sample size) in milliseconds, saved to
 # tools/benchmark-comparison.rds and plotted by README.Rmd.
 #
-# Run from the exuber/ package root:
-#   Rscript tools/benchmark-comparison.R
+# The package must be installed (R CMD INSTALL of the v2.0.0 tag). Do not use
+# devtools::load_all() here: it compiles without release optimisation flags
+# and made exuber 2.0.0 look several times slower than it is.
+#
+# Run from the exuber/ package root, with the library that holds 2.0.0:
+#   Rscript --no-init-file tools/benchmark-comparison.R <library>
 
-suppressMessages(devtools::load_all(quiet = TRUE))
+lib <- commandArgs(TRUE)
+if (length(lib)) {
+  .libPaths(c(lib[1], .libPaths()))
+}
+stopifnot(packageVersion("exuber") == "2.0.0")
 suppressMessages({
   library(microbenchmark)
   library(readxl)
@@ -108,7 +116,8 @@ stata <- read_other_software_ms(
 # times = 50 was observed to swing between ~1.5ms and ~3.7ms at n = 100
 # across repeated attempts. Using times = 300 and taking the median of
 # medians across 5 independent blocks damps that down substantially
-# (each block already discards its own outliers via the median).
+# (each block already discards its own outliers via the median). From n = 400
+# a call is long enough that 40 runs per block give a stable median.
 
 exuber_medians <- do.call(
   rbind,
@@ -120,7 +129,7 @@ exuber_medians <- do.call(
         microbenchmark(
           exuber::radf(rw, minw = minw, lag = 1),
           unit = "ms",
-          times = 300L
+          times = if (n < 400) 300L else 40L
         )$time
       ) /
         1e6
