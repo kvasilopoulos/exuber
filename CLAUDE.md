@@ -570,7 +570,7 @@ when to use it before how it works.
 ## Knowledge wiki
 This repo's wiki lives in `./wiki` (committed with the code; overview: `wiki/exuber.md`). It is linked into the
 shared vault at `./knowledge` (-> C:\Users\User\knowledge), where `knowledge/CLAUDE.md` holds the rules (frontmatter, wikilinks, INGEST/QUERY/LINT).
-- Session start: read `knowledge/inbox/exuber.md`, act on items, move them under `## Done`.
+- Open work: skill `task`, board `knowledge/tasks/exuber/BOARD.md`. No other task or todo list. Work for another repo: `python knowledge/scripts/tasks.py add --repo <name> --group Triage "..."`.
 - Write the wiki to the repo wiki standard: `knowledge/REPO-WIKI.md` (layout, page types, frontmatter, links). Scaffold pages with `python knowledge/scripts/new_page.py exuber architecture|decision|runbook|integration|concept "<Title>"`.
 - Update the wiki page that describes a behaviour in the same change that alters it; then run `python knowledge/scripts/reindex.py` and `python knowledge/scripts/lint.py`.
 - Find things with `python knowledge/scripts/search.py "<terms>"` before browsing `knowledge/wiki/INDEX.md`. Never edit `knowledge/raw/`.
