@@ -692,8 +692,10 @@ function does and when to use it before how it works.
 This repo’s wiki lives in `./wiki` (committed with the code; overview:
 `wiki/exuber.md`). It is linked into the shared vault at `./knowledge`
 (-\> C:), where `knowledge/CLAUDE.md` holds the rules (frontmatter,
-wikilinks, INGEST/QUERY/LINT). - Session start: read
-`knowledge/inbox/exuber.md`, act on items, move them under `## Done`. -
+wikilinks, INGEST/QUERY/LINT). - Open work: skill `task`, board
+`knowledge/tasks/exuber/BOARD.md`. No other task or todo list. Work for
+another repo:
+`python knowledge/scripts/tasks.py add --repo <name> --group Triage "..."`. -
 Write the wiki to the repo wiki standard: `knowledge/REPO-WIKI.md`
 (layout, page types, frontmatter, links). Scaffold pages with
 `python knowledge/scripts/new_page.py exuber architecture|decision|runbook|integration|concept "<Title>"`. -
