@@ -174,7 +174,7 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #'
 #' @section Settings of the authors:
 #' \itemize{
-#'  \item Homm & Breitung (2012) derive \code{b_alpha = 4.6} for the 5\% level, but
+#'  \item Homm & Breitung (2012) derive \code{b_alpha = 4.6} for the 5% level, but
 #'  their simulations use the finite-sample constants of their Table 8 and a
 #'  training window of one fifth of the sample. Use \code{boundary = "finite"} and
 #'  \code{r_star = 0.2} for these. The default is the asymptotic constant because it
@@ -189,7 +189,7 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #'  the current observation is included. Their version is not available.
 #'  \item In their simulations Astill et al. replace 4.6, which they call very
 #'  conservative in practice, with 0.147 for the standard statistic and 0.177 for the
-#'  kernel one. These values give a false-alarm rate of 10\% with 219 training and 36
+#'  kernel one. These values give a false-alarm rate of 10% with 219 training and 36
 #'  monitoring periods, so pass them as \code{b_alpha} only for the same design.
 #' }
 #'

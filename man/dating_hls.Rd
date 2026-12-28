@@ -67,7 +67,7 @@ regime as short as one observation. Here \code{trim} applies to every regime, so
 a shorter collapse, or a recovery that starts very close to the end of the
 sample, cannot be dated. This part of their version is not available.
 
-The authors date a series only after the GSADF test rejects at the 5\\% level,
+The authors date a series only after the GSADF test rejects at the 5\% level,
 with one lag and critical values from 10,000 replications. This function does not
 run the test. Use \code{radf(y, lag = 1)} with
 \code{radf_mc_cv(n, nrep = 10000, lag = 1)} first.

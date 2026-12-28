@@ -184,8 +184,8 @@ contagion_bandwidth_cv <- function(beta_core, beta_j, T_len, d) {
 #' fixed-window AR(1) coefficient sequence (their eq. 1), the Nadaraya-Watson
 #' regression at a single supplied \code{d} (eq. 6) and leave-one-out
 #' cross-validated bandwidth selection (eq. 7). Their eq. 8, the automatic search
-#' over \code{d}, is not implemented. If you need a search, call
-#' \code{contagion_reg} once for each candidate \code{d} and compare the fit.
+#' over \code{d}, is not implemented, and the result does not contain the
+#' cross-validated error that this search compares.
 #'
 #' The paper performs no formal inference on the contagion coefficient itself, with
 #' no confidence bands and no hypothesis test. As in the paper, this function is a
@@ -224,6 +224,14 @@ contagion_bandwidth_cv <- function(beta_core, beta_j, T_len, d) {
 #' function performs no formal inference. See
 #' `vignette("naming-and-analysis", package = "exuber")` for which functions fit
 #' the shared pipeline and which do not.
+#'
+#' @section Settings of the authors:
+#' The window \code{S}, the Gaussian kernel and the cross-validated bandwidth are
+#' those of Greenaway-McGrevy & Phillips (2016). The delay is not. They choose the
+#' \code{d} between 0 and 12 with the smallest cross-validated error (eq. 8), and here
+#' it is 0 unless you set it. For house prices in New Zealand they estimate delays of
+#' 0, 2 and 5 quarters, so the choice matters. The settings are taken from the working
+#' paper (Cowles Foundation Discussion Paper 2004).
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`

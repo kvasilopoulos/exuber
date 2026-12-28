@@ -72,7 +72,7 @@ radf_recovery_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 #' @inheritParams radf_mc_cv
 #'
 #' @return A list of class \code{radf_cv} with two elements. \code{gsadf_cv} is a
-#' named vector of critical values (\code{90\%}, \code{95\%}, \code{99\%}) for the
+#' named vector of critical values (\code{90%}, \code{95%}, \code{99%}) for the
 #' GSADF statistic of the reversed series, which \code{\link{radf_recovery}} uses
 #' to decide whether a series is dated at all. \code{bsadf_cv} is a matrix of
 #' critical values with the same columns and one row for each reverse-time
@@ -172,8 +172,8 @@ radf_recovery_cv <- function(n, minw = NULL, nrep = 1000L, seed = NULL, lag = 0)
 #' @section Settings of the authors:
 #' Phillips & Shi (2014) apply the crossing rule to every series. The condition that
 #' the GSADF statistic of the reversed series rejects is ours, and it cannot be
-#' switched off. Without it the rule dates 26.5\% of random walks at the 5\% level
-#' (n = 100), and with it 4.5\%.
+#' switched off. Without it the rule dates 26.5% of random walks at the 5% level
+#' (n = 100), and with it 4.5%.
 #'
 #' In their simulations the authors use a minimum window of 24 observations for a
 #' sample of 100, no lags and critical values from 2000 replications. The call is

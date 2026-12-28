@@ -114,8 +114,8 @@ docs/dating-and-root-inference.md for the full numbers.
 
 Phillips & Shi (2014) apply the crossing rule to every series. The condition that
 the GSADF statistic of the reversed series rejects is ours, and it cannot be
-switched off. Without it the rule dates 26.5\\% of random walks at the 5\\% level
-(n = 100), and with it 4.5\\%.
+switched off. Without it the rule dates 26.5\% of random walks at the 5\% level
+(n = 100), and with it 4.5\%.
 
 In their simulations the authors use a minimum window of 24 observations for a
 sample of 100, no lags and critical values from 2000 replications. The call is

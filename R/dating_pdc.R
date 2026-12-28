@@ -108,18 +108,18 @@ pdc_regime_resid <- function(y, breaks) {
 #' version, it is a point estimate and not a threshold-crossing test.
 #'
 #' @section Settings of the authors:
-#' Pang, Du & Chong (2021) fit three regimes and search the first break between 5\%
-#' and 95\% of the sample, which are the defaults here. Kurozumi & Skrobotov (2023)
+#' Pang, Du & Chong (2021) fit three regimes and search the first break between 5%
+#' and 95% of the sample, which are the defaults here. Kurozumi & Skrobotov (2023)
 #' fit four regimes (\code{regimes = 4}), and in their application they choose the
 #' number of regimes by BIC, which is not available. Their version for time-varying
 #' volatility is \code{dating_pdc(y, regimes = 4, type = "wls")}, with a Gaussian
 #' kernel and a bandwidth from leave-one-out cross-validation, as here. The plain
 #' estimator is the default because it is the method of the two earlier papers.
 #'
-#' One detail differs. Kurozumi & Skrobotov exclude 5\% of the full sample at each
-#' end of every search. Here the later searches exclude 5\% of the sub-sample, which
+#' One detail differs. Kurozumi & Skrobotov exclude 5% of the full sample at each
+#' end of every search. Here the later searches exclude 5% of the sub-sample, which
 #' is a smaller number of observations. The authors found almost no difference
-#' between 5\% and 1\%.
+#' between 5% and 1%.
 #'
 #' @inheritParams radf
 #' @param regimes Either \code{3} (PDC: unit root, explosive, stationary collapse)

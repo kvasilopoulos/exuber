@@ -68,6 +68,18 @@ radf_mc_ <- function(n, minw, nrep, seed = NULL, lag = 0) {
 #' BADF, BSADF and GSADF test statistics. For \code{radf_mc_distr}, a list with
 #' the ADF, SADF and GSADF distributions.
 #'
+#' @section Settings of the authors:
+#' Phillips, Shi & Yu (2015) simulate random walks with standard normal errors and
+#' use 2000 replications (Tables 1 and 8). The critical values that exuber
+#' downloads by default also come from 2000 replications. \code{radf_mc_cv()} uses
+#' 1000 to save time, so the call for their setting is
+#' \code{radf_mc_cv(n, nrep = 2000)}. Their random walk has a drift of \code{1/T} in
+#' each period and ours has none. As in the paper, the critical value for the
+#' \code{bsadf} sequence at each date is that of the SADF statistic for the
+#' observations up to that date. Phillips, Wu & Yu (2011) use 10000 replications and
+#' a minimum window of 10% of the sample, which is
+#' \code{radf_mc_cv(n, minw = floor(0.1 * n), nrep = 10000)}.
+#'
 #' @seealso \code{\link{radf_wb_cv}} for wild bootstrap critical values and
 #' \code{\link{radf_sb_cv}} for sieve bootstrap critical values
 #'

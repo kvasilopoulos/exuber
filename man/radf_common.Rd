@@ -38,18 +38,17 @@ and runs the ordinary \code{\link{radf}} test on it. The output is an ordinary
 \code{datestamp()} and so on) works on it without further effort.
 }
 \details{
-Theorem 4.3 of the paper claims that the null limiting distribution of the
-resulting statistic is asymptotically identical to the standard PSY/GSADF
-distribution, which would let \code{\link{radf_mc_cv}} apply directly. An
-independent validation found that this identity does \strong{not} hold at
-practical panel widths \code{N}. At \code{N = 100} the true critical value is
-more than double that of \code{\link{radf_mc_cv}}, and the gap grows as \code{N}
-increases. PCA on a panel of independent (non-cointegrated) I(1) series does not
-behave like a single random walk once there are more series from which
-transient co-movement can arise. Use \code{\link{radf_common_cv}} for the
-critical values and \strong{not} \code{\link{radf_mc_cv}}. The critical values of
-\code{\link{radf_mc_cv}} do not depend on the panel width, and they are badly
-undersized here once \code{N} grows past a handful of series.
+The critical values depend on what the series have in common when there is no
+bubble. In the null model of the paper one I(1) factor drives the whole panel, and
+Theorem 4.3 states that the limit of the statistic is then that of the standard
+PSY statistic, which is what \code{\link{radf_mc_cv}} simulates. The null model of
+\code{\link{radf_common_cv}} is a panel of independent random walks. The first
+principal component then picks up movements that the series share by chance, and
+the critical values grow with the panel width \code{N}. At \code{N = 100} they are
+more than double those of \code{\link{radf_mc_cv}}. We recommend
+\code{\link{radf_common_cv}} when the series may be unrelated, because the values
+of \code{\link{radf_mc_cv}} are then much too low. For a panel that is known to
+share a stochastic trend \code{\link{radf_common_cv}} is conservative.
 }
 \note{
 The function returns the output of \code{radf()} computed on the extracted
@@ -58,6 +57,29 @@ alongside the scalar critical values. The full \code{summary()},
 \code{\link{datestamp}}, \code{tidy} and \code{autoplot} pipeline therefore works
 (see \code{vignette("naming-and-analysis", package = "exuber")}).
 }
+\section{Settings of the authors}{
+
+Chen, Phillips & Shi (2023) use the default minimum window of exuber in their
+application (21 of 123 months). Their settings differ from the defaults in three
+places.
+\itemize{
+\item They extract the factor without removing the mean of each series. The
+call is \code{radf(X \%*\% eigen(crossprod(X))$vectors[, 1])} for a matrix
+\code{X}.
+\item They choose the lag by BIC with at most four. That is not available, and
+this function has no \code{lag} argument. A fixed lag is possible with
+\code{radf(f, lag = 1)}, where \code{f} is \code{attr(x, "prcomp")$x[, 1]} for a
+result \code{x} of this function.
+\item Their critical values come from the bootstrap of Phillips & Shi (2020) on
+the factor, with 5000 replications and the size controlled over 12 months. The
+call is \code{radf_wb_ps_cv(f, nboot = 5000, tb = psy_minw(n) + 11)}. The
+bootstrap series of the authors also contain the estimated intercept, which
+\code{\link{radf_wb_ps_cv}} leaves out.
+}
+These settings are taken from the working paper (Cowles Foundation Discussion
+Paper 2251).
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

@@ -48,6 +48,26 @@ And attributes:
 statistics are computed as a by-product of the univariate estimations, at
 almost no additional cost.
 }
+\section{Settings of the authors}{
+
+The defaults are those of Phillips, Shi & Yu (2015). They recommend a minimum
+window of \eqn{0.01 + 1.8/\sqrt{T}}{0.01 + 1.8/sqrt(T)} of the sample
+(Section 2.3), which is 90 of the 1680 months in their S&P 500 application, and
+use no lags there. They advise a small fixed lag. In their Table 2 the GSADF
+test at the 5\% level rejects a true unit root 6.1\% of the time with no lags,
+13.0\% with one and 78.7\% with six (100 observations), and choosing the lag by
+BIC with at most three gives 18.9\%. In their simulations of the dating rule the
+window has 12 of 100 observations.
+
+Phillips, Wu & Yu (2011) use the \code{sadf} statistic, a minimum window of
+10\% of the sample and up to 12 lags, dropping the last one until it is
+significant at the 5\% level. exuber has no such search. With a chosen lag
+\code{k} the call is \code{radf(y, minw = floor(0.1 * n), lag = k)}. They date a
+bubble with the critical value \code{log(log(s))/100}, where \code{s} is the
+number of observations up to that date. exuber uses the 5\% value of the
+Dickey-Fuller distribution, -0.08, and their rule is not available.
+}
+
 \examples{
 \donttest{
 # We will use simulated data that are stored as data

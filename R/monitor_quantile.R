@@ -184,6 +184,24 @@ quantile_boundary_boot <- function(y, tau, minw, nrep, type = "qpwy", seed = NUL
 #' `vignette("naming-and-analysis", package = "exuber")` for which functions fit
 #' the shared pipeline and which do not.
 #'
+#' @section Settings of the authors:
+#' Wu, Shi & Wu (2025) monitor at the quantile selected by their eq. 33 and use
+#' bootstrap critical values, with 199 replications in the simulations and 999 in
+#' the application. For one series the closest call is \code{monitor_quantile(y,
+#' tau = quantile_test(y)$tau, boundary = "bootstrap", nrep = 199)}, and
+#' \code{type = "qpsy"} gives their second statistic. The minimum window of their
+#' simulations is the default. In the application it is 24 months.
+#'
+#' Three parts of their procedure are not available. They compute a new critical
+#' value at every date from the data up to that date, whereas exuber has one
+#' boundary for the whole path. They estimate the density with an Epanechnikov
+#' kernel, and exuber uses a Gaussian one. In the application they choose the lag by
+#' BIC at every date, and exuber has no lags.
+#'
+#' The default is \code{tau = 0.5} because the asymptotic boundary is accurate
+#' there. For \code{type = "qpwy"} with 100 Gaussian observations the false-alarm
+#' rate at the 5% level is 3.0% with either boundary.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'

@@ -104,6 +104,17 @@ coexplosive_select_lag <- function(y, x, lags) {
 #' `vignette("naming-and-analysis", package = "exuber")` for which functions fit
 #' the shared pipeline and which do not.
 #'
+#' @section Settings of the authors:
+#' The statistic, the choice of the lag and the wild bootstrap are those of Evripidou
+#' et al. (2022), and \code{nboot = 500} gives the number of replications of their
+#' simulations. For their application to monthly metal prices they use
+#' \code{lag_grid = -12:12} and \code{nboot = 5000}. There they also replace the
+#' variance in the statistic by the long-run variance of Newey & West (1994), to
+#' allow for autocorrelated residuals. That is not available here, so the test can
+#' reject co-explosivity too often when the residuals are autocorrelated. Before the
+#' test they check that each series has an explosive episode, with \code{\link{radf}}
+#' and \code{radf_wb_cv(y, nboot = 1999)}.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'

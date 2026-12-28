@@ -37,13 +37,21 @@ A list with \code{adf_cv}, \code{sadf_cv}, \code{gsadf_cv},
 \code{radf_common_cv} simulates critical values for \code{\link{radf_common}}
 under its own null of no common explosive factor. The null is a panel of
 \code{N} \emph{independent} random walks, from which one principal component is
-extracted and tested exactly as in \code{\link{radf_common}}. Independent
-validation showed that \code{\link{radf_mc_cv}}, whose critical values do not
-depend on the panel width, is badly undersized as a stand-in for this null once
-\code{N} grows past a handful of series. The null distribution here does depend
+extracted and tested exactly as in \code{\link{radf_common}}. The critical values
+of \code{\link{radf_mc_cv}} do not depend on the panel width and are too low for
+this null once \code{N} grows past a handful of series. The null distribution here does depend
 on \code{N}, so \code{N} must match the panel on which \code{\link{radf_common}}
 was run.
 }
+\section{Settings of the authors}{
+
+The null model here is ours. In Chen, Phillips & Shi (2023) one I(1) factor
+drives the whole panel when there is no bubble, and by their Theorem 4.3 the
+critical values are then those of \code{radf_mc_cv(n, nrep = 2000)}. They are lower,
+so the test rejects more often. In their application the authors use a bootstrap
+of the factor (see \code{\link{radf_common}}).
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

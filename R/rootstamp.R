@@ -52,9 +52,9 @@
 #' intercept, which is normal with or without a drift. This version is not
 #' available. We omit the intercept because the series then grows by a constant
 #' factor, which is what the doubling time measures. The cost is a wrong size when the
-#' episode has a drift. In their simulations (100 observations, 5\% level) the test
-#' without an intercept rejects the true root in 5\% of samples with no drift and in
-#' 28\% to 97\% of samples with one. For serially correlated errors they use a
+#' episode has a drift. In their simulations (100 observations, 5% level) the test
+#' without an intercept rejects the true root in 5% of samples with no drift and in
+#' 28% to 97% of samples with one. For serially correlated errors they use a
 #' long-run variance and Student's t quantiles, and this is not available either.
 #'
 #' The authors end the sample at the highest point of the episode. The

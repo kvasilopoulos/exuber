@@ -86,17 +86,17 @@ note says so the first time you call the function in an R session.
 \item Each resample of residuals is centered. Without centering, every
 bootstrap path gets a random drift on top of the estimated one, the critical
 values are too high and the test misses bubbles. For a panel of 5 random walks
-the test at the 5\\% level rejects 1.3\\% of the time without centering and
-4.3\\% with it.
+the test at the 5\% level rejects 1.3\% of the time without centering and
+4.3\% with it.
 \item The bootstrap series have \code{lag + 1} lagged differences where the
 paper has \code{lag}. The extra lag protects against a \code{lag} that is too
 short. When the differences follow an AR(1) with coefficient 0.3 and
-\code{lag = 0}, the paper's version rejects 20\\% of the time at the 5\\% level
-and the default 3.2\\%.
+\code{lag = 0}, the paper's version rejects 20\% of the time at the 5\% level
+and the default 3.2\%.
 }
 These rates are for 100 observations and 400 simulated data sets. The power
-against a bubble is the same or slightly higher with the default: 82.5\\%
-against 81.5\\% with \code{lag = 0}, and 50.0\\% against 45.2\\% with
+against a bubble is the same or slightly higher with the default: 82.5\%
+against 81.5\% with \code{lag = 0}, and 50.0\% against 45.2\% with
 \code{lag = 1} and autocorrelated differences.
 }
 

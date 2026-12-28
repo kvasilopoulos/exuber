@@ -40,6 +40,14 @@ psy_minw <- function(n) {
 #' \eqn{\hat{r}_e + \delta \log(T)/T}{r_e + d*log(T)/T}. Rule 2 is not rounded,
 #' because a rounded share is 0 for every sample size.
 #'
+#' @section Settings of the authors:
+#' \code{psy_minw} is the rule that Phillips, Shi & Yu (2015) recommend in Section
+#' 2.3. Their application uses it (90 of 1680 months) and checks the results with
+#' windows of 36, 48 and 60 months. \code{psy_ds} is their minimum duration
+#' \eqn{\delta \log(T)}{delta * log(T)}, rounded to a whole number. They let
+#' \code{delta} depend on the frequency of the data. For a minimum of one year in a
+#' sample of 30 years they give 0.7 for yearly and 5 for monthly data (footnote 10).
+#'
 #' @references Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for
 #' Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the
 #' S&P 500. International Economic Review, 56(4), 1043-1078.

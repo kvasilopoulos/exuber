@@ -92,7 +92,7 @@ settings differ:
 \itemize{
 \item The authors use one lag in the first step. Here it has no lags, and there
 is no argument to change this.
-\item The authors test at the 5\\% level and do not state how they obtain the
+\item The authors test at the 5\% level and do not state how they obtain the
 critical values. The default is a wild bootstrap with 199 replications, which
 protects the detection against changing volatility. Pass \code{cv} to use another
 set, for example \code{\link{radf_mc_cv}}.

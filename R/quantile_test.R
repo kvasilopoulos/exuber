@@ -112,6 +112,23 @@ quantile_test_ <- function(n, nrep, seed = NULL) {
 #' `vignette("naming-and-analysis", package = "exuber")` for which functions fit
 #' the shared pipeline and which do not.
 #'
+#' @section Settings of the authors:
+#' Wu, Shi & Wu (2025) select \code{tau} on the grid that is the default here, with
+#' the same bandwidth and no lags in their simulations. The defaults differ in
+#' three places.
+#' \itemize{
+#'  \item They estimate the density with an Epanechnikov kernel and exuber uses a
+#'  Gaussian one. The kernel cannot be changed.
+#'  \item Their asymptotic critical values come from 2000 replications, which is
+#'  \code{quantile_test(y, nrep = 2000)}.
+#'  \item For their power results and the application they use a bootstrap, with 199
+#'  and 999 replications. It is not available here. In their Table II the size of
+#'  the test at the selected quantile is 2.7 to 5.6% with asymptotic values and 4.7
+#'  to 6.2% with the bootstrap (100 observations, 5% level).
+#' }
+#' In the application they also add up to three lags, chosen by BIC, which is not
+#' available.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
