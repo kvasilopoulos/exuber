@@ -35,11 +35,9 @@
 #' The null distribution is standard normal, so the test needs no bootstrap, no
 #' simulation and no published table.
 #'
-#' Only the static test, which uses a single full-sample window, is implemented.
-#' The main contribution of Breitung & Diegel is a sequential, exponentially
-#' weighted extension for monitoring a series when the start date is unknown. Its
-#' exact weighting scheme and boundary constant are not pinned down here, so this
-#' function does not implement it.
+#' This is the static test, which uses a single full-sample window.
+#' \code{\link{monitor_lbi}} implements the sequential extension of Breitung &
+#' Diegel for a bubble with an unknown start date.
 #'
 #' @note The critical value is closed-form: it is the standard normal
 #' (\code{qnorm}) quantile at \code{sig_lvl}, so no bootstrap, simulation or table
@@ -55,9 +53,15 @@
 #' \code{stat}, the standard-normal critical value \code{crit} and \code{detected}
 #' (logical, \code{stat > crit}).
 #'
-#' @references Breitung, J., & Diegel, M. (2025). A locally best
-#' invariant sequential test for explosive behavior in the presence of
-#' nonstationary volatility. Journal of Time Series Analysis.
+#' @section Settings of the authors:
+#' The statistic and the normal critical value are those of Breitung & Diegel
+#' (2025, eq. 5), so the default call is their test. For a series with a linear trend
+#' they remove the mean of the first differences (their Section 3.3). This version is
+#' not available.
+#'
+#' @references Breitung, J., & Diegel, M. (2025). Sequential detector
+#' statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
+#' 829-845.
 #'
 #' @seealso \code{\link{radf}} for the recursive ADF-family alternative that this
 #' test complements.
@@ -164,9 +168,9 @@ print.lbi_test_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ..
 # gives ONE set of critical values covering both, because (their own
 # argument, eq. above Table 1) sup_r{W*(eta(r))} =_d sup_r{W(r)} -- the
 # running max of the time-changed process has the same distribution
-# regardless of c_bar. The authors suggest c_bar ~ 2,
-# which is the default here; c_bar = 0 (flat/mCUSUM) weights every
-# monitoring date equally.
+# regardless of c_bar. The authors use c_bar ~ 2 for a
+# retrospective test. In monitoring its small early weights delay the alarm
+# (Section 4.2), so the default here is c_bar = 0 (flat/mCUSUM).
 #
 # sigma_tilde^2 is estimated from the TRAINING window only (their Section
 # 4.2's own text: "training set ... is used for estimating nuisance
@@ -226,9 +230,9 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' under the null. The normalization is not \code{sqrt(t)}, which differs from the
 #' Chu-Stinchcombe-White-style boundary of \code{\link{monitor_cusum}}. A single
 #' constant boundary therefore controls size uniformly across the whole monitoring
-#' window. The paper shows that this constant-boundary detector ("mCUSUM" at
-#' \code{c_bar = 0}, "wCUSUM" at \code{c_bar > 0}) is more powerful than the
-#' classical CUSUM test with a time-varying boundary, to which it is compared.
+#' window. In the retrospective comparison of the paper this constant-boundary
+#' detector ("mCUSUM" at \code{c_bar = 0}, "wCUSUM" at \code{c_bar > 0}) is more
+#' powerful than the classical CUSUM test with a time-varying boundary.
 #'
 #' @note The critical value is the published constant boundary in Table 1 of
 #' Breitung & Diegel (2025), so it is a table lookup and needs no simulation.
@@ -236,9 +240,10 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' @inheritParams monitor_cusum
 #' @param c_bar Exponential up-weighting parameter for later monitoring
 #' observations, which are more likely to be bubble-like (their eq. 12), \code{>= 0}.
-#' The default \code{2} is the value that the authors suggest. It gives more power
-#' against a bubble that starts partway through the monitoring window. \code{0} is
-#' the flat-weight "mCUSUM" variant, which weights every monitoring date equally.
+#' The default \code{0} is the flat-weight "mCUSUM" variant, which weights every
+#' monitoring date equally. \code{2} is the value that the authors suggest for a
+#' retrospective test. In monitoring it finds more bubbles by the end of the sample
+#' and raises the alarm much later. See the section on the settings of the authors.
 #' The critical values (\code{sig_lvl}) are the same for every \code{c_bar}.
 #' @param sig_lvl Significance level on the 0 to 100 scale used throughout the
 #' package, one of \code{90}, \code{95}, \code{97.5}, \code{99} or \code{99.5}.
@@ -249,9 +254,26 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' of the training window \code{T_star}, and \code{alarm} and \code{alarm_date} (the
 #' first breach, \code{NA} if there is none).
 #'
-#' @references Breitung, J., & Diegel, M. (2025). A locally best invariant
-#' sequential test for explosive behavior in the presence of nonstationary
-#' volatility. Journal of Time Series Analysis.
+#' @section Settings of the authors:
+#' Breitung & Diegel (2025) use two detectors for real-time monitoring (their Section
+#' 4.2). The first has flat weights and the constant boundary, 1.95 at the 5\% level.
+#' This is the default. The second has the weights of \code{c_bar = 2.1} and a boundary
+#' that is proportional to the weights, with a critical value of 1.25. It is not
+#' available.
+#'
+#' \code{c_bar = 2} with the constant boundary is the detector that they recommend
+#' for a retrospective test. Its small early weights delay the alarm in monitoring.
+#' With 200 observations, a training window of 100 and a root of 1.03 from
+#' observation 130, 44\% of 5000 series have an alarm by the end of the sample,
+#' against 41\% for the default. In the first 20 periods of the bubble the shares are
+#' 0.8\% and 8.7\%.
+#'
+#' The variance comes from the training window, as in the paper. The detector is
+#' therefore not robust to a change in volatility after the training window.
+#'
+#' @references Breitung, J., & Diegel, M. (2025). Sequential detector
+#' statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
+#' 829-845.
 #'
 #' @seealso \code{\link{lbi_test}} for the static version, which assumes a known
 #' bubble window that spans the full sample. \code{\link{monitor_cusum}} and
@@ -276,13 +298,13 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' print(res) # alarm should fire soon after t = 150
 #' autoplot(res)
 #'
-#' # mCUSUM: the same weight for every monitoring date
-#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
+#' # Exponentially up-weight later monitoring observations
+#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
 #' }
 #'
 #' @family monitoring
 #' @export
-monitor_lbi <- function(data, r_star = 0.5, c_bar = 2, sig_lvl = 95) {
+monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
   stopifnot(c_bar >= 0)
   b_alpha <- bd_cusum_q(sig_lvl)
   x <- parse_data(data)

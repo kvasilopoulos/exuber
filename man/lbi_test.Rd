@@ -38,11 +38,9 @@ The null distribution is standard normal, so the test needs no bootstrap, no
 simulation and no published table.
 }
 \details{
-Only the static test, which uses a single full-sample window, is implemented.
-The main contribution of Breitung & Diegel is a sequential, exponentially
-weighted extension for monitoring a series when the start date is unknown. Its
-exact weighting scheme and boundary constant are not pinned down here, so this
-function does not implement it.
+This is the static test, which uses a single full-sample window.
+\code{\link{monitor_lbi}} implements the sequential extension of Breitung &
+Diegel for a bubble with an unknown start date.
 }
 \note{
 The critical value is closed-form: it is the standard normal
@@ -56,6 +54,14 @@ with \code{summary()}, \verb{\link{datestamp}} and \code{tidy}. It has its own \
 detected. See \code{vignette("naming-and-analysis", package = "exuber")} for which
 functions fit the shared pipeline and which do not.
 }
+\section{Settings of the authors}{
+
+The statistic and the normal critical value are those of Breitung & Diegel
+(2025, eq. 5), so the default call is their test. For a series with a linear trend
+they remove the mean of the first differences (their Section 3.3). This version is
+not available.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -73,9 +79,9 @@ autoplot(res)
 
 }
 \references{
-Breitung, J., & Diegel, M. (2025). A locally best
-invariant sequential test for explosive behavior in the presence of
-nonstationary volatility. Journal of Time Series Analysis.
+Breitung, J., & Diegel, M. (2025). Sequential detector
+statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
+829-845.
 }
 \seealso{
 \code{\link{radf}} for the recursive ADF-family alternative that this

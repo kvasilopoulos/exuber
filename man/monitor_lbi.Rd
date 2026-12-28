@@ -5,7 +5,7 @@
 \title{Sequential LBI Monitoring for an Unknown Bubble Start Date (Breitung &
 Diegel 2025)}
 \usage{
-monitor_lbi(data, r_star = 0.5, c_bar = 2, sig_lvl = 95)
+monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)
 }
 \arguments{
 \item{data}{A univariate or multivariate numeric time series object, a numeric
@@ -24,9 +24,10 @@ sample (default \code{0.5}), or an integer number of observations if
 
 \item{c_bar}{Exponential up-weighting parameter for later monitoring
 observations, which are more likely to be bubble-like (their eq. 12), \code{>= 0}.
-The default \code{2} is the value that the authors suggest. It gives more power
-against a bubble that starts partway through the monitoring window. \code{0} is
-the flat-weight "mCUSUM" variant, which weights every monitoring date equally.
+The default \code{0} is the flat-weight "mCUSUM" variant, which weights every
+monitoring date equally. \code{2} is the value that the authors suggest for a
+retrospective test. In monitoring it finds more bubbles by the end of the sample
+and raises the alarm much later. See the section on the settings of the authors.
 The critical values (\code{sig_lvl}) are the same for every \code{c_bar}.}
 
 \item{sig_lvl}{Significance level on the 0 to 100 scale used throughout the
@@ -54,9 +55,9 @@ monitoring horizon, converges to a standard Brownian motion on \code{[0, 1]}
 under the null. The normalization is not \code{sqrt(t)}, which differs from the
 Chu-Stinchcombe-White-style boundary of \code{\link{monitor_cusum}}. A single
 constant boundary therefore controls size uniformly across the whole monitoring
-window. The paper shows that this constant-boundary detector ("mCUSUM" at
-\code{c_bar = 0}, "wCUSUM" at \code{c_bar > 0}) is more powerful than the
-classical CUSUM test with a time-varying boundary, to which it is compared.
+window. In the retrospective comparison of the paper this constant-boundary
+detector ("mCUSUM" at \code{c_bar = 0}, "wCUSUM" at \code{c_bar > 0}) is more
+powerful than the classical CUSUM test with a time-varying boundary.
 }
 \note{
 The critical value is the published constant boundary in Table 1 of
@@ -69,6 +70,25 @@ with \code{summary()}, \verb{\link{datestamp}} and \code{tidy}. It has its own \
 \code{vignette("naming-and-analysis", package = "exuber")} for which functions fit
 the shared pipeline and which do not.
 }
+\section{Settings of the authors}{
+
+Breitung & Diegel (2025) use two detectors for real-time monitoring (their Section
+4.2). The first has flat weights and the constant boundary, 1.95 at the 5\\% level.
+This is the default. The second has the weights of \code{c_bar = 2.1} and a boundary
+that is proportional to the weights, with a critical value of 1.25. It is not
+available.
+
+\code{c_bar = 2} with the constant boundary is the detector that they recommend
+for a retrospective test. Its small early weights delay the alarm in monitoring.
+With 200 observations, a training window of 100 and a root of 1.03 from
+observation 130, 44\\% of 5000 series have an alarm by the end of the sample,
+against 41\\% for the default. In the first 20 periods of the bubble the shares are
+0.8\\% and 8.7\\%.
+
+The variance comes from the training window, as in the paper. The detector is
+therefore not robust to a change in volatility after the training window.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -82,15 +102,15 @@ res <- monitor_lbi(y, r_star = 100)
 print(res) # alarm should fire soon after t = 150
 autoplot(res)
 
-# mCUSUM: the same weight for every monitoring date
-autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
+# Exponentially up-weight later monitoring observations
+autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
 }
 
 }
 \references{
-Breitung, J., & Diegel, M. (2025). A locally best invariant
-sequential test for explosive behavior in the presence of nonstationary
-volatility. Journal of Time Series Analysis.
+Breitung, J., & Diegel, M. (2025). Sequential detector
+statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
+829-845.
 }
 \seealso{
 \code{\link{lbi_test}} for the static version, which assumes a known
