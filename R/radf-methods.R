@@ -276,7 +276,25 @@ print.dg_radf <- function(x, ...) {
 #' thresholds that depend only on the sample size, \code{log(t)/10} for
 #' origination and \code{log(t)/2} for collapse, so it needs no \code{cv}. See
 #' Caveats.
+#' @param settings \code{"recommended"} (default) dates a series only when its
+#' overall statistic rejects the null hypothesis. \code{"paper"} dates every run
+#' above the critical values, as Phillips, Shi & Yu (2015) do, and sets
+#' \code{min_duration} to their \code{log(n)} (\code{\link{psy_ds}}) unless you
+#' give it. It is ignored when \code{option = "svadf"}. See the section on
+#' differences from the paper.
 #' @param ... Further arguments passed to methods.
+#'
+#' @section Differences from the paper:
+#' Phillips, Shi & Yu (2015) date every period in which the statistic is above its
+#' critical value for at least \code{log(n)} periods. The default first asks that
+#' the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
+#' minimum duration. A note says so the first time you call the function in an R
+#' session. The date-by-date critical values hold the error rate at one date and
+#' not over the whole sample, so some protection is needed: with neither rule, 39\%
+#' of random walks of 100 observations get at least one episode at the 5\% level.
+#' The default brings this to 5.0\% and the rule of the paper to 4.8\%. The
+#' default finds more bubbles, 90\% against 87\% in the same simulation (3000
+#' series, a root of 1.05 for 20 periods), because it keeps short episodes.
 #'
 #' @return A list of class \code{ds_radf} with one table for each series that has
 #' at least one episode. With a panel \code{cv} from \code{\link{radf_sb_cv}} there
@@ -370,13 +388,26 @@ datestamp.radf_obj <- function(
   sig_lvl = 95,
   option = c("gsadf", "sadf", "svadf"),
   nonrejected = FALSE,
+  settings = c("recommended", "paper"),
   ...
 ) {
   option <- match.arg(option)
+  gate <- match.arg(settings) == "recommended"
+  if (!gate && option != "svadf" && missing(min_duration)) {
+    min_duration <- psy_ds(get_n(object))
+  }
   assert_positive_int(min_duration, strictly = FALSE)
 
   if (option == "svadf") {
     return(datestamp_svadf(object, min_duration))
+  }
+  if (gate) {
+    departure_note(
+      "datestamp",
+      "Phillips, Shi & Yu (2015)",
+      "It dates a series only if the overall test rejects, and sets no minimum duration.",
+      "In our simulations this has the same false-dating rate as their rule and finds more bubbles."
+    )
   }
 
   # assert_class(object, "radf")
@@ -388,7 +419,7 @@ datestamp.radf_obj <- function(
   is_panel <- is_sb(cv)
 
   snames <- series_names(object)
-  pos <- if (isTRUE(nonrejected)) {
+  pos <- if (isTRUE(nonrejected) || !gate) {
     if (is_panel) "panel" else snames
   } else {
     diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive # internal to make the check here
@@ -409,7 +440,7 @@ datestamp.radf_obj <- function(
     dg <- diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
     # a series that does not reject the null has no evidence of explosive
     # behaviour, so its crossings of the date-by-date critical value are not episodes
-    ds_basic[pos %in% dg] <- list(integer(0))
+    if (gate) ds_basic[pos %in% dg] <- list(integer(0))
   }
   # drop short runs before stamping, so the episode table and the dummy agree
   ds_basic <- map(ds_basic, drop_short_runs, min_duration)
@@ -439,7 +470,13 @@ datestamp.radf_obj <- function(
   res <- ds_full[!min_reject]
   names(res) <- pos[!min_reject]
   if (length(res) == 0) {
-    warning_glue("Argument 'min_duration' excludes all explosive periods")
+    warning_glue(
+      if (gate) {
+        "Argument 'min_duration' excludes all explosive periods"
+      } else {
+        "No series is above its critical values for {min_duration} periods or more"
+      }
+    )
   }
 
   # store to dummy {0, 1}

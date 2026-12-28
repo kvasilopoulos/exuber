@@ -462,22 +462,23 @@ arma::mat radf_wb_ps(const arma::vec& y, const arma::vec& phi, const arma::vec& 
 
 arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coef,
                   const arma::mat& init, int min_win, int lag, int nboot, std::uint64_t seed,
-                  int nthreads) {
+                  int nthreads, bool center) {
   check_reps(nboot);
   const int nr = static_cast<int>(y.n_rows);
   const int nc = static_cast<int>(y.n_cols);
   check_length(nr, min_win, lag);
-  const int nres = nr - 2 - lag;
-  const int q = lag + 1;  // order of the sieve autoregression
+  const int q = static_cast<int>(coef.n_cols) - 1;  // order of the sieve autoregression
+  const int nres = nr - 1 - q;
+  if (q < 0 || nres < 1) throw std::invalid_argument("coef must have 1 to nrow(y) - 1 columns");
   if (nc < 1) throw std::invalid_argument("y must have at least one column");
   if (static_cast<int>(res.n_rows) != nres || static_cast<int>(res.n_cols) != nc) {
-    throw std::invalid_argument("res must be (nrow(y) - 2 - lag) x ncol(y)");
+    throw std::invalid_argument("res must be (nrow(y) - ncol(coef)) x ncol(y)");
   }
-  if (static_cast<int>(coef.n_rows) != nc || static_cast<int>(coef.n_cols) != q + 1) {
-    throw std::invalid_argument("coef must be ncol(y) x (lag + 2)");
+  if (static_cast<int>(coef.n_rows) != nc) {
+    throw std::invalid_argument("coef must have ncol(y) rows");
   }
   if (static_cast<int>(init.n_rows) != nc || static_cast<int>(init.n_cols) != q) {
-    throw std::invalid_argument("init must be ncol(y) x (lag + 1)");
+    throw std::invalid_argument("init must be ncol(y) x (ncol(coef) - 1)");
   }
   const int total = nr - min_win - lag;
   arma::mat out(total, nboot);
@@ -490,8 +491,10 @@ arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coe
     arma::vec yb(nr);
     for (int j = 0; j < nc; ++j) {
       double mean = 0.0;
-      for (int s = 0; s < nres; ++s) mean += res(idx[s], j);
-      mean /= nres;
+      if (center) {
+        for (int s = 0; s < nres; ++s) mean += res(idx[s], j);
+        mean /= nres;
+      }
       for (int k = 0; k < q; ++k) dyb[k] = init(j, q - 1 - k);  // oldest first
       for (int s = 0; s < nres; ++s) {
         const int t = q + s;

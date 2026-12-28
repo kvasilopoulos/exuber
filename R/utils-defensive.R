@@ -35,6 +35,16 @@ message_once <- function(..., .sep = "", .envir = parent.frame(), .domain = NULL
   message(msg, domain = .domain)
 }
 
+# A default that departs from the paper is measured, justified in the help
+# page and announced once per session. `settings = "paper"` gives the paper's
+# version and no note.
+departure_note <- function(fun, paper, what, why) {
+  message_once(
+    "Note: `{fun}()` departs from {paper}. {what} {why} ",
+    'Use `settings = "paper"` for the published version, and see `?{fun}`.'
+  )
+}
+
 # asserts ------ ------------------------------------------------------
 
 assert_positive_int <- function(arg, strictly = TRUE, greater_than = NULL) {

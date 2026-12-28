@@ -54,19 +54,23 @@ arma::mat radf_wb_ps(const arma::vec& y, const arma::vec& phi, const arma::vec& 
                      int nthreads = 1);
 
 // Panel sieve bootstrap of Pavlidis et al. (2016). y holds the nr x nc
-// panel. For series j the caller fits dy_t = c + sum_{k=1}^{lag+1} b_k dy_{t-k}
-// and passes coef.row(j) = (c, b_1, ..., b_{lag+1}), the residuals in
-// res.col(j) (nr - 2 - lag of them) and the first lag + 1 differences in
-// init.row(j), most recent first (the `init` of R's stats::filter). One
-// replication draws a single set of residual indices for all series, which
-// keeps their cross-sectional dependence, centres each series' resampled
-// residuals, rebuilds the differences with the fitted recursion (intercept
-// included) and the levels from y(0, j). Returns the panel BSADF, the mean
+// panel. For series j the caller fits dy_t = c + sum_{k=1}^{q} b_k dy_{t-k}
+// and passes coef.row(j) = (c, b_1, ..., b_q), the residuals in res.col(j)
+// (nr - 1 - q of them) and the first q differences in init.row(j), most
+// recent first (the `init` of R's stats::filter). The sieve order q >= 0 is
+// read from coef and need not equal `lag`, the lag order of the test
+// regression; the paper uses q = lag. One replication draws a single set of
+// residual indices for all series, which keeps their cross-sectional
+// dependence, rebuilds the differences with the fitted recursion (intercept
+// included) and the levels from y(0, j). center = true subtracts the mean of
+// each series' resampled residuals first, so every path has the fitted
+// drift; the paper does not (center = false), which makes the test
+// conservative. Returns the panel BSADF, the mean
 // over series of their BSADF sequences: nr - min_win - lag rows and nboot
 // columns.
 arma::mat radf_sb(const arma::mat& y, const arma::mat& res, const arma::mat& coef,
                   const arma::mat& init, int min_win, int lag, int nboot,
-                  std::uint64_t seed, int nthreads = 1);
+                  std::uint64_t seed, int nthreads = 1, bool center = true);
 
 // Monte Carlo of radf_gls() under the null of a driftless random walk
 // y_t = sum_{s <= t} e_s, e_s ~ N(0, 1), t = 1..n. transform says what

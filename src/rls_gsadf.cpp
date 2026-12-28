@@ -68,10 +68,10 @@ arma::mat radf_wb_ps_cpp(const arma::vec& y, const arma::vec& phi, const arma::v
 // [[Rcpp::export]]
 arma::mat radf_sb_cpp(const arma::mat& y, const arma::mat& res, const arma::mat& coef,
                       const arma::mat& init, int min_win, int lag, int nboot, double seed,
-                      int nthreads) {
+                      int nthreads, bool center) {
   try {
     return exubercore::radf_sb(y, res, coef, init, min_win, lag, nboot,
-                               static_cast<std::uint64_t>(seed), nthreads);
+                               static_cast<std::uint64_t>(seed), nthreads, center);
   } catch (const std::exception& e) {
     Rcpp::stop(e.what());
   }

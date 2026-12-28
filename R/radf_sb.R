@@ -1,4 +1,27 @@
-radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed = NULL) {
+# `sieve_extra` lags are added to `lag` in the sieve, and `center` subtracts
+# the mean of each resample of residuals. Pavlidis et al. (2016, Appendix B)
+# is sieve_extra = 0, center = FALSE (settings = "paper"). Sizes and power:
+# docs/replication/volatility-robustness/radf_sb_settings_validation.R.
+radf_sb_ <- function(
+  data,
+  minw,
+  lag,
+  nboot,
+  type = "fixed",
+  max_lag = 8L,
+  seed = NULL,
+  settings = "recommended",
+  sieve_extra = if (settings == "paper") 0L else 1L,
+  center = settings != "paper"
+) {
+  if (settings != "paper") {
+    departure_note(
+      "radf_sb_cv",
+      "Pavlidis et al. (2016)",
+      "It centers each resample of residuals and gives the bootstrap one lag more than the test.",
+      "In our simulations this brings the size close to the nominal level without loss of power."
+    )
+  }
   y <- parse_data(data)
   assert_na(y)
   minw <- minw %||% psy_minw(data)
@@ -24,15 +47,16 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
     ))
   }
 
-  initmat <- matrix(0, nc, 1 + lag)
-  resmat <- matrix(0, nr - 2 - lag, nc)
-  coefmat <- matrix(0, nc, 2 + lag)
+  q <- lag + sieve_extra # order of the sieve
+  initmat <- matrix(0, nc, q)
+  resmat <- matrix(0, nr - 1 - q, nc)
+  coefmat <- matrix(0, nc, q + 1)
 
   for (j in 1:nc) {
     ys <- y[, j]
     dy <- ys[-1] - ys[-nr]
-    ym <- embed(dy, lag + 2)
-    lr_dy <- lm(ym[, 1] ~ ym[, -1])
+    ym <- embed(dy, q + 1)
+    lr_dy <- if (q > 0) lm(ym[, 1] ~ ym[, -1]) else lm(ym[, 1] ~ 1)
     res <- as.vector(lr_dy$residuals)
     coef <- as.vector(lr_dy$coefficients)
 
@@ -55,7 +79,8 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
     lag,
     nboot,
     sim_seed(),
-    nthreads
+    nthreads,
+    center
   )
 
   bsadf_crit <- unname(edf_bsadf_panel)
@@ -65,7 +90,7 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
     add_attr(
       index = attr(y, "index"),
       series_names = snames,
-      method = "Sieve Bootstrap",
+      method = if (settings == "paper") "Sieve Bootstrap (paper)" else "Sieve Bootstrap",
       n = nr,
       minw = minw,
       lag = lag,
@@ -93,6 +118,30 @@ radf_sb_ <- function(data, minw, lag, nboot, type = "fixed", max_lag = 8L, seed 
 #' autocorrelated innovations.
 #' @param max_lag Maximum lag order to search over when \code{type} is
 #' \code{"aic"} or \code{"bic"}. It is ignored when \code{type = "fixed"}.
+#'
+#' @param settings \code{"recommended"} (default) or \code{"paper"}, the bootstrap
+#' exactly as in Appendix B of Pavlidis et al. (2016). See the section on
+#' differences from the paper.
+#'
+#' @section Differences from the paper:
+#' The default departs from Appendix B of Pavlidis et al. (2016) in two places. A
+#' note says so the first time you call the function in an R session.
+#' \itemize{
+#'  \item Each resample of residuals is centered. Without centering, every
+#'  bootstrap path gets a random drift on top of the estimated one, the critical
+#'  values are too high and the test misses bubbles. For a panel of 5 random walks
+#'  the test at the 5\% level rejects 1.3\% of the time without centering and
+#'  4.3\% with it.
+#'  \item The bootstrap series have \code{lag + 1} lagged differences where the
+#'  paper has \code{lag}. The extra lag protects against a \code{lag} that is too
+#'  short. When the differences follow an AR(1) with coefficient 0.3 and
+#'  \code{lag = 0}, the paper's version rejects 20\% of the time at the 5\% level
+#'  and the default 3.2\%.
+#' }
+#' These rates are for 100 observations and 400 simulated data sets. The power
+#' against a bubble is the same or slightly higher with the default: 82.5\%
+#' against 81.5\% with \code{lag = 0}, and 50.0\% against 45.2\% with
+#' \code{lag = 1} and autocorrelated differences.
 #'
 #' @importFrom stats quantile lm
 #' @family critical values
@@ -142,9 +191,11 @@ radf_sb_cv <- function(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  settings = c("recommended", "paper")
 ) {
   type <- match.arg(type)
+  settings <- match.arg(settings)
   results <- radf_sb_(
     data,
     minw,
@@ -152,7 +203,8 @@ radf_sb_cv <- function(
     lag = lag,
     type = type,
     max_lag = max_lag,
-    seed = seed
+    seed = seed,
+    settings = settings
   )
 
   pcnt <- c(0.9, 0.95, 0.99)
@@ -175,9 +227,11 @@ radf_sb_distr <- function(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  settings = c("recommended", "paper")
 ) {
   type <- match.arg(type)
+  settings <- match.arg(settings)
   results <- radf_sb_(
     data,
     minw,
@@ -185,7 +239,8 @@ radf_sb_distr <- function(
     lag = lag,
     type = type,
     max_lag = max_lag,
-    seed = seed
+    seed = seed,
+    settings = settings
   )
 
   c(results$gsadf_panel) %>%

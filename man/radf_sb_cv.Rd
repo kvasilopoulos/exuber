@@ -12,7 +12,8 @@ radf_sb_cv(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  settings = c("recommended", "paper")
 )
 
 radf_sb_distr(
@@ -22,7 +23,8 @@ radf_sb_distr(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  settings = c("recommended", "paper")
 )
 }
 \arguments{
@@ -61,6 +63,10 @@ should be initialized. It is either NULL or an integer, which is passed to
 the rng unchanged and returns .Random.seed as the "seed" attribute. Results are
 reproducible across the parallel and the non-parallel option when you use the
 same seed.}
+
+\item{settings}{\code{"recommended"} (default) or \code{"paper"}, the bootstrap
+exactly as in Appendix B of Pavlidis et al. (2016). See the section on
+differences from the paper.}
 }
 \value{
 For \code{radf_sb_cv}, a list with the critical values for the panel
@@ -72,6 +78,28 @@ with the distribution of the panel GSADF statistic.
 test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 \code{radf_sb_distr} computes the distribution.
 }
+\section{Differences from the paper}{
+
+The default departs from Appendix B of Pavlidis et al. (2016) in two places. A
+note says so the first time you call the function in an R session.
+\itemize{
+\item Each resample of residuals is centered. Without centering, every
+bootstrap path gets a random drift on top of the estimated one, the critical
+values are too high and the test misses bubbles. For a panel of 5 random walks
+the test at the 5\\% level rejects 1.3\\% of the time without centering and
+4.3\\% with it.
+\item The bootstrap series have \code{lag + 1} lagged differences where the
+paper has \code{lag}. The extra lag protects against a \code{lag} that is too
+short. When the differences follow an AR(1) with coefficient 0.3 and
+\code{lag = 0}, the paper's version rejects 20\\% of the time at the 5\\% level
+and the default 3.2\\%.
+}
+These rates are for 100 observations and 400 simulated data sets. The power
+against a bubble is the same or slightly higher with the default: 82.5\\%
+against 81.5\\% with \code{lag = 0}, and 50.0\\% against 45.2\\% with
+\code{lag = 1} and autocorrelated differences.
+}
+
 \examples{
 \donttest{
 

@@ -25,8 +25,8 @@ radf_wb_ps_cpp <- function(y, phi, eps, tb, min_win, lag, nboot, seed, nthreads)
     .Call(`_exuber_radf_wb_ps_cpp`, y, phi, eps, tb, min_win, lag, nboot, seed, nthreads)
 }
 
-radf_sb_cpp <- function(y, res, coef, init, min_win, lag, nboot, seed, nthreads) {
-    .Call(`_exuber_radf_sb_cpp`, y, res, coef, init, min_win, lag, nboot, seed, nthreads)
+radf_sb_cpp <- function(y, res, coef, init, min_win, lag, nboot, seed, nthreads, center) {
+    .Call(`_exuber_radf_sb_cpp`, y, res, coef, init, min_win, lag, nboot, seed, nthreads, center)
 }
 
 radf_gls_mc_cpp <- function(n, min_win, nrep, transform, seed, nthreads) {

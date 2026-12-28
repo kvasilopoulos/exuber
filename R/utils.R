@@ -148,5 +148,5 @@ is_wb <- function(y) {
 }
 
 is_sb <- function(y) {
-  get_method(y) %||% FALSE == "Sieve Bootstrap"
+  startsWith(get_method(y) %||% "", "Sieve Bootstrap")
 }

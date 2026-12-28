@@ -153,3 +153,27 @@ test_that("autoplot(<ds_radf>, style = \"original\") draws the 1.x grey bars", {
   expect_equal(unique(seg$aes_params$colour), "grey75")
   expect_s3_class(p$theme$panel.border, "element_rect")
 })
+
+test_that("settings = 'paper' dates every run of log(n) periods, without the gate", {
+  set.seed(1)
+  y <- apply(matrix(rnorm(100 * 60), 100), 2, cumsum)
+  r <- radf(y)
+  cv <- radf_mc_cv(100, nrep = 500, seed = 1)
+  over <- r$bsadf > cv$bsadf_cv[seq_len(nrow(r$bsadf)), "95%"]
+  long <- apply(over, 2, function(x) any(with(rle(x), lengths[values] >= 5)))
+  paper <- datestamp(r, cv, settings = "paper")
+  expect_equal(attr(paper, "min_duration"), 5)
+  expect_equal(names(paper), series_names(r)[long])
+  # an explicit min_duration is kept
+  any_run <- datestamp(r, cv, settings = "paper", min_duration = 0)
+  expect_equal(names(any_run), series_names(r)[apply(over, 2, any)])
+  expect_true(all(names(datestamp(r, cv)) %in% series_names(r)[r$gsadf > cv$gsadf_cv[["95%"]]]))
+})
+
+test_that("datestamp() notes its departure from the paper once per session", {
+  reset_message_once()
+  expect_message(datestamp(radf_dta, mc), "departs from Phillips, Shi & Yu")
+  expect_no_message(datestamp(radf_dta, mc))
+  reset_message_once()
+  expect_no_message(suppressWarnings(datestamp(radf_dta, mc, settings = "paper")))
+})

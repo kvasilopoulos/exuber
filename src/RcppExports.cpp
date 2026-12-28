@@ -102,8 +102,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // radf_sb_cpp
-arma::mat radf_sb_cpp(const arma::mat& y, const arma::mat& res, const arma::mat& coef, const arma::mat& init, int min_win, int lag, int nboot, double seed, int nthreads);
-RcppExport SEXP _exuber_radf_sb_cpp(SEXP ySEXP, SEXP resSEXP, SEXP coefSEXP, SEXP initSEXP, SEXP min_winSEXP, SEXP lagSEXP, SEXP nbootSEXP, SEXP seedSEXP, SEXP nthreadsSEXP) {
+arma::mat radf_sb_cpp(const arma::mat& y, const arma::mat& res, const arma::mat& coef, const arma::mat& init, int min_win, int lag, int nboot, double seed, int nthreads, bool center);
+RcppExport SEXP _exuber_radf_sb_cpp(SEXP ySEXP, SEXP resSEXP, SEXP coefSEXP, SEXP initSEXP, SEXP min_winSEXP, SEXP lagSEXP, SEXP nbootSEXP, SEXP seedSEXP, SEXP nthreadsSEXP, SEXP centerSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -116,7 +116,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type nboot(nbootSEXP);
     Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(radf_sb_cpp(y, res, coef, init, min_win, lag, nboot, seed, nthreads));
+    Rcpp::traits::input_parameter< bool >::type center(centerSEXP);
+    rcpp_result_gen = Rcpp::wrap(radf_sb_cpp(y, res, coef, init, min_win, lag, nboot, seed, nthreads, center));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -239,7 +240,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_exuber_radf_mc_cpp", (DL_FUNC) &_exuber_radf_mc_cpp, 6},
     {"_exuber_radf_wb_cpp", (DL_FUNC) &_exuber_radf_wb_cpp, 6},
     {"_exuber_radf_wb_ps_cpp", (DL_FUNC) &_exuber_radf_wb_ps_cpp, 9},
-    {"_exuber_radf_sb_cpp", (DL_FUNC) &_exuber_radf_sb_cpp, 9},
+    {"_exuber_radf_sb_cpp", (DL_FUNC) &_exuber_radf_sb_cpp, 10},
     {"_exuber_radf_gls_mc_cpp", (DL_FUNC) &_exuber_radf_gls_mc_cpp, 6},
     {"_exuber_radf_wls_cpp", (DL_FUNC) &_exuber_radf_wls_cpp, 3},
     {"_exuber_radf_wb_wls_cpp", (DL_FUNC) &_exuber_radf_wb_wls_cpp, 7},

@@ -14,6 +14,7 @@ datestamp(object, cv = NULL, min_duration = 0L, ...)
   sig_lvl = 95,
   option = c("gsadf", "sadf", "svadf"),
   nonrejected = FALSE,
+  settings = c("recommended", "paper"),
   ...
 )
 }
@@ -44,6 +45,13 @@ for those that do not reject the null hypothesis. A series that does not
 reject has no episodes, so its table is empty: without evidence of explosive
 behaviour over the whole sample, the crossings of the date-by-date critical
 value are taken as chance. It is ignored when \code{option = "svadf"}.}
+
+\item{settings}{\code{"recommended"} (default) dates a series only when its
+overall statistic rejects the null hypothesis. \code{"paper"} dates every run
+above the critical values, as Phillips, Shi & Yu (2015) do, and sets
+\code{min_duration} to their \code{log(n)} (\code{\link{psy_ds}}) unless you
+give it. It is ignored when \code{option = "svadf"}. See the section on
+differences from the paper.}
 }
 \value{
 A list of class \code{ds_radf} with one table for each series that has
@@ -84,6 +92,20 @@ episodes and 0 otherwise, so it follows \code{min_duration}, and it is
 \code{NA} over the padded region of an uneven panel. You can use it as a dummy
 variable for the occurrence of exuberance.
 }
+\section{Differences from the paper}{
+
+Phillips, Shi & Yu (2015) date every period in which the statistic is above its
+critical value for at least \code{log(n)} periods. The default first asks that
+the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
+minimum duration. A note says so the first time you call the function in an R
+session. The date-by-date critical values hold the error rate at one date and
+not over the whole sample, so some protection is needed: with neither rule, 39\\%
+of random walks of 100 observations get at least one episode at the 5\\% level.
+The default brings this to 5.0\\% and the rule of the paper to 4.8\\%. The
+default finds more bubbles, 90\\% against 87\\% in the same simulation (3000
+series, a root of 1.05 for 20 periods), because it keeps short episodes.
+}
+
 \section{Caveats}{
 
 \code{option = "svadf"}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
