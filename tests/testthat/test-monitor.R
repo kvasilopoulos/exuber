@@ -247,17 +247,36 @@ test_that("boundary = 'fluc' rejects levels outside its tabulated set", {
   expect_error(monitor(y, r_star = 0.5, minw = 20, boundary = "fluc", sig_lvl = 93))
 })
 
-test_that("boundary = 'fluc' false-alarm rate under H0 is not wildly
-  inflated (loose Monte Carlo bound; HB's own boundary is conservative)", {
-  skip_on_cran()
-  run_null <- function(seed) {
-    set.seed(seed)
-    y <- cumsum(rnorm(150))
-    out <- monitor(y, r_star = 0.5, minw = 20, boundary = "fluc", sig_lvl = 95)
-    !is.na(out$alarm)
+test_that("boundary = 'fluc' uses the t-statistic without an intercept and
+  the boundary sqrt(b + log(t / T*)) of Homm & Breitung (2012), eq. 27 and 31", {
+  set.seed(42)
+  y <- cumsum(rnorm(80))
+  z <- y - y[1]
+  d <- diff(z)
+  for (lag in 0:1) {
+    out <- monitor(y, r_star = 40, minw = 15, boundary = "fluc", lag = lag)
+    ref <- vapply(
+      41:80,
+      function(t) {
+        i <- (lag + 1):(t - 1)
+        X <- if (lag == 0) cbind(z[i]) else cbind(z[i], d[i - 1])
+        summary(lm(d[i] ~ X + 0))$coefficients[1, 3]
+      },
+      numeric(1)
+    )
+    expect_equal(unname(out$stat[, 1]), ref)
+    expect_equal(out$boundary, sqrt(4.19 + log(41:80 / 40)))
   }
-  rate <- mean(sapply(1:100, run_null))
-  expect_true(rate <= 0.15)
+})
+
+test_that("boundary = 'fluc' false-alarm rate under H0 is close to nominal", {
+  skip_on_cran()
+  # The table constant itself as the boundary, with badf, gave 0%.
+  set.seed(1)
+  y <- apply(matrix(rnorm(200 * 1000), 200), 2, cumsum)
+  rate <- mean(!is.na(monitor(y, r_star = 100, minw = 20, boundary = "fluc")$alarm))
+  expect_gt(rate, 0.03)
+  expect_lt(rate, 0.075)
 })
 
 test_that("boundary = 'fluc' alarms never fire before T_star", {

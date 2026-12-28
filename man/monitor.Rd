@@ -64,8 +64,10 @@ which the scaling constants of his boundary function are tabulated.}
 \value{
 An object of class \code{monitor_obj}: a list with the full-sample
 statistic path (\code{stat}, which is \code{bsadf} for
-\code{boundary = "bootstrap"} and \code{badf} for \code{"kurozumi"} and
-\code{"fluc"}), the calibrated \code{boundary} (one flat value for each series),
+\code{boundary = "bootstrap"} and \code{badf} for \code{"kurozumi"}; with
+\code{"fluc"} or \code{s0 > 0} the path covers the monitoring period only), the
+calibrated \code{boundary} (one flat value for each series, or a path over the
+monitoring period with \code{"fluc"} or \code{s0 > 0}),
 the length of the training window \code{T_star}, and \code{alarm} and
 \code{alarm_date} (the first observation or date in the monitoring period at
 which \code{stat} breaches the boundary, \code{NA} if it never does).
@@ -100,10 +102,13 @@ scaling constant. \code{sig_lvl} must be one of \code{90}, \code{95} or
 \code{99}, the levels that his table tabulates.
 
 \code{boundary = "fluc"} implements the FLUC detector of Homm & Breitung (2012).
-Their \code{DF_{t/n}} is also exactly the \code{badf} sequence of \code{radf()},
-and it is compared with a published constant from their Table 7 (the case
-without detrending) and not with a simulated one. \code{sig_lvl} must be one of
-\code{90}, \code{95} or \code{99}.
+The statistic is the expanding-window ADF t-statistic without an intercept,
+computed on the series minus its first observation. An alarm is raised when it
+exceeds \code{sqrt(b + log(t / T*))}, where \code{b} is the published constant of
+their Table 7 (the case without detrending) for the training length and the
+horizon \code{n / T*}. The table assumes a random walk without drift under the
+null. It covers training lengths up to 100, and longer training windows use the
+values for 100. \code{sig_lvl} must be one of \code{90}, \code{95} or \code{99}.
 }
 \note{
 The function returns its own class and not \code{radf_obj}, so it does not work

@@ -152,22 +152,35 @@ kurozumi_gsadf_stat <- function(y, T_star, s0) {
   apply(tstat, 1, max, na.rm = TRUE)
 }
 
-# Homm & Breitung (2012, J. Financial Econometrics 10(1), 198-231)'s
-# FLUC monitoring detector. Their eq. 27 (confirmed via rendered PDF
-# page): Z_t = (rho_hat_t - 1)/sigma_hat_{rho_t} = DF_{t/n} -- the
-# ordinary recursive/expanding-window OLS ADF t-statistic on the sample
-# {y_0, ..., y_t}, i.e. exactly radf()'s existing `badf` sequence (the
-# same statistic already confirmed, earlier in this file, to equal
-# Kurozumi's SADF(k)). Their eq. 29/31 rejection rule, DF_{t/n} >
-# kappa_t with kappa_t = sqrt(b_{k,alpha} + log(t/n)), has the same
-# functional form as their own CUSUM boundary (this file's `monitor_cusum`
-# sibling) but a DIFFERENT calibration constant b_{k,alpha} that (their
-# own text) "we determine... by means of simulation" -- no closed form
-# available. Table 7 (part i, "without detrending", matching radf()'s
-# own no-trend default) publishes exactly this constant, indexed by
-# training length n, significance level alpha, and monitoring-horizon
-# ratio k = N/n (N the total sample including training) -- used
-# directly here, no new simulation needed on exuber's end.
+# Homm & Breitung (2012, J. Financial Econometrics 10(1), 198-231)'s FLUC
+# monitoring detector (eq. 27) is the expanding-window ADF t-statistic
+# without an intercept, the statistic their Table 7(i) was simulated for.
+# radf()'s badf includes an intercept, so it cannot be used here. Without
+# an intercept the regression depends on the level of the series, which is
+# therefore measured from its first observation. The rejection rule (eq.
+# 29/31) is DF_{t/n} > sqrt(b_{k,alpha} + log(t/n)), with n the training
+# length and b_{k,alpha} from the table.
+fluc_stat <- function(y, T_star, lag = 0L) {
+  y <- y - y[1]
+  dy <- diff(y)
+  rows <- (lag + 1L):length(dy)
+  X <- cbind(y[rows], vapply(seq_len(lag), function(j) dy[rows - j], numeric(length(rows))))
+  d <- dy[rows]
+  p <- lag + 1L
+  XX <- apply(X[, rep(1:p, p), drop = FALSE] * X[, rep(1:p, each = p), drop = FALSE], 2, cumsum)
+  Xd <- apply(X * d, 2, cumsum)
+  dd <- cumsum(d^2)
+  vapply(
+    T_star:(length(y) - 1L) - lag, # regression rows available at each t
+    function(m) {
+      XX_inv <- solve(matrix(XX[m, ], p))
+      beta <- drop(XX_inv %*% Xd[m, ])
+      sigma2 <- (dd[m] - sum(beta * Xd[m, ])) / (m - p)
+      beta[1] / sqrt(sigma2 * XX_inv[1, 1])
+    },
+    numeric(1)
+  )
+}
 
 # Homm & Breitung (2012) Table 7(i): FLUC boundary constant b_{k,alpha},
 # without detrending, transcribed from a rendered PDF page (the raw text
@@ -248,10 +261,13 @@ hb_fluc_q <- function(sig_lvl, n_train, k) {
 #' \code{99}, the levels that his table tabulates.
 #'
 #' \code{boundary = "fluc"} implements the FLUC detector of Homm & Breitung (2012).
-#' Their \code{DF_{t/n}} is also exactly the \code{badf} sequence of \code{radf()},
-#' and it is compared with a published constant from their Table 7 (the case
-#' without detrending) and not with a simulated one. \code{sig_lvl} must be one of
-#' \code{90}, \code{95} or \code{99}.
+#' The statistic is the expanding-window ADF t-statistic without an intercept,
+#' computed on the series minus its first observation. An alarm is raised when it
+#' exceeds \code{sqrt(b + log(t / T*))}, where \code{b} is the published constant of
+#' their Table 7 (the case without detrending) for the training length and the
+#' horizon \code{n / T*}. The table assumes a random walk without drift under the
+#' null. It covers training lengths up to 100, and longer training windows use the
+#' values for 100. \code{sig_lvl} must be one of \code{90}, \code{95} or \code{99}.
 #'
 #' @inheritParams radf
 #' @param r_star The end of the training window: a fraction in \code{(0, 1)} of the
@@ -278,8 +294,10 @@ hb_fluc_q <- function(sig_lvl, n_train, k) {
 #'
 #' @return An object of class \code{monitor_obj}: a list with the full-sample
 #' statistic path (\code{stat}, which is \code{bsadf} for
-#' \code{boundary = "bootstrap"} and \code{badf} for \code{"kurozumi"} and
-#' \code{"fluc"}), the calibrated \code{boundary} (one flat value for each series),
+#' \code{boundary = "bootstrap"} and \code{badf} for \code{"kurozumi"}; with
+#' \code{"fluc"} or \code{s0 > 0} the path covers the monitoring period only), the
+#' calibrated \code{boundary} (one flat value for each series, or a path over the
+#' monitoring period with \code{"fluc"} or \code{s0 > 0}),
 #' the length of the training window \code{T_star}, and \code{alarm} and
 #' \code{alarm_date} (the first observation or date in the monitoring period at
 #' which \code{stat} breaches the boundary, \code{NA} if it never does).
@@ -352,16 +370,23 @@ monitor <- function(
   idx <- index(x)
   nc <- ncol(x)
 
-  if (boundary == "kurozumi" && s0 > 0) {
-    s_bar <- (n - T_star) / T_star
-    q <- kurozumi_gsadf_q(sig_lvl, s_bar, s0)
-    abc <- kurozumi_gsadf_abc[which.min(abs(kurozumi_gsadf_abc$s0 - s0)), ]
+  if (boundary == "fluc" || (boundary == "kurozumi" && s0 > 0)) {
     k_seq <- seq_len(n - T_star)
-    boundary_path <- q * (abc$a + abc$b * log(abc$c + k_seq / T_star))
+    if (boundary == "fluc") {
+      s0 <- 0
+      q <- hb_fluc_q(sig_lvl, T_star, n / T_star)
+      boundary_path <- sqrt(q + log(1 + k_seq / T_star))
+      stat_fun <- function(y) fluc_stat(y, T_star, lag)
+    } else {
+      q <- kurozumi_gsadf_q(sig_lvl, (n - T_star) / T_star, s0)
+      abc <- kurozumi_gsadf_abc[which.min(abs(kurozumi_gsadf_abc$s0 - s0)), ]
+      boundary_path <- q * (abc$a + abc$b * log(abc$c + k_seq / T_star))
+      stat_fun <- function(y) kurozumi_gsadf_stat(y, T_star, s0)
+    }
 
     stat_path <- matrix(NA_real_, length(k_seq), nc, dimnames = list(NULL, snames))
     for (j in seq_len(nc)) {
-      stat_path[, j] <- kurozumi_gsadf_stat(as.numeric(x[, j]), T_star, s0)
+      stat_path[, j] <- stat_fun(as.numeric(x[, j]))
     }
 
     alarm <- setNames(rep(NA_integer_, nc), snames)
@@ -393,7 +418,7 @@ monitor <- function(
           n = n,
           sig_lvl = sig_lvl,
           iter = NA_integer_,
-          boundary_type = "kurozumi",
+          boundary_type = boundary,
           s0 = s0,
           q = q,
           stat_offset = T_star
@@ -409,12 +434,6 @@ monitor <- function(
   if (boundary == "kurozumi") {
     s_bar <- (n - T_star) / T_star
     q <- kurozumi_sadf_q(sig_lvl, s_bar)
-    stat_path <- full$badf
-    boundary_vec <- setNames(rep(q, nc), snames)
-    iter <- NA_integer_
-  } else if (boundary == "fluc") {
-    k <- n / T_star
-    q <- hb_fluc_q(sig_lvl, T_star, k)
     stat_path <- full$badf
     boundary_vec <- setNames(rep(q, nc), snames)
     iter <- NA_integer_
@@ -511,7 +530,8 @@ print.monitor_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ...
   }
   cat_rule(left = header)
   cat_line()
-  if (s0 > 0) {
+  # one flat boundary per series is printed; "fluc" and s0 > 0 have a path
+  if (s0 > 0 || attr(x, "boundary_type") == "fluc") {
     print(
       data.frame(
         series = names(x$alarm),
