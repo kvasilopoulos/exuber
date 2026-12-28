@@ -113,3 +113,46 @@ test_that("rootstamp.radf_obj runs end-to-end on a real datestamp() result
   expect_equal(ep$rho[1], direct$rho)
   expect_equal(ep$rho_lower[1], direct$rho_ci[1])
 })
+
+test_that("rootstamp(intercept = TRUE) is the OLS fit of lm() with an intercept", {
+  set.seed(7)
+  y <- numeric(120)
+  for (t in 2:120) {
+    y[t] <- 0.5 + 1.03 * y[t - 1] + rnorm(1)
+  }
+  fit <- rootstamp(y, intercept = TRUE)
+  ols <- summary(lm(y[-1] ~ y[-120]))$coefficients
+  expect_equal(c(fit$rho, fit$mu, fit$se), c(ols[2, 1], ols[1, 1], ols[2, 2]), tolerance = 1e-10)
+  expect_equal(rootstamp(y)$mu, 0)
+  expect_error(rootstamp(y, intercept = TRUE, type = "cauchy"), "intercept = FALSE")
+})
+
+test_that("rootstamp(intercept = TRUE) keeps its size under a drift (Guo, Sun &
+  Wang 2019, Table 1(a), mu = 1: 5.5% with an intercept, 96.9% without)", {
+  skip_on_cran()
+  set.seed(2019)
+  rho0 <- 1.1
+  rej <- replicate(1000, {
+    y <- numeric(101)
+    y[1] <- 1
+    u <- rnorm(100)
+    for (t in 2:101) {
+      y[t] <- 1 + rho0 * y[t - 1] + u[t - 1]
+    }
+    pm <- rootstamp(y)
+    med <- rootstamp(y, intercept = TRUE)
+    abs(c(pm$rho - rho0, med$rho - rho0) / c(pm$se, med$se)) > qnorm(0.975)
+  })
+  expect_gt(mean(rej[1, ]), 0.9)
+  expect_lt(mean(rej[2, ]), 0.08)
+})
+
+test_that("rootstamp() agrees with pyexuber on a fixed series", {
+  # pyexuber/tests/test_rootstamp.py checks the same numbers
+  y <- 0.5 + 3 * 1.04^(0:59) + sin(1:60)
+  fit <- rootstamp(y, intercept = TRUE)
+  expect_equal(fit$rho, 1.035542859424142, tolerance = 1e-14)
+  expect_equal(fit$mu, 0.013276201910025875, tolerance = 1e-12)
+  expect_equal(fit$se, 0.012212876790666202, tolerance = 1e-14)
+  expect_equal(rootstamp(y)$rho, 1.0363358872778108, tolerance = 1e-14)
+})

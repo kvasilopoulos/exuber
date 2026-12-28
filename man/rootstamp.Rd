@@ -8,9 +8,22 @@
 \usage{
 rootstamp(object, ...)
 
-\method{rootstamp}{default}(object, sig_lvl = 95, type = c("normal", "cauchy"), ...)
+\method{rootstamp}{default}(
+  object,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+)
 
-\method{rootstamp}{radf_obj}(object, ds, sig_lvl = 95, type = c("normal", "cauchy"), ...)
+\method{rootstamp}{radf_obj}(
+  object,
+  ds,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+)
 }
 \arguments{
 \item{object}{For the default method, a numeric vector with the sub-sample to
@@ -26,6 +39,10 @@ allowed.}
 \item{type}{\code{"normal"} (default) for the normal-t interval, or
 \code{"cauchy"} for the fixed-root Cauchy interval of Phillips & Magdalinos.}
 
+\item{intercept}{logical. Whether the regression has an intercept (default
+\code{FALSE}). Use \code{TRUE} when the episode may have a drift, as Guo, Sun &
+Wang (2019) recommend. It works with \code{type = "normal"} only.}
+
 \item{ds}{(\code{radf_obj} method only) A \code{\link{datestamp}} result
 computed on \code{object}. Root inference on a very short episode is
 statistically meaningless. Set \code{min_duration} in that
@@ -34,7 +51,8 @@ root inference, because this method does not decide what counts as too short.}
 }
 \value{
 The default method returns a \code{rootstamp_est} object, which is a
-list with \code{rho}, \code{se}, \code{t_stat}, \code{n}, \code{rho_ci},
+list with \code{rho}, \code{mu} (the intercept, 0 without one), \code{se},
+\code{t_stat}, \code{n}, \code{rho_ci},
 \code{doubling_time} and \code{doubling_time_ci} and has its own \code{print()}
 method.
 
@@ -48,8 +66,10 @@ panel sieve-bootstrap case has a \code{ds} entry named \code{"panel"} that
 corresponds to no single series, and it is dropped with a warning.
 }
 \description{
-Fits a no-intercept AR(1) regression \eqn{y_t = \rho y_{t-1} + \epsilon_t}
-(the model of Phillips & Magdalinos 2007) and reports
+Fits the AR(1) regression \eqn{y_t = \rho y_{t-1} + \epsilon_t} (the model of
+Phillips & Magdalinos 2007), or with \code{intercept = TRUE} the regression
+\eqn{y_t = \mu + \rho y_{t-1} + \epsilon_t} of Guo, Sun & Wang (2019), and
+reports
 \eqn{\hat\rho} together with a confidence interval and the implied
 \strong{doubling time} \eqn{\log(2)/\log(\hat\rho)}, which is the number of
 periods the series needs to double in magnitude at the estimated growth rate.
@@ -98,13 +118,16 @@ that pipeline and which do not.
 \section{Settings of the authors}{
 
 Guo, Sun & Wang recommend the t-statistic from a regression \emph{with} an
-intercept, which is normal with or without a drift. This version is not
-available. We omit the intercept because the series then grows by a constant
-factor, which is what the doubling time measures. The cost is a wrong size when the
-episode has a drift. In their simulations (100 observations, 5\% level) the test
-without an intercept rejects the true root in 5\% of samples with no drift and in
-28\% to 97\% of samples with one. For serially correlated errors they use a
-long-run variance and Student's t quantiles, and this is not available either.
+intercept, \eqn{y_t = \mu + \rho y_{t-1} + \epsilon_t}, which is normal with or
+without a drift. Set \code{intercept = TRUE} for it. The default omits the
+intercept because the series then grows by a constant factor, which is what the
+doubling time measures. The cost is a wrong size when the episode has a drift. In
+their simulations (100 observations, 5\% level) the test without an intercept
+rejects the true root in 5\% of samples with no drift and in 28\% to 97\% of samples
+with one. The test with an intercept rejects it in 5\% to 6\% of them. With an
+intercept the doubling time is that of the distance of the series from its fixed
+point \eqn{\mu/(1-\rho)}. For serially correlated errors the authors use a
+long-run variance and Student's t quantiles, and this is not available.
 
 The authors end the sample at the highest point of the episode. The
 \code{radf_obj} method uses all dates from \code{Start} to \code{End}, and

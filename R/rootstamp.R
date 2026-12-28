@@ -9,8 +9,10 @@
 
 #' Confidence Interval and Doubling Time for an Explosive Root
 #'
-#' Fits a no-intercept AR(1) regression \eqn{y_t = \rho y_{t-1} + \epsilon_t}
-#' (the model of Phillips & Magdalinos 2007) and reports
+#' Fits the AR(1) regression \eqn{y_t = \rho y_{t-1} + \epsilon_t} (the model of
+#' Phillips & Magdalinos 2007), or with \code{intercept = TRUE} the regression
+#' \eqn{y_t = \mu + \rho y_{t-1} + \epsilon_t} of Guo, Sun & Wang (2019), and
+#' reports
 #' \eqn{\hat\rho} together with a confidence interval and the implied
 #' \strong{doubling time} \eqn{\log(2)/\log(\hat\rho)}, which is the number of
 #' periods the series needs to double in magnitude at the estimated growth rate.
@@ -49,13 +51,16 @@
 #'
 #' @section Settings of the authors:
 #' Guo, Sun & Wang recommend the t-statistic from a regression \emph{with} an
-#' intercept, which is normal with or without a drift. This version is not
-#' available. We omit the intercept because the series then grows by a constant
-#' factor, which is what the doubling time measures. The cost is a wrong size when the
-#' episode has a drift. In their simulations (100 observations, 5% level) the test
-#' without an intercept rejects the true root in 5% of samples with no drift and in
-#' 28% to 97% of samples with one. For serially correlated errors they use a
-#' long-run variance and Student's t quantiles, and this is not available either.
+#' intercept, \eqn{y_t = \mu + \rho y_{t-1} + \epsilon_t}, which is normal with or
+#' without a drift. Set \code{intercept = TRUE} for it. The default omits the
+#' intercept because the series then grows by a constant factor, which is what the
+#' doubling time measures. The cost is a wrong size when the episode has a drift. In
+#' their simulations (100 observations, 5% level) the test without an intercept
+#' rejects the true root in 5% of samples with no drift and in 28% to 97% of samples
+#' with one. The test with an intercept rejects it in 5% to 6% of them. With an
+#' intercept the doubling time is that of the distance of the series from its fixed
+#' point \eqn{\mu/(1-\rho)}. For serially correlated errors the authors use a
+#' long-run variance and Student's t quantiles, and this is not available.
 #'
 #' The authors end the sample at the highest point of the episode. The
 #' \code{radf_obj} method uses all dates from \code{Start} to \code{End}, and
@@ -77,10 +82,14 @@
 #' allowed.
 #' @param type \code{"normal"} (default) for the normal-t interval, or
 #' \code{"cauchy"} for the fixed-root Cauchy interval of Phillips & Magdalinos.
+#' @param intercept logical. Whether the regression has an intercept (default
+#' \code{FALSE}). Use \code{TRUE} when the episode may have a drift, as Guo, Sun &
+#' Wang (2019) recommend. It works with \code{type = "normal"} only.
 #' @param ... Further arguments passed to methods.
 #'
 #' @return The default method returns a \code{rootstamp_est} object, which is a
-#' list with \code{rho}, \code{se}, \code{t_stat}, \code{n}, \code{rho_ci},
+#' list with \code{rho}, \code{mu} (the intercept, 0 without one), \code{se},
+#' \code{t_stat}, \code{n}, \code{rho_ci},
 #' \code{doubling_time} and \code{doubling_time_ci} and has its own \code{print()}
 #' method.
 #'
@@ -134,22 +143,38 @@ rootstamp <- function(object, ...) {
 
 #' @rdname rootstamp
 #' @export
-rootstamp.default <- function(object, sig_lvl = 95, type = c("normal", "cauchy"), ...) {
+rootstamp.default <- function(
+  object,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+) {
   type <- match.arg(type)
   assert_sig_lvl(sig_lvl, choices = NULL)
+  if (intercept && type == "cauchy") {
+    stop_glue(
+      "`type = \"cauchy\"` needs `intercept = FALSE`: the Cauchy limit of Phillips & Magdalinos (2007) holds without a drift."
+    )
+  }
   alpha <- 1 - sig_lvl / 100
 
   y <- as.numeric(object)
   y_lag <- y[-length(y)]
   dy <- diff(y)
+  # With an intercept, demeaning both sides gives the slope of the regression
+  # on (1, y_lag), and the intercept follows from the means.
+  x <- if (intercept) y_lag - mean(y_lag) else y_lag
+  z <- if (intercept) dy - mean(dy) else dy
 
-  sxx <- sum(y_lag^2)
-  sxy <- sum(y_lag * dy)
+  sxx <- sum(x^2)
+  sxy <- sum(x * z)
   beta <- sxy / sxx
-  res <- dy - beta * y_lag
+  res <- z - beta * x
   n <- length(dy)
-  sigma2 <- sum(res^2) / (n - 1)
+  sigma2 <- sum(res^2) / (n - 1 - intercept)
   se <- sqrt(sigma2 / sxx)
+  mu <- if (intercept) mean(dy) - beta * mean(y_lag) else 0
   rho <- 1 + beta
   t_stat <- beta / se
 
@@ -166,6 +191,7 @@ rootstamp.default <- function(object, sig_lvl = 95, type = c("normal", "cauchy")
 
   list(
     rho = rho,
+    mu = mu,
     se = se,
     t_stat = t_stat,
     n = n,
@@ -173,7 +199,7 @@ rootstamp.default <- function(object, sig_lvl = 95, type = c("normal", "cauchy")
     doubling_time = dt(rho),
     doubling_time_ci = c(dt(rho_ci[2]), dt(rho_ci[1]))
   ) %>%
-    add_attr(sig_lvl = sig_lvl, type = type, y = y) %>%
+    add_attr(sig_lvl = sig_lvl, type = type, intercept = intercept, y = y) %>%
     add_class("rootstamp_est")
 }
 
@@ -189,7 +215,14 @@ rootstamp.default <- function(object, sig_lvl = 95, type = c("normal", "cauchy")
 #'
 #' # Plot the estimated rho (with its CI) for every episode
 #' autoplot(res_all)
-rootstamp.radf_obj <- function(object, ds, sig_lvl = 95, type = c("normal", "cauchy"), ...) {
+rootstamp.radf_obj <- function(
+  object,
+  ds,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+) {
   type <- match.arg(type)
   x <- mat(object)
   idx <- index(object)
@@ -206,7 +239,7 @@ rootstamp.radf_obj <- function(object, ds, sig_lvl = 95, type = c("normal", "cau
     rows <- purrr::pmap(list(episodes$Start, episodes$End), function(s, e) {
       from <- match(s, idx)
       to <- match(e, idx)
-      ci <- rootstamp.default(y[from:to], sig_lvl = sig_lvl, type = type)
+      ci <- rootstamp.default(y[from:to], sig_lvl = sig_lvl, type = type, intercept = intercept)
       data.frame(
         rho = ci$rho,
         rho_lower = ci$rho_ci[1],
@@ -223,7 +256,7 @@ rootstamp.radf_obj <- function(object, ds, sig_lvl = 95, type = c("normal", "cau
   })
 
   res %>%
-    add_attr(sig_lvl = sig_lvl, type = type) %>%
+    add_attr(sig_lvl = sig_lvl, type = type, intercept = intercept) %>%
     add_class("rootstamp_episodes")
 }
 
@@ -232,7 +265,7 @@ print.rootstamp_est <- function(x, digits = max(3L, getOption("digits") - 3L), .
   cli::cat_line()
   cli::cat_rule(
     left = glue(
-      "rootstamp (n = {x$n}, sig_lvl = {attr(x, 'sig_lvl')}%, type = {attr(x, 'type')})"
+      "rootstamp (n = {x$n}, sig_lvl = {attr(x, 'sig_lvl')}%, type = {attr(x, 'type')}{if (isTRUE(attr(x, 'intercept'))) ', intercept = TRUE' else ''})"
     )
   )
   cli::cat_line()
@@ -271,7 +304,8 @@ print.rootstamp_est <- function(x, digits = max(3L, getOption("digits") - 3L), .
 autoplot.rootstamp_est <- function(object, ...) {
   y <- attr(object, "y")
   n <- length(y)
-  fitted <- y[1] * object$rho^(0:(n - 1L))
+  rho_k <- object$rho^(0:(n - 1L))
+  fitted <- y[1] * rho_k + object$mu * (rho_k - 1) / (object$rho - 1)
   tibble(t = seq_len(n), y = y, fitted = fitted) %>%
     pivot_longer(c(y, fitted), names_to = "series", values_to = "value") %>%
     ggplot(aes(t, value, color = series, linetype = series)) +
@@ -298,7 +332,7 @@ print.rootstamp_episodes <- function(x, digits = max(3L, getOption("digits") - 3
   cli::cat_line()
   cli::cat_rule(
     left = glue(
-      "rootstamp (sig_lvl = {attr(x, 'sig_lvl')}%, type = {attr(x, 'type')})"
+      "rootstamp (sig_lvl = {attr(x, 'sig_lvl')}%, type = {attr(x, 'type')}{if (isTRUE(attr(x, 'intercept'))) ', intercept = TRUE' else ''})"
     )
   )
   cli::cat_line()
