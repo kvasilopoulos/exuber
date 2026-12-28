@@ -146,4 +146,11 @@ test_that("the bootstrap DGP keeps the drift of the data", {
   plain <- radf_sb_distr(y, nboot = 50, seed = 9)
   drifted <- radf_sb_distr(y + 5 * seq_len(80), nboot = 50, seed = 9)
   expect_gt(stats::median(drifted) - stats::median(plain), 1)
+
+  # intercept = FALSE leaves the drift out, as Pedersen & Schütte (2020) do
+  y2 <- y + 0.5 * seq_len(80)
+  with_drift <- radf_sb_distr(y2, nboot = 200, seed = 9)
+  without <- radf_sb_distr(y2, nboot = 200, seed = 9, intercept = FALSE)
+  expect_gt(stats::median(with_drift) - stats::median(without), 0.3)
+  expect_error(radf_sb_cv(y, intercept = NA), "intercept")
 })
