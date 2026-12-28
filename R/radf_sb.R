@@ -1,7 +1,8 @@
 # `extra_lag` lags are added to `lag` in the sieve, and `center` subtracts
 # the mean of each resample of residuals. Pavlidis et al. (2016, Appendix B)
-# is extra_lag = 0, center = FALSE. `intercept` keeps the fitted intercept in
-# the bootstrap series, which Pedersen & Schütte (2020) drop. Sizes and power:
+# is extra_lag = 0, center = FALSE. `drift` keeps the fitted intercept, and so
+# the drift of the data, in the bootstrap series. Pedersen & Schütte (2020) drop
+# it. Sizes and power:
 # docs/replication/volatility-robustness/radf_sb_settings_validation.R and
 # radf_sb_dgp_variants.R.
 radf_sb_ <- function(
@@ -14,10 +15,10 @@ radf_sb_ <- function(
   seed = NULL,
   extra_lag = 1L,
   center = TRUE,
-  intercept = TRUE
+  drift = TRUE
 ) {
   assert_positive_int(extra_lag, strictly = FALSE)
-  stopifnot(isTRUE(center) || isFALSE(center), isTRUE(intercept) || isFALSE(intercept))
+  stopifnot(isTRUE(center) || isFALSE(center), isTRUE(drift) || isFALSE(drift))
   if (extra_lag == 1 && center) {
     departure_note(
       "radf_sb_cv",
@@ -69,7 +70,7 @@ radf_sb_ <- function(
     coefmat[j, ] <- coef
     resmat[, j] <- res
   }
-  if (!intercept) {
+  if (!drift) {
     coefmat[, 1] <- 0
   }
 
@@ -132,9 +133,9 @@ radf_sb_ <- function(
 #' @param center logical. Whether to subtract the mean of each resample of
 #' residuals (default \code{TRUE}). Pavlidis et al. (2016) do not. See the section
 #' on differences from the paper.
-#' @param intercept logical. Whether the bootstrap series keep the intercept that is
-#' estimated from the data (default \code{TRUE}), as in Pavlidis et al. (2016). The
-#' intercept carries the drift of the data. Pedersen & Schütte (2020) leave it out,
+#' @param drift logical. Whether the bootstrap series keep the drift of the data,
+#' that is the intercept estimated from the differences (default \code{TRUE}), as in
+#' Pavlidis et al. (2016). Pedersen & Schütte (2020) leave it out,
 #' and the test then rejects too often when the data drift: with a drift of 0.2 per
 #' period, their version rejects for 38% of panels of 5 random walks at the 5% level.
 #'
@@ -168,7 +169,7 @@ radf_sb_ <- function(
 #' window of exuber, choose the lag by BIC with a maximum of \code{floor(8 * (n /
 #' 100)^0.25)}, and draw 899 bootstrap samples. The closest call is
 #' \code{radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
-#' 899, extra_lag = 0, center = FALSE, intercept = FALSE)}. Their residuals come from
+#' 899, extra_lag = 0, center = FALSE, drift = FALSE)}. Their residuals come from
 #' a regression that includes the lagged level, which is not available.
 #'
 #' @importFrom stats quantile lm
@@ -222,7 +223,7 @@ radf_sb_cv <- function(
   seed = NULL,
   extra_lag = 1L,
   center = TRUE,
-  intercept = TRUE
+  drift = TRUE
 ) {
   type <- match.arg(type)
   results <- radf_sb_(
@@ -235,7 +236,7 @@ radf_sb_cv <- function(
     seed = seed,
     extra_lag = extra_lag,
     center = center,
-    intercept = intercept
+    drift = drift
   )
 
   pcnt <- c(0.9, 0.95, 0.99)
@@ -261,7 +262,7 @@ radf_sb_distr <- function(
   seed = NULL,
   extra_lag = 1L,
   center = TRUE,
-  intercept = TRUE
+  drift = TRUE
 ) {
   type <- match.arg(type)
   results <- radf_sb_(
@@ -274,7 +275,7 @@ radf_sb_distr <- function(
     seed = seed,
     extra_lag = extra_lag,
     center = center,
-    intercept = intercept
+    drift = drift
   )
 
   c(results$gsadf_panel) %>%

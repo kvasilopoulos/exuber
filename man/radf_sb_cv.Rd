@@ -15,7 +15,7 @@ radf_sb_cv(
   seed = NULL,
   extra_lag = 1L,
   center = TRUE,
-  intercept = TRUE
+  drift = TRUE
 )
 
 radf_sb_distr(
@@ -28,7 +28,7 @@ radf_sb_distr(
   seed = NULL,
   extra_lag = 1L,
   center = TRUE,
-  intercept = TRUE
+  drift = TRUE
 )
 }
 \arguments{
@@ -75,9 +75,9 @@ addition to \code{lag} (default = 1). Pavlidis et al. (2016) use 0.}
 residuals (default \code{TRUE}). Pavlidis et al. (2016) do not. See the section
 on differences from the paper.}
 
-\item{intercept}{logical. Whether the bootstrap series keep the intercept that is
-estimated from the data (default \code{TRUE}), as in Pavlidis et al. (2016). The
-intercept carries the drift of the data. Pedersen & Schütte (2020) leave it out,
+\item{drift}{logical. Whether the bootstrap series keep the drift of the data,
+that is the intercept estimated from the differences (default \code{TRUE}), as in
+Pavlidis et al. (2016). Pedersen & Schütte (2020) leave it out,
 and the test then rejects too often when the data drift: with a drift of 0.2 per
 period, their version rejects for 38\% of panels of 5 random walks at the 5\% level.}
 }
@@ -124,7 +124,7 @@ Pedersen & Schütte (2020) study single series. They use the default minimum
 window of exuber, choose the lag by BIC with a maximum of \code{floor(8 * (n /
 100)^0.25)}, and draw 899 bootstrap samples. The closest call is
 \code{radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
-899, extra_lag = 0, center = FALSE, intercept = FALSE)}. Their residuals come from
+899, extra_lag = 0, center = FALSE, drift = FALSE)}. Their residuals come from
 a regression that includes the lagged level, which is not available.
 }
 
