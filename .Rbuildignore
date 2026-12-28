@@ -39,6 +39,7 @@
 ^rv\.lock$
 ^rproject\.toml$
 ^\.Rprofile$
+^\.env$
 ^wiki$
 ^knowledge$
 ^tasks$
