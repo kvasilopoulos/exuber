@@ -16,7 +16,8 @@ radf_sb_cv(
   max_lag = 8L,
   seed = NULL,
   extra_lag = 1L,
-  center = TRUE
+  center = TRUE,
+  drift = TRUE
 )
 
 radf_sb_distr(
@@ -28,7 +29,8 @@ radf_sb_distr(
   max_lag = 8L,
   seed = NULL,
   extra_lag = 1L,
-  center = TRUE
+  center = TRUE,
+  drift = TRUE
 )
 ```
 
@@ -97,6 +99,15 @@ radf_sb_distr(
   (default `TRUE`). Pavlidis et al. (2016) do not. See the section on
   differences from the paper.
 
+- drift:
+
+  logical. Whether the bootstrap series keep the drift of the data, that
+  is the intercept estimated from the differences (default `TRUE`), as
+  in Pavlidis et al. (2016). Pedersen & Schütte (2020) leave it out, and
+  the test then rejects too often when the data drift: with a drift of
+  0.2 per period, their version rejects for 38% of panels of 5 random
+  walks at the 5% level.
+
 ## Value
 
 For `radf_sb_cv`, a list with the critical values for the panel BSADF
@@ -137,10 +148,9 @@ used with `radf(data, minw = 36, lag = 4)`. Pedersen & Schütte (2020)
 study single series. They use the default minimum window of exuber,
 choose the lag by BIC with a maximum of `floor(8 * (n / 100)^0.25)`, and
 draw 899 bootstrap samples. The closest call is
-`radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot = 899, extra_lag = 0, center = FALSE)`.
-Their bootstrap series have no intercept and their residuals come from a
-regression that includes the lagged level. These two choices are not
-available.
+`radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot = 899, extra_lag = 0, center = FALSE, drift = FALSE)`.
+Their residuals come from a regression that includes the lagged level,
+which is not available.
 
 ## References
 

@@ -132,9 +132,11 @@ Both methods are worth using.
 dates only a series whose reversed GSADF test rejects, so its
 false-detection rate is at the nominal level, and with
 `min_duration = psy_ds(n)` its crisis origination date is close to
-unbiased in our checks. The thresholds of `datestamp(option = "svadf")`
-rest on theory that has not been peer reviewed, and it dates some random
-walks by chance, so it should not be the only basis for a claim about
+unbiased in our checks when the collapse lasts several periods. Keep the
+default `min_duration = 0` for a sudden crash, which a minimum duration
+would skip. The thresholds of `datestamp(option = "svadf")` rest on
+theory that has not been peer reviewed, and it dates some random walks
+by chance, so it should not be the only basis for a claim about
 false-alarm rates or exact calibration. When that matters, prefer
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),

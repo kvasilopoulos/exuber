@@ -75,7 +75,8 @@ test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 <span>  max_lag <span class="op">=</span> <span class="fl">8L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  extra_lag <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  center <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  center <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drift <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">radf_sb_distr</span><span class="op">(</span></span>
@@ -87,7 +88,8 @@ test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 <span>  max_lag <span class="op">=</span> <span class="fl">8L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  extra_lag <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  center <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  center <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  drift <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -155,6 +157,14 @@ addition to <code>lag</code> (default = 1). Pavlidis et al. (2016) use 0.</p></d
 residuals (default <code>TRUE</code>). Pavlidis et al. (2016) do not. See the section
 on differences from the paper.</p></dd>
 
+
+<dt id="arg-drift">drift<a class="anchor" aria-label="anchor" href="#arg-drift"></a></dt>
+<dd><p>logical. Whether the bootstrap series keep the drift of the data,
+that is the intercept estimated from the differences (default <code>TRUE</code>), as in
+Pavlidis et al. (2016). Pedersen &amp; Schütte (2020) leave it out,
+and the test then rejects too often when the data drift: with a drift of 0.2 per
+period, their version rejects for 38% of panels of 5 random walks at the 5% level.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -195,9 +205,8 @@ Pedersen &amp; Schütte (2020) study single series. They use the default minimum
 window of exuber, choose the lag by BIC with a maximum of <code>floor(8 * (n /
 100)^0.25)</code>, and draw 899 bootstrap samples. The closest call is
 <code>radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
-899, extra_lag = 0, center = FALSE)</code>. Their bootstrap series have no intercept and their
-residuals come from a regression that includes the lagged level. These two
-choices are not available.</p>
+899, extra_lag = 0, center = FALSE, drift = FALSE)</code>. Their residuals come from
+a regression that includes the lagged level, which is not available.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

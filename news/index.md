@@ -14,7 +14,8 @@
     have `extra_lag = 1` and `center = TRUE`: the bootstrap has one lag
     more than the test, and each resample of residuals is centered.
     `extra_lag = 0, center = FALSE` is Appendix B of Pavlidis et
-    al. (2016).
+    al. (2016). With `drift = FALSE` the bootstrap series also leave out
+    the drift of the data, as in Pedersen & Schütte (2020).
   - [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
     has `require_rejection = TRUE`: a series is dated only when its
     overall statistic rejects the null hypothesis.
@@ -55,6 +56,12 @@
   which the table was made. The function used to compare `badf` with `b`
   itself, so it almost never raised an alarm. The returned `stat` and
   `boundary` now cover the monitoring period only.
+- The help page and the note of
+  [`radf_recovery()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md)
+  now say when to set `min_duration`. For a collapse that lasts several
+  periods `psy_ds(n)` gives a more accurate crisis date. A sudden crash
+  needs the default of 0: in simulated series of 200 observations
+  `psy_ds(n)` dates 5% of such crashes, against 88%.
 - The replication loops of
   [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
   [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md),

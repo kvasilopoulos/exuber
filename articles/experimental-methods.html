@@ -204,17 +204,19 @@ none.</p>
 <p>Both methods are worth using. <code><a href="../reference/radf_recovery.html">radf_recovery()</a></code> dates only
 a series whose reversed GSADF test rejects, so its false-detection rate
 is at the nominal level, and with <code>min_duration = psy_ds(n)</code>
-its crisis origination date is close to unbiased in our checks. The
-thresholds of <code>datestamp(option = "svadf")</code> rest on theory
-that has not been peer reviewed, and it dates some random walks by
-chance, so it should not be the only basis for a claim about false-alarm
-rates or exact calibration. When that matters, prefer
-<code><a href="../reference/radf.html">radf()</a></code> and <code><a href="../reference/datestamp.html">datestamp()</a></code>, or one of the
-peer-reviewed alternatives in <code><a href="../articles/alternative-tests.html">vignette("alternative-tests")</a></code>
-and <code><a href="../articles/dating-methods.html">vignette("dating-methods")</a></code>. Treat these two methods as
-a second opinion until their caveats are resolved. The caveats are
-listed in the replication notes for dating and
-volatility-robustness.</p>
+its crisis origination date is close to unbiased in our checks when the
+collapse lasts several periods. Keep the default
+<code>min_duration = 0</code> for a sudden crash, which a minimum
+duration would skip. The thresholds of
+<code>datestamp(option = "svadf")</code> rest on theory that has not
+been peer reviewed, and it dates some random walks by chance, so it
+should not be the only basis for a claim about false-alarm rates or
+exact calibration. When that matters, prefer <code><a href="../reference/radf.html">radf()</a></code> and
+<code><a href="../reference/datestamp.html">datestamp()</a></code>, or one of the peer-reviewed alternatives in
+<code><a href="../articles/alternative-tests.html">vignette("alternative-tests")</a></code> and
+<code><a href="../articles/dating-methods.html">vignette("dating-methods")</a></code>. Treat these two methods as a
+second opinion until their caveats are resolved. The caveats are listed
+in the replication notes for dating and volatility-robustness.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
