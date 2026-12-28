@@ -74,8 +74,12 @@ lag_select_table <- function(data, max_lag) {
   aic <- bic <- vector("numeric", max_lag + 1)
   for (i in 1:nc) {
     for (l in 0:max_lag) {
-      yxmat <- unroot_adf(x, lag = l)
-      reg <- lm(dy ~ ., data = as.data.frame(yxmat[, -2]))
+      # Fit every lag on the same rows, the last n - 1 - max_lag, so that the
+      # criteria compare like with like. With a sample that shrinks as the lag
+      # grows, the choice would depend on the units of the series.
+      yxmat <- unroot_adf(x[, i], lag = l)
+      yxmat <- yxmat[(max_lag - l + 1):nrow(yxmat), -2, drop = FALSE]
+      reg <- lm(dy ~ ., data = as.data.frame(yxmat))
       aic[l + 1] <- AIC(reg)
       bic[l + 1] <- BIC(reg)
     }

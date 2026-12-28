@@ -85,6 +85,9 @@ test_that("radf_wb_ps_cv runs with aic/bic when the selected lag is below adflag
   set.seed(1)
   y <- cumsum(rnorm(100))
   expect_equal(lag_select(y, "bic", 4), 0)
+  # every lag is fitted on the same rows, so the units of y do not matter
+  expect_equal(lag_select(y * 1000, "bic", 8), lag_select(y, "bic", 8))
+  expect_equal(lag_select(y / 1000, "aic", 8), lag_select(y, "aic", 8))
   wb <- radf_wb_ps_cv(y, nboot = 10, adflag = 4, type = "bic", seed = 1)
   expect_s3_class(wb, "wb_cv")
   expect_equal(attr(wb, "lag"), 4)
