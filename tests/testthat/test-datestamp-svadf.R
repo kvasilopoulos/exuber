@@ -72,6 +72,15 @@ test_that("datestamp(option = 'svadf') runs end to end and returns a
   }
 })
 
+test_that("datestamp(option = 'svadf') has a minimum duration of log(n) by default", {
+  r <- radf(sim_data)
+  dated <- function(...) suppressMessages(datestamp(r, option = "svadf", ...))
+  expect_equal(attr(dated(), "min_duration"), psy_ds(100))
+  expect_identical(dated(), dated(min_duration = psy_ds(100)))
+  # an explicit value is kept
+  expect_equal(attr(dated(min_duration = 0), "min_duration"), 0)
+})
+
 test_that("datestamp(option = 'svadf') never dates a collapse before the
   origination date", {
   skip_on_cran()

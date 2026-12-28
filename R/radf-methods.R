@@ -260,8 +260,10 @@ print.dg_radf <- function(x, ...) {
 #'
 #' @inheritParams diagnostics
 #' @param min_duration The minimum duration of an explosive period for it to be
-#' reported (default = 0). With \code{option = "svadf"} it applies both to the run
-#' above the origination threshold and to the run below the collapse threshold.
+#' reported. The default is 0, and \code{log(n)} (\code{\link{psy_ds}}) with
+#' \code{option = "svadf"} or \code{settings = "paper"}. With
+#' \code{option = "svadf"} it applies both to the run above the origination
+#' threshold and to the run below the collapse threshold.
 #' @param nonrejected logical. Whether to return a table for every series, also
 #' for those that do not reject the null hypothesis. A series that does not
 #' reject has no episodes, so its table is empty: without evidence of explosive
@@ -350,15 +352,14 @@ print.dg_radf <- function(x, ...) {
 #' \code{log(n)} periods before the search for a collapse are those of the paper.
 #'
 #' The rule does not control the share of series that get an episode by chance.
-#' With the default \code{min_duration = 0}, 38% of random walks of 100 observations
-#' and 46% of 300 observations get one. With \code{min_duration = psy_ds(n)} the
-#' shares are 12% and 22%, so we suggest that you set it.
+#' With the default minimum duration of \code{log(n)} periods, 12% of random walks of
+#' 100 observations and 22% of 300 observations get one. With
+#' \code{min_duration = 0} the shares are 38% and 46%.
 #'
 #' With daily data the paper dates an origination only when the statistic stays above
 #' its threshold for at least two calendar months, and a collapse only when it stays
-#' below its threshold for one month. The default \code{min_duration = 0} imposes
-#' neither rule, and any other value applies one length to both, so the two rules
-#' together are not available.
+#' below its threshold for one month. \code{min_duration} applies one length to
+#' both, so the two rules together are not available.
 #'
 #' @references Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for
 #' Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the
@@ -409,7 +410,7 @@ datestamp.radf_obj <- function(
 ) {
   option <- match.arg(option)
   gate <- match.arg(settings) == "recommended"
-  if (!gate && option != "svadf" && missing(min_duration)) {
+  if (missing(min_duration) && (!gate || option == "svadf")) {
     min_duration <- psy_ds(get_n(object))
   }
   assert_positive_int(min_duration, strictly = FALSE)

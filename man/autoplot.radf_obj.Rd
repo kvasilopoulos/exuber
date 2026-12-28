@@ -52,8 +52,10 @@ shade_exceedance(
 \code{"svadf"}, because that option has no critical-value band to shade.}
 
 \item{min_duration}{The minimum duration of an explosive period for it to be
-reported (default = 0). With \code{option = "svadf"} it applies both to the run
-above the origination threshold and to the run below the collapse threshold.}
+reported. The default is 0, and \code{log(n)} (\code{\link{psy_ds}}) with
+\code{option = "svadf"} or \code{settings = "paper"}. With
+\code{option = "svadf"} it applies both to the run above the origination
+threshold and to the run below the collapse threshold.}
 
 \item{select_series}{A vector of column names or numbers that specifies the series to plot.
 The order of the series does not change the order used in the plot.}
