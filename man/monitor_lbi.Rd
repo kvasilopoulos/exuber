@@ -5,7 +5,7 @@
 \title{Sequential LBI Monitoring for an Unknown Bubble Start Date (Breitung &
 Diegel 2025)}
 \usage{
-monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)
+monitor_lbi(data, r_star = 0.5, c_bar = 2, sig_lvl = 95)
 }
 \arguments{
 \item{data}{A univariate or multivariate numeric time series object, a numeric
@@ -24,11 +24,10 @@ sample (default \code{0.5}), or an integer number of observations if
 
 \item{c_bar}{Exponential up-weighting parameter for later monitoring
 observations, which are more likely to be bubble-like (their eq. 12), \code{>= 0}.
-The default \code{0} is the flat-weight "mCUSUM" variant, which is appropriate
-when a bubble is equally likely to start at any point in the monitoring window.
-For a moderate gain in power when a bubble that starts partway through the
-window is more plausible, the paper suggests \code{2}. The critical values
-(\code{sig_lvl}) are the same for every \code{c_bar}.}
+The default \code{2} is the value that the authors suggest. It gives more power
+against a bubble that starts partway through the monitoring window. \code{0} is
+the flat-weight "mCUSUM" variant, which weights every monitoring date equally.
+The critical values (\code{sig_lvl}) are the same for every \code{c_bar}.}
 
 \item{sig_lvl}{Significance level on the 0 to 100 scale used throughout the
 package, one of \code{90}, \code{95}, \code{97.5}, \code{99} or \code{99.5}.
@@ -83,8 +82,8 @@ res <- monitor_lbi(y, r_star = 100)
 print(res) # alarm should fire soon after t = 150
 autoplot(res)
 
-# wCUSUM: exponentially up-weight later monitoring observations
-autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
+# mCUSUM: the same weight for every monitoring date
+autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
 }
 
 }

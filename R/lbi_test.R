@@ -164,10 +164,9 @@ print.lbi_test_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ..
 # gives ONE set of critical values covering both, because (their own
 # argument, eq. above Table 1) sup_r{W*(eta(r))} =_d sup_r{W(r)} -- the
 # running max of the time-changed process has the same distribution
-# regardless of c_bar. Table 1's own suggestion is c_bar ~ 2 for a
-# moderate power boost when a bubble partway through the monitoring
-# window is plausible; c_bar = 0 (flat/mCUSUM) is the conservative
-# default matching a bubble equally likely at any point.
+# regardless of c_bar. The authors suggest c_bar ~ 2,
+# which is the default here; c_bar = 0 (flat/mCUSUM) weights every
+# monitoring date equally.
 #
 # sigma_tilde^2 is estimated from the TRAINING window only (their Section
 # 4.2's own text: "training set ... is used for estimating nuisance
@@ -237,11 +236,10 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' @inheritParams monitor_cusum
 #' @param c_bar Exponential up-weighting parameter for later monitoring
 #' observations, which are more likely to be bubble-like (their eq. 12), \code{>= 0}.
-#' The default \code{0} is the flat-weight "mCUSUM" variant, which is appropriate
-#' when a bubble is equally likely to start at any point in the monitoring window.
-#' For a moderate gain in power when a bubble that starts partway through the
-#' window is more plausible, the paper suggests \code{2}. The critical values
-#' (\code{sig_lvl}) are the same for every \code{c_bar}.
+#' The default \code{2} is the value that the authors suggest. It gives more power
+#' against a bubble that starts partway through the monitoring window. \code{0} is
+#' the flat-weight "mCUSUM" variant, which weights every monitoring date equally.
+#' The critical values (\code{sig_lvl}) are the same for every \code{c_bar}.
 #' @param sig_lvl Significance level on the 0 to 100 scale used throughout the
 #' package, one of \code{90}, \code{95}, \code{97.5}, \code{99} or \code{99.5}.
 #' Table 1 of Breitung & Diegel tabulates only these.
@@ -278,13 +276,13 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' print(res) # alarm should fire soon after t = 150
 #' autoplot(res)
 #'
-#' # wCUSUM: exponentially up-weight later monitoring observations
-#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
+#' # mCUSUM: the same weight for every monitoring date
+#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
 #' }
 #'
 #' @family monitoring
 #' @export
-monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
+monitor_lbi <- function(data, r_star = 0.5, c_bar = 2, sig_lvl = 95) {
   stopifnot(c_bar >= 0)
   b_alpha <- bd_cusum_q(sig_lvl)
   x <- parse_data(data)
