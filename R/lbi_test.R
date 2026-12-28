@@ -214,59 +214,82 @@ bd_cusum_weights <- function(T_m, c_bar) {
   sqrt(2 * c_bar / T_m) / sqrt(exp(2 * c_bar) - 1) * exp(c_bar * r)
 }
 
+# Critical values gamma of the rule for real-time monitoring in Section 4.2: an
+# alarm when the detector exceeds gamma * w_r, with the weights of c_bar = 2.1.
+# The authors publish 1.25 for the 5% level only. The others are simulated in
+# docs/replication/monitoring/lbi_weighted_boundary_critical_values.py (100,000
+# paths of 5000 periods), which gives 1.242 at the 5% level.
+bd_weighted_c <- 2.1
+bd_weighted_table <- data.frame(
+  sig_lvl = c(90, 95, 97.5, 99, 99.5),
+  gamma = c(1.10, 1.25, 1.37, 1.52, 1.63)
+)
+
 #' Sequential LBI Monitoring for an Unknown Bubble Start Date (Breitung &
 #' Diegel 2025)
 #'
-#' \code{monitor_lbi} implements the sequential, constant-boundary extension of the
+#' \code{monitor_lbi} implements the sequential extension of the
 #' locally best invariant statistic of \code{\link{lbi_test}}. It monitors a series
 #' in real time when the start date of the bubble is unknown. After a training
 #' window \code{[1, T*]} that is assumed free of exuberance, it compares the
-#' (optionally exponentially weighted) partial sum of the post-training first
-#' differences with a constant boundary and flags the first monitoring date at
+#' exponentially weighted partial sum of the post-training first differences with a
+#' boundary and flags the first monitoring date at
 #' which the boundary is breached.
 #'
 #' Their eq. 15 shows that this partial sum, normalized by the fixed length of the
 #' monitoring horizon, converges to a standard Brownian motion on \code{[0, 1]}
 #' under the null. The normalization is not \code{sqrt(t)}, which differs from the
-#' Chu-Stinchcombe-White-style boundary of \code{\link{monitor_cusum}}. A single
-#' constant boundary therefore controls size uniformly across the whole monitoring
-#' window. In the retrospective comparison of the paper this constant-boundary
+#' Chu-Stinchcombe-White-style boundary of \code{\link{monitor_cusum}}. One critical
+#' value therefore controls the probability of a false alarm over the whole
+#' monitoring window.
+#'
+#' With \code{boundary = "weighted"}, the default, the boundary is proportional to the
+#' weights, so it is low at the start of the monitoring period and rises with them.
+#' With \code{boundary = "constant"} it is one number. In the retrospective comparison of the paper this constant-boundary
 #' detector ("mCUSUM" at \code{c_bar = 0}, "wCUSUM" at \code{c_bar > 0}) is more
 #' powerful than the classical CUSUM test with a time-varying boundary.
 #'
-#' @note The critical value is the published constant boundary in Table 1 of
-#' Breitung & Diegel (2025), so it is a table lookup and needs no simulation.
+#' @note The critical values are a table lookup and need no simulation when you call
+#' the function. Those of the constant boundary are in Table 1 of Breitung & Diegel
+#' (2025). For the weighted boundary they publish the value of the 5% level, 1.25.
+#' We simulated the values of the other levels: 1.10, 1.37, 1.52 and 1.63 for
+#' \code{sig_lvl} 90, 97.5, 99 and 99.5.
 #'
 #' @inheritParams monitor_cusum
 #' @param c_bar Exponential up-weighting parameter for later monitoring
 #' observations, which are more likely to be bubble-like (their eq. 12), \code{>= 0}.
-#' The default \code{0} is the flat-weight "mCUSUM" variant, which weights every
-#' monitoring date equally. \code{2} is the value that the authors suggest for a
-#' retrospective test. In monitoring it finds more bubbles by the end of the sample
-#' and raises the alarm much later. See the section on the settings of the authors.
-#' The critical values (\code{sig_lvl}) are the same for every \code{c_bar}.
+#' The default \code{2.1} is the value of the authors for real-time monitoring, and
+#' the weighted boundary has critical values for this value only. \code{0} is the
+#' flat-weight "mCUSUM" variant, which weights every monitoring date equally. Its
+#' weighted boundary is constant, so both choices of \code{boundary} then give the
+#' same result. Any other value needs \code{boundary = "constant"}, whose critical
+#' values are the same for every \code{c_bar}.
 #' @param sig_lvl Significance level on the 0 to 100 scale used throughout the
 #' package, one of \code{90}, \code{95}, \code{97.5}, \code{99} or \code{99.5}.
 #' Table 1 of Breitung & Diegel tabulates only these.
+#' @param boundary \code{"weighted"} (default) for a boundary proportional to the
+#' weights, or \code{"constant"} for a flat one.
 #'
 #' @return An object of class \code{monitor_lbi_obj}: a list with the statistic path
-#' in the monitoring region (\code{stat}), the constant \code{boundary}, the length
-#' of the training window \code{T_star}, and \code{alarm} and \code{alarm_date} (the
+#' in the monitoring region (\code{stat}), the \code{boundary} (one value for each
+#' monitoring date, or a single number if it is constant), the length of the
+#' training window \code{T_star}, and \code{alarm} and \code{alarm_date} (the
 #' first breach, \code{NA} if there is none).
 #'
 #' @section Settings of the authors:
 #' Breitung & Diegel (2025) use two detectors for real-time monitoring (their Section
-#' 4.2). The first has flat weights and the constant boundary, 1.95 at the 5\% level.
-#' This is the default. The second has the weights of \code{c_bar = 2.1} and a boundary
-#' that is proportional to the weights, with a critical value of 1.25. It is not
-#' available.
+#' 4.2). One has the weights of \code{c_bar = 2.1} and a boundary that is proportional
+#' to the weights, with a critical value of 1.25 at the 5% level. This is the default.
+#' The other has flat weights and the constant boundary, 1.95 at the 5% level, which is
+#' \code{c_bar = 0}.
 #'
-#' \code{c_bar = 2} with the constant boundary is the detector that they recommend
-#' for a retrospective test. Its small early weights delay the alarm in monitoring.
-#' With 200 observations, a training window of 100 and a root of 1.03 from
-#' observation 130, 44\% of 5000 series have an alarm by the end of the sample,
-#' against 41\% for the default. In the first 20 periods of the bubble the shares are
-#' 0.8\% and 8.7\%.
+#' \code{c_bar = 2} with \code{boundary = "constant"} is the detector that they
+#' recommend for a retrospective test. Its small early weights delay the alarm in
+#' monitoring. We compared the three on 5000 series of 200 observations with a training
+#' window of 100 and a root of 1.03 from observation 130. By the end of the sample 42%
+#' have an alarm with the default, 41% with flat weights and 44% with the
+#' retrospective detector. In the first 20 periods of the bubble the shares are 13.1%,
+#' 8.7% and 0.8%.
 #'
 #' The variance comes from the training window, as in the paper. The detector is
 #' therefore not robust to a change in volatility after the training window.
@@ -298,21 +321,40 @@ bd_cusum_weights <- function(T_m, c_bar) {
 #' print(res) # alarm should fire soon after t = 150
 #' autoplot(res)
 #'
-#' # Exponentially up-weight later monitoring observations
-#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
+#' # Flat weights and a constant boundary
+#' autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
 #' }
 #'
 #' @family monitoring
 #' @export
-monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
+monitor_lbi <- function(
+  data,
+  r_star = 0.5,
+  c_bar = 2.1,
+  sig_lvl = 95,
+  boundary = c("weighted", "constant")
+) {
   stopifnot(c_bar >= 0)
-  b_alpha <- bd_cusum_q(sig_lvl)
+  # flat weights make the weighted boundary constant
+  weighted <- match.arg(boundary) == "weighted" && c_bar > 0
+  if (weighted && c_bar != bd_weighted_c) {
+    stop_glue(
+      "the weighted boundary has critical values for 'c_bar' = {bd_weighted_c} only; ",
+      "use boundary = \"constant\" for another 'c_bar'."
+    )
+  }
+  b_alpha <- bd_cusum_q(sig_lvl) # also checks sig_lvl
+  if (weighted) {
+    b_alpha <- bd_weighted_table$gamma[bd_weighted_table$sig_lvl == sig_lvl]
+  }
   x <- parse_data(data)
   n <- nrow(x)
 
   T_star <- training_window(r_star, n)
   T_m <- n - T_star
   w <- bd_cusum_weights(T_m, c_bar)
+  # sqrt(T_m) turns the discrete weights into the paper's w_r
+  bound <- if (weighted) b_alpha * w * sqrt(T_m) else b_alpha
 
   snames <- colnames(x)
   idx <- index(x)
@@ -328,7 +370,7 @@ monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
     dy_mon <- dy[T_star:(n - 1L)]
     phi <- cumsum(w * dy_mon) / sqrt(sigma2_tilde)
     stat_path[, j] <- phi
-    breach <- which(phi > b_alpha)
+    breach <- which(phi > bound)
     if (length(breach) > 0L) alarm[j] <- T_star + breach[1L]
   }
 
@@ -342,7 +384,7 @@ monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
 
   list(
     stat = stat_path,
-    boundary = b_alpha,
+    boundary = bound,
     T_star = T_star,
     alarm = alarm,
     alarm_date = alarm_date
@@ -352,7 +394,8 @@ monitor_lbi <- function(data, r_star = 0.5, c_bar = 0, sig_lvl = 95) {
       series_names = snames,
       n = n,
       c_bar = c_bar,
-      sig_lvl = sig_lvl
+      sig_lvl = sig_lvl,
+      b_alpha = b_alpha
     ) %>%
     add_class("monitor_lbi_obj")
 }
@@ -376,10 +419,12 @@ autoplot.monitor_lbi_obj <- function(object, ...) {
 
 #' @export
 print.monitor_lbi_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
+  shape <- if (length(x$boundary) > 1L) "weighted" else "constant"
   cat_line()
   cat_rule(
     left = glue(
-      "monitor_lbi (T* = {x$T_star} / {attr(x, 'n')}, c_bar = {attr(x, 'c_bar')}, b_alpha = {x$boundary})"
+      "monitor_lbi (T* = {x$T_star} / {attr(x, 'n')}, c_bar = {attr(x, 'c_bar')}, ",
+      "{shape} boundary, b_alpha = {attr(x, 'b_alpha')})"
     )
   )
   cat_line()

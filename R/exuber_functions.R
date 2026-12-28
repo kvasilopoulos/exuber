@@ -45,7 +45,7 @@ exuber_registry <- function() {
     "dating_knp"       , "dating"      , "Bias-corrected SSR dating, one or several bubbles via dynamic programming (Kejriwal, Nguyen & Perron 2025)."                                                          ,
     "dating_pdc"       , "dating"      , "Sequential sample-splitting regime dating."                                                                                                                           ,
     "monitor_cusum"    , "monitor"     , "CUSUM/CUSUMV real-time monitoring, closed-form boundary, no bootstrap."                                                                                               ,
-    "monitor_lbi"      , "monitor"     , "Sequential extension of lbi_test(), constant-boundary mCUSUM/wCUSUM."                                                                                                 ,
+    "monitor_lbi"      , "monitor"     , "Sequential extension of lbi_test(), weighted or constant boundary."                                                                                                   ,
     "monitor_quantile" , "monitor"     , "QPWY/QPSY recursive quantile-regression monitoring."                                                                                                                  ,
     "rootstamp"        , "root"        , "Confidence interval + doubling time on the magnitude of the explosive root; default method fits a single sub-sample, radf_obj method runs every datestamp() episode." ,
     "contagion_reg"    , "regression"  , "Bubble contagion regression (Greenaway-McGrevy & Phillips 2016); point estimation, no test."

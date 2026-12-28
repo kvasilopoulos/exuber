@@ -90,12 +90,31 @@ test_that("monitor_lbi runs end to end and returns a well-formed
   set.seed(1)
   y <- cumsum(rnorm(200))
   out <- monitor_lbi(y, r_star = 100, c_bar = 0, sig_lvl = 95)
+  # flat weights make the weighted boundary constant
+  expect_equal(out, monitor_lbi(y, r_star = 100, c_bar = 0, boundary = "constant"))
 
   expect_s3_class(out, "monitor_lbi_obj")
   expect_equal(out$boundary, 1.95)
   expect_equal(out$T_star, 100)
   expect_true(is.na(out$alarm[["series1"]]) || out$alarm[["series1"]] > 100)
   expect_output(print(out), "monitor_lbi")
+})
+
+test_that("the default is the authors' monitoring rule: weights with c = 2.1 and
+  a boundary 1.25 times the weights", {
+  set.seed(1)
+  y <- cumsum(rnorm(200))
+  out <- monitor_lbi(y, r_star = 100)
+  w <- sqrt(2 * 2.1) / sqrt(exp(2 * 2.1) - 1) * exp(2.1 * (1:100) / 100)
+  expect_equal(out$boundary, 1.25 * w)
+  expect_equal(
+    unname(out$stat[, 1]),
+    cumsum(w * diff(y)[100:199]) / sqrt(100 * mean(diff(y)[1:99]^2))
+  )
+  expect_output(print(out), "weighted boundary, b_alpha = 1.25")
+  expect_s3_class(ggplot2::ggplot_build(autoplot(out)), "ggplot_built")
+  expect_error(monitor_lbi(y, r_star = 100, c_bar = 2), "boundary = \"constant\"")
+  expect_error(monitor_lbi(y, r_star = 100, sig_lvl = 80), "must be one of")
 })
 
 test_that("monitor_lbi errors on an untabulated level and on too-short
@@ -114,19 +133,22 @@ test_that("monitor_lbi's mCUSUM/wCUSUM false-alarm rate under H0 is
   nrep <- 300
   n <- 200
   T_star <- 100
-  fires <- function(c_bar) {
+  fires <- function(c_bar, boundary = "constant") {
     mean(vapply(
       seq_len(nrep),
       function(i) {
         set.seed(1000 + i)
         y <- cumsum(rnorm(n))
-        !is.na(monitor_lbi(y, r_star = T_star, c_bar = c_bar, sig_lvl = 95)$alarm[["series1"]])
+        !is.na(monitor_lbi(y, r_star = T_star, c_bar = c_bar, boundary = boundary)$alarm[[
+          "series1"
+        ]])
       },
       logical(1)
     ))
   }
   expect_lt(fires(0), 0.10)
   expect_lt(fires(2), 0.10)
+  expect_lt(fires(2.1, "weighted"), 0.10)
 })
 
 test_that("monitor_lbi detects a genuine post-training bubble with
@@ -149,7 +171,9 @@ test_that("monitor_lbi detects a genuine post-training bubble with
     y <- make_bubble_series(n, T_star, bstart = 165)
     c(
       mcusum = !is.na(monitor_lbi(y, r_star = T_star, c_bar = 0)$alarm[["series1"]]),
-      wcusum = !is.na(monitor_lbi(y, r_star = T_star, c_bar = 2)$alarm[["series1"]]),
+      wcusum = !is.na(monitor_lbi(y, r_star = T_star, c_bar = 2, boundary = "constant")$alarm[[
+        "series1"
+      ]]),
       cusum_std = !is.na(monitor_cusum(y, r_star = T_star / n, b_alpha = 4.6)$alarm[["series1"]])
     )
   }

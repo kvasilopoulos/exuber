@@ -26,7 +26,7 @@ library(exuber)
 |---|---|---|---|
 | `monitor()` | `radf()`'s own `badf`/`bsadf` recursion | `"bootstrap"` (Phillips & Shi 2020 wild-bootstrap quantile), `"kurozumi"` (closed-form, Kurozumi 2020), or `"fluc"` (closed-form, Homm & Breitung 2012) | `radf()` and `datestamp()`. It is not a `_test()` function, but it uses the same recursive ADF core |
 | `monitor_cusum()` | A CUSUM of the training-window-standardized series | Homm & Breitung (2012)'s asymptotic (or finite-sample) constant | None. The CUSUM boundary of Homm & Breitung is a training and monitoring construction by design and has no full-sample form |
-| `monitor_lbi()` | Breitung & Diegel (2025)'s locally-best-invariant CUSUM (`mCUSUM`/`wCUSUM`, via `c_bar`) | Their Table 1 constant | `lbi_test()`, the static version of the same statistic |
+| `monitor_lbi()` | Breitung & Diegel (2025)'s locally-best-invariant CUSUM (`wCUSUM`, or `mCUSUM` with `c_bar = 0`) | Proportional to the weights, or their Table 1 constant | `lbi_test()`, the static version of the same statistic |
 | `monitor_quantile()` | A recursive quantile regression at `tau` | A first-crossing boundary (Wu, Shi & Wu 2025), from the simulated limit or, with `boundary = "bootstrap"`, from their bootstrap | `quantile_test()`, the static version of the same statistic |
 
 `monitor()` reuses `badf` and `bsadf` directly, which is the same recursive ADF core as in the `radf_*()` family. It is named after what it does and not after that internal detail (see `vignette("naming-and-analysis")` for the reasoning). Two of its three siblings, `monitor_lbi()` and `monitor_quantile()`, are the sequential extension of an existing static test with the same name minus the `monitor_` prefix. `monitor_cusum()` has no such counterpart, because its source paper (Homm & Breitung 2012) proposed the CUSUM only as a monitoring detector.
@@ -69,11 +69,11 @@ autoplot(lbi_test(y))
 autoplot(quantile_test(y, tau = 0.5, seed = 1))
 ```
 
-Every monitor alarms within about 15 observations of the true bubble start (150), and none alarms before it. The timing of the alarm differs by design. The ADF-family statistics in `monitor()` tend to detect bubbles in the middle of the sample fastest, as the literature finds (for example Kurozumi 2020, 2021). The CUSUM-type detectors (`monitor_cusum()` and `monitor_lbi()`) are typically slower, but they are computationally simpler and need no bootstrap.
+Every monitor alarms within about 15 observations of the true bubble start (150), and none alarms before it. The timing of the alarm differs by design. The ADF-family statistics in `monitor()` tend to detect bubbles in the middle of the sample fastest, as the literature finds (for example Kurozumi 2020, 2021). The CUSUM-type detectors (`monitor_cusum()` and `monitor_lbi()`) are computationally simpler and need no bootstrap. `monitor_lbi()` raises the first alarm here, because its weighted boundary is low early in the monitoring period.
 
 ## Which to reach for
 
 - If you want the fastest detection and can afford a wild bootstrap on each call, use `monitor(boundary = "bootstrap")`, which is the default.
 - If you want the same statistic without a bootstrap, using a published constant instead, use `monitor(boundary = "kurozumi")` or `monitor(boundary = "fluc")`.
-- If you want a simpler CUSUM-based alternative with its own closed-form boundary, use `monitor_cusum()`. For the locally best invariant version of Breitung & Diegel, use `monitor_lbi()`, where `c_bar > 0` gives up a little size in exchange for power against slowly building bubbles.
+- If you want a simpler CUSUM-based alternative with its own closed-form boundary, use `monitor_cusum()`. For the locally best invariant version of Breitung & Diegel, use `monitor_lbi()`. Its default is their rule for real-time monitoring.
 - If you want to monitor a specific quantile of the distribution instead of the mean, use `monitor_quantile()`.
