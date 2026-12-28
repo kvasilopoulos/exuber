@@ -13,7 +13,8 @@ radf_sb_cv(
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
   seed = NULL,
-  settings = c("recommended", "paper")
+  extra_lag = 1L,
+  center = TRUE
 )
 
 radf_sb_distr(
@@ -24,7 +25,8 @@ radf_sb_distr(
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
   seed = NULL,
-  settings = c("recommended", "paper")
+  extra_lag = 1L,
+  center = TRUE
 )
 }
 \arguments{
@@ -64,9 +66,12 @@ the rng unchanged and returns .Random.seed as the "seed" attribute. Results are
 reproducible across the parallel and the non-parallel option when you use the
 same seed.}
 
-\item{settings}{\code{"recommended"} (default) or \code{"paper"}, the bootstrap
-exactly as in Appendix B of Pavlidis et al. (2016). See the section on
-differences from the paper.}
+\item{extra_lag}{Number of lagged differences that the bootstrap series have in
+addition to \code{lag} (default = 1). Pavlidis et al. (2016) use 0.}
+
+\item{center}{logical. Whether to subtract the mean of each resample of
+residuals (default \code{TRUE}). Pavlidis et al. (2016) do not. See the section
+on differences from the paper.}
 }
 \value{
 For \code{radf_sb_cv}, a list with the critical values for the panel
@@ -81,7 +86,8 @@ test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 \section{Differences from the paper}{
 
 The default departs from Appendix B of Pavlidis et al. (2016) in two places. A
-note says so the first time you call the function in an R session.
+note says so the first time you call the function in an R session. Use
+\code{extra_lag = 0, center = FALSE} for the bootstrap of the paper.
 \itemize{
 \item Each resample of residuals is centered. Without centering, every
 bootstrap path gets a random drift on top of the estimated one, the critical
@@ -104,13 +110,13 @@ against 81.5\% with \code{lag = 0}, and 50.0\% against 45.2\% with
 
 Pavlidis et al. (2016) use a minimum window of 36 observations and report
 results for 4 lags. Their number of bootstrap draws is not stated. The call is
-\code{radf_sb_cv(data, minw = 36, lag = 4, settings = "paper")}, used with
-\code{radf(data, minw = 36, lag = 4)}.
+\code{radf_sb_cv(data, minw = 36, lag = 4, extra_lag = 0, center = FALSE)},
+used with \code{radf(data, minw = 36, lag = 4)}.
 Pedersen & Schütte (2020) study single series. They use the default minimum
 window of exuber, choose the lag by BIC with a maximum of \code{floor(8 * (n /
 100)^0.25)}, and draw 899 bootstrap samples. The closest call is
 \code{radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
-899, settings = "paper")}. Their bootstrap series have no intercept and their
+899, extra_lag = 0, center = FALSE)}. Their bootstrap series have no intercept and their
 residuals come from a regression that includes the lagged level. These two
 choices are not available.
 }

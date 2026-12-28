@@ -261,14 +261,15 @@ print.dg_radf <- function(x, ...) {
 #' @inheritParams diagnostics
 #' @param min_duration The minimum duration of an explosive period for it to be
 #' reported. The default is 0, and \code{log(n)} (\code{\link{psy_ds}}) with
-#' \code{option = "svadf"} or \code{settings = "paper"}. With
+#' \code{option = "svadf"}. With
 #' \code{option = "svadf"} it applies both to the run above the origination
 #' threshold and to the run below the collapse threshold.
 #' @param nonrejected logical. Whether to return a table for every series, also
 #' for those that do not reject the null hypothesis. A series that does not
 #' reject has no episodes, so its table is empty: without evidence of explosive
 #' behaviour over the whole sample, the crossings of the date-by-date critical
-#' value are taken as chance. It is ignored when \code{option = "svadf"}.
+#' value are taken as chance, unless \code{require_rejection = FALSE}. It is
+#' ignored when \code{option = "svadf"}.
 #' @param sig_lvl Significance level, one of 90, 95 or 99. It is ignored when
 #' \code{option = "svadf"}.
 #' @param option One of \code{"gsadf"} or \code{"sadf"}, which date episodes
@@ -280,12 +281,11 @@ print.dg_radf <- function(x, ...) {
 #' \code{log(tau)/2} for collapse, so it needs no \code{cv}. It computes the
 #' statistic from the data in \code{object}, without lags, and takes only the
 #' first window from it. See Caveats.
-#' @param settings \code{"recommended"} (default) dates a series only when its
-#' overall statistic rejects the null hypothesis. \code{"paper"} dates every run
-#' above the critical values, as Phillips, Shi & Yu (2015) do, and sets
-#' \code{min_duration} to their \code{log(n)} (\code{\link{psy_ds}}) unless you
-#' give it. It is ignored when \code{option = "svadf"}. See the section on
-#' differences from the paper.
+#' @param require_rejection logical. Whether to date a series only when its overall
+#' statistic (GSADF or SADF) rejects the null hypothesis (default \code{TRUE}).
+#' With \code{FALSE} every run above the critical values is dated, as Phillips,
+#' Shi & Yu (2015) do together with a minimum duration. It is ignored when
+#' \code{option = "svadf"}. See the section on differences from the paper.
 #' @param ... Further arguments passed to methods.
 #'
 #' @section Differences from the paper:
@@ -293,7 +293,8 @@ print.dg_radf <- function(x, ...) {
 #' critical value for at least \code{log(n)} periods. The default first asks that
 #' the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
 #' minimum duration. A note says so the first time you call the function in an R
-#' session. The date-by-date critical values hold the error rate at one date and
+#' session. Use \code{require_rejection = FALSE, min_duration = psy_ds(n)} for the
+#' rule of the paper. The date-by-date critical values hold the error rate at one date and
 #' not over the whole sample, so some protection is needed: with neither rule, 39%
 #' of random walks of 100 observations get at least one episode at the 5% level.
 #' The default brings this to 5.0% and the rule of the paper to 4.8%. The
@@ -370,7 +371,7 @@ print.dg_radf <- function(x, ...) {
 #' Finance, 10, 1-42. \doi{10.3934/fmf.2026005}
 #'
 #' @export
-datestamp <- function(object, cv = NULL, min_duration = 0L, ...) {
+datestamp <- function(object, cv = NULL, min_duration = NULL, ...) {
   UseMethod("datestamp")
 }
 
@@ -401,29 +402,28 @@ datestamp <- function(object, cv = NULL, min_duration = 0L, ...) {
 datestamp.radf_obj <- function(
   object,
   cv = NULL,
-  min_duration = 0L,
+  min_duration = NULL,
   sig_lvl = 95,
   option = c("gsadf", "sadf", "svadf"),
   nonrejected = FALSE,
-  settings = c("recommended", "paper"),
+  require_rejection = TRUE,
   ...
 ) {
   option <- match.arg(option)
-  gate <- match.arg(settings) == "recommended"
-  if (missing(min_duration) && (!gate || option == "svadf")) {
-    min_duration <- psy_ds(get_n(object))
-  }
+  stopifnot(isTRUE(require_rejection) || isFALSE(require_rejection))
+  min_duration <- min_duration %||% if (option == "svadf") psy_ds(get_n(object)) else 0L
   assert_positive_int(min_duration, strictly = FALSE)
 
   if (option == "svadf") {
     return(datestamp_svadf(object, min_duration))
   }
-  if (gate) {
+  if (require_rejection) {
     departure_note(
       "datestamp",
       "Phillips, Shi & Yu (2015)",
-      "It dates a series only if the overall test rejects, and sets no minimum duration.",
-      "In our simulations this has the same false-dating rate as their rule and finds more bubbles."
+      "It dates a series only if the overall test rejects, and by default sets no minimum duration.",
+      "In our simulations this has the same false-dating rate as their rule and finds more bubbles.",
+      "require_rejection = FALSE, min_duration = psy_ds(n)"
     )
   }
 
@@ -436,7 +436,7 @@ datestamp.radf_obj <- function(
   is_panel <- is_sb(cv)
 
   snames <- series_names(object)
-  pos <- if (isTRUE(nonrejected) || !gate) {
+  pos <- if (isTRUE(nonrejected) || !require_rejection) {
     if (is_panel) "panel" else snames
   } else {
     diagnostics_internal(object, cv, option = option, sig_lvl = sig_lvl)$positive # internal to make the check here
@@ -457,7 +457,7 @@ datestamp.radf_obj <- function(
     dg <- diagnostics(object, cv, option = option, sig_lvl = sig_lvl)$negative
     # a series that does not reject the null has no evidence of explosive
     # behaviour, so its crossings of the date-by-date critical value are not episodes
-    if (gate) ds_basic[pos %in% dg] <- list(integer(0))
+    if (require_rejection) ds_basic[pos %in% dg] <- list(integer(0))
   }
   # drop short runs before stamping, so the episode table and the dummy agree
   ds_basic <- map(ds_basic, drop_short_runs, min_duration)
@@ -488,7 +488,7 @@ datestamp.radf_obj <- function(
   names(res) <- pos[!min_reject]
   if (length(res) == 0) {
     warning_glue(
-      if (gate) {
+      if (require_rejection) {
         "Argument 'min_duration' excludes all explosive periods"
       } else {
         "No series is above its critical values for {min_duration} periods or more"

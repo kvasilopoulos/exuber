@@ -5,16 +5,16 @@
 \alias{datestamp.radf_obj}
 \title{Date-stamping periods of mildly explosive behavior}
 \usage{
-datestamp(object, cv = NULL, min_duration = 0L, ...)
+datestamp(object, cv = NULL, min_duration = NULL, ...)
 
 \method{datestamp}{radf_obj}(
   object,
   cv = NULL,
-  min_duration = 0L,
+  min_duration = NULL,
   sig_lvl = 95,
   option = c("gsadf", "sadf", "svadf"),
   nonrejected = FALSE,
-  settings = c("recommended", "paper"),
+  require_rejection = TRUE,
   ...
 )
 }
@@ -25,7 +25,7 @@ datestamp(object, cv = NULL, min_duration = 0L, ...)
 
 \item{min_duration}{The minimum duration of an explosive period for it to be
 reported. The default is 0, and \code{log(n)} (\code{\link{psy_ds}}) with
-\code{option = "svadf"} or \code{settings = "paper"}. With
+\code{option = "svadf"}. With
 \code{option = "svadf"} it applies both to the run above the origination
 threshold and to the run below the collapse threshold.}
 
@@ -48,14 +48,14 @@ first window from it. See Caveats.}
 for those that do not reject the null hypothesis. A series that does not
 reject has no episodes, so its table is empty: without evidence of explosive
 behaviour over the whole sample, the crossings of the date-by-date critical
-value are taken as chance. It is ignored when \code{option = "svadf"}.}
+value are taken as chance, unless \code{require_rejection = FALSE}. It is
+ignored when \code{option = "svadf"}.}
 
-\item{settings}{\code{"recommended"} (default) dates a series only when its
-overall statistic rejects the null hypothesis. \code{"paper"} dates every run
-above the critical values, as Phillips, Shi & Yu (2015) do, and sets
-\code{min_duration} to their \code{log(n)} (\code{\link{psy_ds}}) unless you
-give it. It is ignored when \code{option = "svadf"}. See the section on
-differences from the paper.}
+\item{require_rejection}{logical. Whether to date a series only when its overall
+statistic (GSADF or SADF) rejects the null hypothesis (default \code{TRUE}).
+With \code{FALSE} every run above the critical values is dated, as Phillips,
+Shi & Yu (2015) do together with a minimum duration. It is ignored when
+\code{option = "svadf"}. See the section on differences from the paper.}
 }
 \value{
 A list of class \code{ds_radf} with one table for each series that has
@@ -102,7 +102,8 @@ Phillips, Shi & Yu (2015) date every period in which the statistic is above its
 critical value for at least \code{log(n)} periods. The default first asks that
 the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
 minimum duration. A note says so the first time you call the function in an R
-session. The date-by-date critical values hold the error rate at one date and
+session. Use \code{require_rejection = FALSE, min_duration = psy_ds(n)} for the
+rule of the paper. The date-by-date critical values hold the error rate at one date and
 not over the whole sample, so some protection is needed: with neither rule, 39\%
 of random walks of 100 observations get at least one episode at the 5\% level.
 The default brings this to 5.0\% and the rule of the paper to 4.8\%. The

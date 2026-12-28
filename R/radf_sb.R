@@ -1,6 +1,6 @@
-# `sieve_extra` lags are added to `lag` in the sieve, and `center` subtracts
+# `extra_lag` lags are added to `lag` in the sieve, and `center` subtracts
 # the mean of each resample of residuals. Pavlidis et al. (2016, Appendix B)
-# is sieve_extra = 0, center = FALSE (settings = "paper"). Sizes and power:
+# is extra_lag = 0, center = FALSE. Sizes and power:
 # docs/replication/volatility-robustness/radf_sb_settings_validation.R.
 radf_sb_ <- function(
   data,
@@ -10,16 +10,18 @@ radf_sb_ <- function(
   type = "fixed",
   max_lag = 8L,
   seed = NULL,
-  settings = "recommended",
-  sieve_extra = if (settings == "paper") 0L else 1L,
-  center = settings != "paper"
+  extra_lag = 1L,
+  center = TRUE
 ) {
-  if (settings != "paper") {
+  assert_positive_int(extra_lag, strictly = FALSE)
+  stopifnot(isTRUE(center) || isFALSE(center))
+  if (extra_lag == 1 && center) {
     departure_note(
       "radf_sb_cv",
       "Pavlidis et al. (2016)",
       "It centers each resample of residuals and gives the bootstrap one lag more than the test.",
-      "In our simulations this brings the size close to the nominal level without loss of power."
+      "In our simulations this brings the size close to the nominal level without loss of power.",
+      "extra_lag = 0, center = FALSE"
     )
   }
   y <- parse_data(data)
@@ -47,7 +49,7 @@ radf_sb_ <- function(
     ))
   }
 
-  q <- lag + sieve_extra # order of the sieve
+  q <- lag + extra_lag # order of the sieve
   initmat <- matrix(0, nc, q)
   resmat <- matrix(0, nr - 1 - q, nc)
   coefmat <- matrix(0, nc, q + 1)
@@ -90,7 +92,7 @@ radf_sb_ <- function(
     add_attr(
       index = attr(y, "index"),
       series_names = snames,
-      method = if (settings == "paper") "Sieve Bootstrap (paper)" else "Sieve Bootstrap",
+      method = "Sieve Bootstrap",
       n = nr,
       minw = minw,
       lag = lag,
@@ -119,13 +121,16 @@ radf_sb_ <- function(
 #' @param max_lag Maximum lag order to search over when \code{type} is
 #' \code{"aic"} or \code{"bic"}. It is ignored when \code{type = "fixed"}.
 #'
-#' @param settings \code{"recommended"} (default) or \code{"paper"}, the bootstrap
-#' exactly as in Appendix B of Pavlidis et al. (2016). See the section on
-#' differences from the paper.
+#' @param extra_lag Number of lagged differences that the bootstrap series have in
+#' addition to \code{lag} (default = 1). Pavlidis et al. (2016) use 0.
+#' @param center logical. Whether to subtract the mean of each resample of
+#' residuals (default \code{TRUE}). Pavlidis et al. (2016) do not. See the section
+#' on differences from the paper.
 #'
 #' @section Differences from the paper:
 #' The default departs from Appendix B of Pavlidis et al. (2016) in two places. A
-#' note says so the first time you call the function in an R session.
+#' note says so the first time you call the function in an R session. Use
+#' \code{extra_lag = 0, center = FALSE} for the bootstrap of the paper.
 #' \itemize{
 #'  \item Each resample of residuals is centered. Without centering, every
 #'  bootstrap path gets a random drift on top of the estimated one, the critical
@@ -146,13 +151,13 @@ radf_sb_ <- function(
 #' @section Settings of the authors:
 #' Pavlidis et al. (2016) use a minimum window of 36 observations and report
 #' results for 4 lags. Their number of bootstrap draws is not stated. The call is
-#' \code{radf_sb_cv(data, minw = 36, lag = 4, settings = "paper")}, used with
-#' \code{radf(data, minw = 36, lag = 4)}.
+#' \code{radf_sb_cv(data, minw = 36, lag = 4, extra_lag = 0, center = FALSE)},
+#' used with \code{radf(data, minw = 36, lag = 4)}.
 #' Pedersen & Schütte (2020) study single series. They use the default minimum
 #' window of exuber, choose the lag by BIC with a maximum of \code{floor(8 * (n /
 #' 100)^0.25)}, and draw 899 bootstrap samples. The closest call is
 #' \code{radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
-#' 899, settings = "paper")}. Their bootstrap series have no intercept and their
+#' 899, extra_lag = 0, center = FALSE)}. Their bootstrap series have no intercept and their
 #' residuals come from a regression that includes the lagged level. These two
 #' choices are not available.
 #'
@@ -205,10 +210,10 @@ radf_sb_cv <- function(
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
   seed = NULL,
-  settings = c("recommended", "paper")
+  extra_lag = 1L,
+  center = TRUE
 ) {
   type <- match.arg(type)
-  settings <- match.arg(settings)
   results <- radf_sb_(
     data,
     minw,
@@ -217,7 +222,8 @@ radf_sb_cv <- function(
     type = type,
     max_lag = max_lag,
     seed = seed,
-    settings = settings
+    extra_lag = extra_lag,
+    center = center
   )
 
   pcnt <- c(0.9, 0.95, 0.99)
@@ -241,10 +247,10 @@ radf_sb_distr <- function(
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
   seed = NULL,
-  settings = c("recommended", "paper")
+  extra_lag = 1L,
+  center = TRUE
 ) {
   type <- match.arg(type)
-  settings <- match.arg(settings)
   results <- radf_sb_(
     data,
     minw,
@@ -253,7 +259,8 @@ radf_sb_distr <- function(
     type = type,
     max_lag = max_lag,
     seed = seed,
-    settings = settings
+    extra_lag = extra_lag,
+    center = center
   )
 
   c(results$gsadf_panel) %>%

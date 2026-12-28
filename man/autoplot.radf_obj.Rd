@@ -53,7 +53,7 @@ shade_exceedance(
 
 \item{min_duration}{The minimum duration of an explosive period for it to be
 reported. The default is 0, and \code{log(n)} (\code{\link{psy_ds}}) with
-\code{option = "svadf"} or \code{settings = "paper"}. With
+\code{option = "svadf"}. With
 \code{option = "svadf"} it applies both to the run above the origination
 threshold and to the run below the collapse threshold.}
 

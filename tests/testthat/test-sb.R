@@ -104,11 +104,11 @@ test_that("sieve-bootstrap cv with lag > 0 lines up with radf() (no stale +2 off
   expect_s3_class(autoplot(r, sb), "ggplot")
 })
 
-test_that("settings = 'paper' is Appendix B of Pavlidis et al. (2016)", {
+test_that("extra_lag = 0, center = FALSE is Appendix B of Pavlidis et al. (2016)", {
   # sieve of order `lag`, residuals not centered, written out in R
   set.seed(3)
   y <- cumsum(0.1 + rnorm(80))
-  paper <- radf_sb_distr(y, lag = 1, nboot = 1000, seed = 1, settings = "paper")
+  paper <- radf_sb_distr(y, lag = 1, nboot = 1000, seed = 1, extra_lag = 0, center = FALSE)
   dy <- diff(y)
   fit <- lm(dy[-1] ~ dy[-79])
   a <- coef(fit)[[1]]
@@ -121,10 +121,10 @@ test_that("settings = 'paper' is Appendix B of Pavlidis et al. (2016)", {
   own <- radf(boot, lag = 1)$gsadf
   expect_gt(suppressWarnings(stats::ks.test(as.numeric(paper), own)$p.value), 0.01)
 
-  cv <- radf_sb_cv(y, lag = 1, nboot = 50, seed = 1, settings = "paper")
-  expect_equal(attr(cv, "method"), "Sieve Bootstrap (paper)")
+  cv <- radf_sb_cv(y, lag = 1, nboot = 50, seed = 1, extra_lag = 0, center = FALSE)
   expect_error(summary(radf(y, lag = 1), cv = cv), NA)
-  expect_error(radf_sb_cv(y, settings = "own"), "should be one of")
+  expect_error(radf_sb_cv(y, extra_lag = -1), "non-negative integer")
+  expect_error(radf_sb_cv(y, center = NA), "center")
 })
 
 test_that("the departure from the paper is noted once per session", {
@@ -133,7 +133,7 @@ test_that("the departure from the paper is noted once per session", {
   expect_message(radf_sb_cv(y, nboot = 10), "departs from Pavlidis")
   expect_no_message(radf_sb_cv(y, nboot = 10))
   reset_message_once()
-  expect_no_message(radf_sb_cv(y, nboot = 10, settings = "paper"))
+  expect_no_message(radf_sb_cv(y, nboot = 10, extra_lag = 0, center = FALSE))
 })
 
 test_that("the bootstrap DGP keeps the drift of the data", {

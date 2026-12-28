@@ -36,12 +36,12 @@ message_once <- function(..., .sep = "", .envir = parent.frame(), .domain = NULL
 }
 
 # A default that departs from the paper is measured, justified in the help
-# page and announced once per session. `settings = "paper"` gives the paper's
-# version and no note.
-departure_note <- function(fun, paper, what, why) {
+# page and announced once per session. `how` is the call that gives the paper's
+# version, which prints no note.
+departure_note <- function(fun, paper, what, why, how) {
   message_once(
     "Note: `{fun}()` departs from {paper}. {what} {why} ",
-    'Use `settings = "paper"` for the published version, and see `?{fun}`.'
+    "Use `{how}` for the published version, and see `?{fun}`."
   )
 }
 
