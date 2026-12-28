@@ -35,10 +35,12 @@ above the origination threshold and to the run below the collapse threshold.}
 \item{option}{One of \code{"gsadf"} or \code{"sadf"}, which date episodes
 (PWY/PSY) against the critical values in \code{cv}, or \code{"svadf"}, the SV-ADF
 asymmetric-threshold dating of Sarkar & Wells (2026). The \code{"svadf"} option
-compares the \code{badf} sequence of \code{radf()} with two closed-form
-thresholds that depend only on the sample size, \code{log(t)/10} for
-origination and \code{log(t)/2} for collapse, so it needs no \code{cv}. See
-Caveats.}
+compares the coefficient statistic \eqn{\tau(\hat\rho - 1)} of an expanding
+window of \eqn{\tau} observations with two closed-form thresholds that depend
+only on the sample size, \code{log(tau)/10} for origination and
+\code{log(tau)/2} for collapse, so it needs no \code{cv}. It computes the
+statistic from the data in \code{object}, without lags, and takes only the
+first window from it. See Caveats.}
 
 \item{nonrejected}{logical. Whether to return a table for every series, also
 for those that do not reject the null hypothesis. A series that does not
@@ -99,13 +101,13 @@ critical value for at least \code{log(n)} periods. The default first asks that
 the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
 minimum duration. A note says so the first time you call the function in an R
 session. The date-by-date critical values hold the error rate at one date and
-not over the whole sample, so some protection is needed: with neither rule, 39\\%
-of random walks of 100 observations get at least one episode at the 5\\% level.
-The default brings this to 5.0\\% and the rule of the paper to 4.8\\%. The
-default finds more bubbles, 90\\% against 87\\% in the same simulation (3000
+not over the whole sample, so some protection is needed: with neither rule, 39\%
+of random walks of 100 observations get at least one episode at the 5\% level.
+The default brings this to 5.0\% and the rule of the paper to 4.8\%. The
+default finds more bubbles, 90\% against 87\% in the same simulation (3000
 series, a root of 1.05 for 20 periods), because it keeps short episodes.
 
-The other settings agree with the paper: the 5\\% level, critical values from 2000
+The other settings agree with the paper: the 5\% level, critical values from 2000
 Monte Carlo replications at the length of the sample and, in
 \code{\link{radf}}, no lags and a minimum window of
 \code{0.01 + 1.8 / sqrt(n)} of the sample. The paper lets the minimum duration
@@ -122,9 +124,14 @@ which is a weaker standard of evidence than for every other source this
 package implements. The function emits the same note as a message the first time you
 call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 the procedure of the paper does, and it does not find every recurring episode as
-\code{"gsadf"} and \code{"sadf"} do. The two thresholds are those of the paper,
-but the authors calibrate them for the coefficient-based version of the statistic,
-which they prefer (Remark 4.4), and here they are compared with the t-statistic.
+\code{"gsadf"} and \code{"sadf"} do. The statistic, the two thresholds and the gap of
+\code{log(n)} periods before the search for a collapse are those of the paper.
+
+The rule does not control the share of series that get an episode by chance.
+With the default \code{min_duration = 0}, 38\% of random walks of 100 observations
+and 46\% of 300 observations get one. With \code{min_duration = psy_ds(n)} the
+shares are 12\% and 22\%, so we suggest that you set it.
+
 With daily data the paper dates an origination only when the statistic stays above
 its threshold for at least two calendar months, and a collapse only when it stays
 below its threshold for one month. The default \code{min_duration = 0} imposes

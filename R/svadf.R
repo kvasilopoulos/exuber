@@ -6,30 +6,33 @@
 # The asymptotic theory SW rely on is in a companion paper (arXiv:2512.06823)
 # that has not been peer reviewed, so the option stays experimental.
 #
-# The point statistic is radf()'s own `badf` sequence (proof appendix
-# eq. A.13-A.14: the "feasible" variance estimator is literally the standard within-window
-# OLS residual variance radf()'s own recursive ADF t-statistic already
-# uses), compared against two closed-form, sample-size-only thresholds
-# from the paper's own applied methodology (Section 5.1):
+# The statistic is the coefficient statistic tau * (rho_hat - 1) of the
+# expanding-window regression with an intercept and no lags (their eq. 3-4).
+# They prefer it to the t-statistic (Remark 4.4) and set the thresholds for it
+# (Section 5.1 and Appendix A.8):
 #
-#   origination threshold: log(t)/10  (their own 1,000-rep-per-n
-#     calibration exercise under H0, approximated by this formula and
-#     adopted directly)
-#   collapse threshold:    log(t)/2   (same exercise under H1 averaged
-#     over randomly drawn nuisance parameters)
+#   origination: log(tau)/10
+#   collapse:    log(tau)/2
 #
-# where `t` is the current recursive window's own sample size. The
-# genuinely new feature relative to PWY/PSY's own dating (`datestamp()`)
-# is that origination and collapse compare against DIFFERENT thresholds
-# (SW's own Remark 1) -- 2026-08-18: folded into `datestamp.radf_obj()`
-# as `option = "svadf"` instead of shipping as a separate `radf_svadf()`
-# entry point, reusing `stamp()`/`add_peak()`/`stamp_to_index()`/
-# `add_ongoing()` the same way the `"gsadf"`/`"sadf"` options do (see
-# `R/radf-methods.R`) rather than a bespoke print method.
+# where `tau` is the number of observations in the window's regression.
+# Origination and collapse have different thresholds, unlike in PWY and PSY.
+# The dating rule itself is datestamp_svadf() in R/radf-methods.R.
 
 svadf_caveat <- "Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section."
 
 svadf_threshold <- function(t, type = c("origination", "collapse")) {
   type <- match.arg(type)
   if (type == "origination") log(t) / 10 else log(t) / 2
+}
+
+# tau * (rho_hat - 1) for every window [1, tau + 1] of a series without NA.
+# The first two entries are not defined.
+svadf_stat <- function(y) {
+  y <- y - y[1L] # the regression has an intercept, so this only helps precision
+  x <- y[-length(y)]
+  dy <- diff(y)
+  tau <- seq_along(dy)
+  sxx <- cumsum(x^2) - cumsum(x)^2 / tau
+  sxy <- cumsum(x * dy) - cumsum(x) * cumsum(dy) / tau
+  tau * sxy / sxx
 }

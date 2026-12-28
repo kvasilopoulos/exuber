@@ -41,7 +41,7 @@ exuber_functions(family = "monitor")
 
 Two names look related but are not. The `dating_*()` functions above are standalone SSR/BIC procedures that run directly on raw data and take no critical value. `datestamp()` (see below) is a different thing: it is the generic that applies the threshold-crossing rule of Phillips, Shi and Yu to any `radf_obj` and `radf_cv` pair.
 
-`datestamp()` normally needs a `radf_cv`, with one exception. `datestamp(object, option = "svadf")` runs the asymmetric-threshold dating of Sarkar & Wells (2026) directly on `object$badf` and needs no critical value (see `vignette("experimental-methods")`).
+`datestamp()` normally needs a `radf_cv`, with one exception. `datestamp(object, option = "svadf")` runs the asymmetric-threshold dating of Sarkar & Wells (2026) on the data in `object` and needs no critical value (see `vignette("experimental-methods")`).
 
 ## What actually plugs into `summary()`/`datestamp()`/`tidy()`/`autoplot()`
 

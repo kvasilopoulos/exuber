@@ -43,7 +43,7 @@ The estimate `f_c` (crisis onset, 57) falls just before the true collapse start 
 
 ## `datestamp(option = "svadf")`: theory not yet peer reviewed
 
-This option implements Sarkar & Wells (2026), published in *Frontiers of Mathematical Finance*. The asymptotic theory the paper relies on is in a companion paper that is still an arXiv preprint and has not been peer reviewed. Every other method in the package rests on peer-reviewed theory, so the evidence behind this one is weaker. Its statistic is the `badf` sequence that `radf()` already computes, compared against two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. It is an option of `datestamp()` and not a separate function.
+This option implements Sarkar & Wells (2026), published in *Frontiers of Mathematical Finance*. The asymptotic theory the paper relies on is in a companion paper that is still an arXiv preprint and has not been peer reviewed. Every other method in the package rests on peer-reviewed theory, so the evidence behind this one is weaker. Its statistic is the number of observations times the estimated autoregressive root minus one, for every expanding window. It is compared with two closed-form thresholds that depend only on the sample size and come from the applied methodology of the paper. The rule does not control the share of series that get an episode by chance: about 12% of random walks of 100 observations do with the minimum duration used below, and 38% without one. It is an option of `datestamp()` and not a separate function.
 
 ```{r svadf}
 res <- radf(sim_data, lag = 0)
@@ -56,8 +56,8 @@ The result is an ordinary `datestamp()` table, so its `autoplot()` method shows 
 autoplot(datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data))))
 ```
 
-`psy1` and `psy2` receive clear origination and collapse dates, while `evans`, `div` and `blan` never cross the threshold in this panel.
+`psy1` and `psy2` receive clear origination and collapse dates. `div` gets a short episode of five periods, the minimum duration, while `evans` and `blan` get none.
 
 ## Using them responsibly
 
-Both methods are worth using. `radf_recovery()` dates only a series whose reversed GSADF test rejects, so its false-detection rate is at the nominal level, and with `min_duration = psy_ds(n)` its crisis origination date is close to unbiased in our checks. The point statistic of `datestamp(option = "svadf")` is reliable, but its thresholds rest on theory that has not been peer reviewed, so it should not be the only basis for a claim about false-alarm rates or exact calibration. When that matters, prefer `radf()` and `datestamp()`, or one of the peer-reviewed alternatives in `vignette("alternative-tests")` and `vignette("dating-methods")`. Treat these two methods as a second opinion until their caveats are resolved. The caveats are listed in the replication notes for dating and volatility-robustness.
+Both methods are worth using. `radf_recovery()` dates only a series whose reversed GSADF test rejects, so its false-detection rate is at the nominal level, and with `min_duration = psy_ds(n)` its crisis origination date is close to unbiased in our checks. The thresholds of `datestamp(option = "svadf")` rest on theory that has not been peer reviewed, and it dates some random walks by chance, so it should not be the only basis for a claim about false-alarm rates or exact calibration. When that matters, prefer `radf()` and `datestamp()`, or one of the peer-reviewed alternatives in `vignette("alternative-tests")` and `vignette("dating-methods")`. Treat these two methods as a second opinion until their caveats are resolved. The caveats are listed in the replication notes for dating and volatility-robustness.

@@ -272,10 +272,12 @@ print.dg_radf <- function(x, ...) {
 #' @param option One of \code{"gsadf"} or \code{"sadf"}, which date episodes
 #' (PWY/PSY) against the critical values in \code{cv}, or \code{"svadf"}, the SV-ADF
 #' asymmetric-threshold dating of Sarkar & Wells (2026). The \code{"svadf"} option
-#' compares the \code{badf} sequence of \code{radf()} with two closed-form
-#' thresholds that depend only on the sample size, \code{log(t)/10} for
-#' origination and \code{log(t)/2} for collapse, so it needs no \code{cv}. See
-#' Caveats.
+#' compares the coefficient statistic \eqn{\tau(\hat\rho - 1)} of an expanding
+#' window of \eqn{\tau} observations with two closed-form thresholds that depend
+#' only on the sample size, \code{log(tau)/10} for origination and
+#' \code{log(tau)/2} for collapse, so it needs no \code{cv}. It computes the
+#' statistic from the data in \code{object}, without lags, and takes only the
+#' first window from it. See Caveats.
 #' @param settings \code{"recommended"} (default) dates a series only when its
 #' overall statistic rejects the null hypothesis. \code{"paper"} dates every run
 #' above the critical values, as Phillips, Shi & Yu (2015) do, and sets
@@ -290,13 +292,13 @@ print.dg_radf <- function(x, ...) {
 #' the overall statistic (GSADF or SADF) rejects the null hypothesis, and has no
 #' minimum duration. A note says so the first time you call the function in an R
 #' session. The date-by-date critical values hold the error rate at one date and
-#' not over the whole sample, so some protection is needed: with neither rule, 39\%
-#' of random walks of 100 observations get at least one episode at the 5\% level.
-#' The default brings this to 5.0\% and the rule of the paper to 4.8\%. The
-#' default finds more bubbles, 90\% against 87\% in the same simulation (3000
+#' not over the whole sample, so some protection is needed: with neither rule, 39%
+#' of random walks of 100 observations get at least one episode at the 5% level.
+#' The default brings this to 5.0% and the rule of the paper to 4.8%. The
+#' default finds more bubbles, 90% against 87% in the same simulation (3000
 #' series, a root of 1.05 for 20 periods), because it keeps short episodes.
 #'
-#' The other settings agree with the paper: the 5\% level, critical values from 2000
+#' The other settings agree with the paper: the 5% level, critical values from 2000
 #' Monte Carlo replications at the length of the sample and, in
 #' \code{\link{radf}}, no lags and a minimum window of
 #' \code{0.01 + 1.8 / sqrt(n)} of the sample. The paper lets the minimum duration
@@ -344,9 +346,14 @@ print.dg_radf <- function(x, ...) {
 #' package implements. The function emits the same note as a message the first time you
 #' call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 #' the procedure of the paper does, and it does not find every recurring episode as
-#' \code{"gsadf"} and \code{"sadf"} do. The two thresholds are those of the paper,
-#' but the authors calibrate them for the coefficient-based version of the statistic,
-#' which they prefer (Remark 4.4), and here they are compared with the t-statistic.
+#' \code{"gsadf"} and \code{"sadf"} do. The statistic, the two thresholds and the gap of
+#' \code{log(n)} periods before the search for a collapse are those of the paper.
+#'
+#' The rule does not control the share of series that get an episode by chance.
+#' With the default \code{min_duration = 0}, 38% of random walks of 100 observations
+#' and 46% of 300 observations get one. With \code{min_duration = psy_ds(n)} the
+#' shares are 12% and 22%, so we suggest that you set it.
+#'
 #' With daily data the paper dates an origination only when the statistic stays above
 #' its threshold for at least two calendar months, and a collapse only when it stays
 #' below its threshold for one month. The default \code{min_duration = 0} imposes
@@ -552,12 +559,10 @@ datestamp_svadf <- function(object, min_duration) {
 
   snames <- series_names(object)
   pos <- snames
-  badf <- object$badf
-  pointer <- nrow(badf)
+  x <- mat(object)
   trunc_n <- get_trunc(object)
-  t_idx <- trunc_n + seq_len(pointer)
-  orig_thresh <- svadf_threshold(t_idx, "origination")
-  coll_thresh <- svadf_threshold(t_idx, "collapse")
+  pointer <- nrow(x) - trunc_n
+  ranges <- na_edges(x)
 
   no_episode <- matrix(
     numeric(0),
@@ -565,9 +570,22 @@ datestamp_svadf <- function(object, min_duration) {
     ncol = 3,
     dimnames = list(NULL, c("Start", "End", "Duration"))
   )
-  ds_basic <- ds_stamp <- vector("list", length(pos))
+  ds_basic <- ds_stamp <- tstat <- vector("list", length(pos))
   for (j in seq_along(pos)) {
-    above_idx <- which(badf[, j] > orig_thresh)
+    # Row k of the statistic is the window that ends at observation trunc_n + k,
+    # and tau counts the observations of its regression.
+    first <- ranges["start", j]
+    last <- ranges["end", j]
+    n_j <- last - first + 1L
+    tau <- trunc_n + seq_len(n_j - trunc_n) - 1L
+    rows <- first - 1L + seq_along(tau)
+    stat <- orig_thresh <- coll_thresh <- rep(NA_real_, pointer)
+    stat[rows] <- svadf_stat(as.numeric(x[first:last, j]))[tau]
+    orig_thresh[rows] <- svadf_threshold(tau, "origination")
+    coll_thresh[rows] <- svadf_threshold(tau, "collapse")
+    tstat[[j]] <- stat
+
+    above_idx <- which(stat > orig_thresh)
     if (length(above_idx) == 0L) {
       ds_basic[[j]] <- integer(0)
       ds_stamp[[j]] <- no_episode
@@ -582,8 +600,9 @@ datestamp_svadf <- function(object, min_duration) {
     }
     start_row <- runs$Start[1]
 
-    below_idx <- which(badf[, j] < coll_thresh)
-    below_idx <- below_idx[below_idx > start_row]
+    # the collapse search starts log(n) periods after the origination (eq. 13)
+    below_idx <- which(stat < coll_thresh)
+    below_idx <- below_idx[below_idx >= start_row + log(n_j)]
     # one past pointer when no collapse is found -- stamp_to_index() then
     # indexes out of bounds (NA), and add_ongoing() picks that up, exactly
     # how the gsadf/sadf branch marks an episode still running at n.
@@ -602,8 +621,7 @@ datestamp_svadf <- function(object, min_duration) {
     )
   }
 
-  tstat <- map(pos, ~ badf[, .x])
-  mat_l <- map(pos, ~ mat(object)[, .x])
+  mat_l <- map(pos, ~ x[, .x])
   ds_stamp <- purrr::pmap(list(ds_stamp, tstat, mat_l, trunc_n), add_peak)
 
   idx <- index(object)
