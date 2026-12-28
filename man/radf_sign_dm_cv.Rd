@@ -33,6 +33,14 @@ does not depend on the volatility process (exact invariance, the analogue for
 this variant of Theorem 2 of HLZ 2020), so it does not have to be recomputed for
 each dataset.
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use
+2000 replications, as here, and a minimum window of 10 percent of the sample.
+The call is \code{radf_sign_dm_cv(n, minw = floor(0.1 * n))}. The default
+minimum window of exuber is \code{\link{psy_minw}}.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

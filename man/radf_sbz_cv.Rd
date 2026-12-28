@@ -59,6 +59,14 @@ statistic. It generates critical values that include the time-varying
 \code{autoplot} need, and not only the three scalar critical values that
 \code{summary()} uses.
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2019, Section 4) use normal multipliers, 499 draws and
+a minimum window of 10 percent of the sample. The call is \code{radf_sbz_cv(y,
+minw = floor(0.1 * n))}. The default minimum window of exuber is
+\code{\link{psy_minw}}.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

@@ -87,6 +87,20 @@ compares \code{supDF}, \code{supBZ} and \code{U} with their critical values for
 each series. See \code{vignette("naming-and-analysis", package = "exuber")} for
 which functions fit the shared pipeline and which do not.
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+cross-validation between \code{1/(2T)} and \code{1/6}, 499 bootstrap draws and
+no lags. The call is \code{radf_sbz_union(y, minw = floor(0.1 * n))}. The
+default minimum window of exuber is \code{\link{psy_minw}}, as for all its
+tests.
+The paper scales \code{supBZ} with the ratio of critical values at the level
+of the test. The function always uses the ratio at the 0.05 level, so \code{U}
+is the statistic of the paper for a test at that level. The versions for the
+0.10 and 0.01 levels are not available.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

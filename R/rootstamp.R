@@ -10,22 +10,19 @@
 #' Confidence Interval and Doubling Time for an Explosive Root
 #'
 #' Fits a no-intercept AR(1) regression \eqn{y_t = \rho y_{t-1} + \epsilon_t}
-#' (Phillips & Magdalinos 2007, who omit the intercept in their eq. 58 "to exclude
-#' the presence of a deterministically explosive component") and reports
+#' (the model of Phillips & Magdalinos 2007) and reports
 #' \eqn{\hat\rho} together with a confidence interval and the implied
 #' \strong{doubling time} \eqn{\log(2)/\log(\hat\rho)}, which is the number of
 #' periods the series needs to double in magnitude at the estimated growth rate.
 #'
-#' Guo, Sun & Wang (2019) show that the ordinary t-statistic for \eqn{\hat\rho},
-#' estimated by OLS with no intercept, is asymptotically \strong{standard normal}
-#' under i.i.d. errors, and also under weakly dependent errors when a HAC standard
-#' error is used. This differs from the classical stationary and unit-root cases.
-#' An ordinary-looking Wald interval, \eqn{\hat\rho \pm z_{\alpha/2}\cdot
-#' se(\hat\rho)}, is therefore asymptotically valid here even though
-#' \eqn{\hat\rho > 1}. The interval has the same form as a classical normal-theory
-#' interval, which would be invalid for an explosive root, but the justification
-#' is different: it rests on the explosive-root central limit theorem of Guo, Sun
-#' & Wang and not on the classical stationary one.
+#' The t-statistic for \eqn{\hat\rho} from this regression is asymptotically
+#' \strong{standard normal} under i.i.d. errors when the episode has no drift (Guo,
+#' Sun & Wang 2019, Section 2). An ordinary-looking Wald interval,
+#' \eqn{\hat\rho \pm z_{\alpha/2}\cdot se(\hat\rho)}, is therefore asymptotically
+#' valid here even though \eqn{\hat\rho > 1}. The interval has the same form as a
+#' classical normal-theory interval, but the justification is different: it rests on
+#' the limit theory for a moderately explosive root and not on the classical
+#' stationary theorem.
 #'
 #' \code{type = "cauchy"} instead uses the fixed-root result of Phillips &
 #' Magdalinos (2007, their eq. 27, which restates White 1958). For an explosive
@@ -35,9 +32,8 @@
 #' pivot, and obtain \eqn{\hat\rho \pm q_{\alpha/2}\cdot
 #' (\hat\rho^2-1)/\hat\rho^n}, where \eqn{q_{\alpha/2}} is a standard-Cauchy
 #' quantile. This interval assumes a \emph{fixed} explosive root, with no drift and
-#' no unknown localizing rate. When that assumption is in doubt, the default
-#' \code{"normal"} type is safer, because the result of Guo, Sun & Wang allows for
-#' drift and weak dependence.
+#' no unknown localizing rate. The default \code{"normal"} type also covers a root
+#' that approaches one as the sample grows, but it needs the absence of a drift too.
 #'
 #' There are two methods, for two different starting points:
 #' \itemize{
@@ -51,6 +47,23 @@
 #'  data of \code{object} itself, so no manual loop is needed.
 #' }
 #'
+#' @section Settings of the authors:
+#' Guo, Sun & Wang recommend the t-statistic from a regression \emph{with} an
+#' intercept, which is normal with or without a drift. This version is not
+#' available. We omit the intercept because the series then grows by a constant
+#' factor, which is what the doubling time measures. The cost is a wrong size when the
+#' episode has a drift. In their simulations (100 observations, 5\% level) the test
+#' without an intercept rejects the true root in 5\% of samples with no drift and in
+#' 28\% to 97\% of samples with one. For serially correlated errors they use a
+#' long-run variance and Student's t quantiles, and this is not available either.
+#'
+#' The authors end the sample at the highest point of the episode. The
+#' \code{radf_obj} method uses all dates from \code{Start} to \code{End}, and
+#' \code{End} is the first date back below the critical value. After an abrupt crash
+#' it is the crash itself, which lowers \eqn{\hat\rho}. For the authors' choice,
+#' pass the observations from \code{Start} to \code{Peak} to the default method.
+#' \code{type = "cauchy"} gives the interval of Phillips & Magdalinos (2007).
+#'
 #' @param object For the default method, a numeric vector with the sub-sample to
 #' fit, already sliced to the episode of interest. For the \code{radf_obj} method,
 #' the \code{radf_obj} on which \code{ds} was computed.
@@ -62,9 +75,8 @@
 #' @param sig_lvl Confidence level of the interval on the 0 to 100 scale used
 #' throughout the package (default \code{95}). Any value in \code{[50, 100)} is
 #' allowed.
-#' @param type \code{"normal"} (default) for the normal-t interval of Guo, Sun &
-#' Wang, or \code{"cauchy"} for the fixed-root Cauchy interval of Phillips &
-#' Magdalinos.
+#' @param type \code{"normal"} (default) for the normal-t interval, or
+#' \code{"cauchy"} for the fixed-root Cauchy interval of Phillips & Magdalinos.
 #' @param ... Further arguments passed to methods.
 #'
 #' @return The default method returns a \code{rootstamp_est} object, which is a

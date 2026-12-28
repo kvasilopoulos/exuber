@@ -136,6 +136,14 @@ knp_find_break <- function(y, trim = 0.05, omit = TRUE) {
 #' @note This is a model-selection dating procedure based on the residual sum of
 #' squares and not a hypothesis test, so it needs no critical values.
 #'
+#' @section Settings of the authors:
+#' Kejriwal, Nguyen & Perron (2025) report their simulations and their application
+#' with a trimming of 0.10, and they describe the results for 0.05 as very similar.
+#' \code{trim = 0.1} gives their setting. The default is 0.05 because it allows
+#' shorter episodes and matches \code{\link{dating_hls}} and
+#' \code{\link{dating_pdc}}. The omission of the residual (\code{omit = TRUE}) and
+#' the given number of breaks follow the paper.
+#'
 #' @inheritParams radf
 #' @param trim Minimum fraction of the (differenced) sample required in each regime
 #' (default 0.05).

@@ -39,7 +39,7 @@ by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It the
 runs the ordinary \code{\link{radf}}, with an intercept, on the purged series.
 }
 \details{
-The paper proves (Theorem 1 and Remark 3.2) that the null limiting distribution
+The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution
 of the purged statistic is identical to the standard homoskedastic GSADF null.
 \code{\link{radf_mc_cv}}, the existing and already fast Monte Carlo critical
 values of exuber, therefore apply directly to the result. Unlike
@@ -57,6 +57,21 @@ The function returns the unmodified output of \code{\link{radf}}, so the full
 pipeline works exactly as it does for plain \code{radf()} (see
 \code{vignette("naming-and-analysis", package = "exuber")}).
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne, Taylor & Zu (2024) use a minimum window of 10 percent of
+the sample, a Gaussian kernel with \code{h = 0.1 * T^(-0.25)} and no lags. The
+call is \code{radf_kp(y, minw = floor(0.1 * n))}. The default minimum window
+of exuber is \code{\link{psy_minw}}, as for all its tests.
+The authors compare the statistic with finite-sample critical values simulated
+for the purged statistic. For \code{gsadf} at the 0.05 level they are 1.828
+for 100 observations, 1.789 for 200 and 1.935 for 400 (Table I, with
+intercept). The values of \code{\link{radf_mc_cv}} are the same in the limit
+and higher in samples of this size, so the test is conservative with them. For
+300 observations and the default window we simulated 1.897 for the purged
+statistic and 2.121 for the ordinary one.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

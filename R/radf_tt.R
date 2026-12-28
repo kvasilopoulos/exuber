@@ -107,6 +107,12 @@ gls_mc_cv <- function(n, minw, nrep, seed, transform, method) {
 #' Test for Bubbles under Non-stationary Volatility. Journal of Financial
 #' Econometrics. \doi{10.1093/jjfinec/nbae026}
 #'
+#' @section Settings of the authors:
+#' Kurozumi, Skrobotov & Tsarev use asymptotic critical values, which for STADF
+#' are the three numbers above. The function simulates finite-sample values
+#' instead, at the \code{n} you give. Use \code{minw = floor(0.1 * n)} and a
+#' large \code{n} to approach the values of the paper.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
@@ -218,8 +224,9 @@ variance_profile <- function(y, kernel = c("uniform", "gaussian"), h = NULL) {
 #' \code{"uniform"} (default, as in the simulations of the paper) or
 #' \code{"gaussian"}.
 #' @param h Bandwidth for the variance-profile kernel regression. The default is
-#' \code{T^(-2/5)}, the midpoint on the log scale of the cross-validation search
-#' range \eqn{[T^{-0.5}, T^{-0.3}]} of the paper.
+#' \code{T^(-2/5)}, a value that the paper gives in Section 4. It is the midpoint
+#' on the log scale of the cross-validation search range
+#' \eqn{[T^{-0.5}, T^{-0.3}]} of its simulations.
 #'
 #' @references Kurozumi, E., Skrobotov, A., & Tsarev, A. (2024). Time-Transformed
 #' Test for Bubbles under Non-stationary Volatility. Journal of Financial
@@ -235,6 +242,19 @@ variance_profile <- function(y, kernel = c("uniform", "gaussian"), h = NULL) {
 #' \code{badf_cv} and \code{bsadf_cv} boundary that the last two need, and not only
 #' the three scalar critical values that \code{summary()} uses. See
 #' \code{vignette("naming-and-analysis", package = "exuber")}.
+#'
+#' @section Settings of the authors:
+#' The defaults are the uniform kernel, the minimum window \code{\link{psy_minw}}
+#' and no lags, as in the simulations of the paper (Section 5). The default
+#' bandwidth \code{T^(-2/5)} is the example given in Section 4. In the
+#' simulations the authors choose the bandwidth by leave-one-out cross-validation
+#' between \code{T^(-0.5)} and \code{T^(-0.3)}. This is not available, but you
+#' can pass a bandwidth of your own in \code{h}.
+#' Two details differ. The statistic of the paper (eq. 17) uses one variance
+#' estimate for the full sample, and \code{radf_tt} uses the residual variance of
+#' each window. The two agree in large samples under the null. The Gaussian
+#' kernel of the paper is truncated at -1 and 1, and the one here is not. The
+#' versions of the paper are not available.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`

@@ -100,6 +100,21 @@ against 81.5\\% with \code{lag = 0}, and 50.0\\% against 45.2\\% with
 \code{lag = 1} and autocorrelated differences.
 }
 
+\section{Settings of the authors}{
+
+Pavlidis et al. (2016) use a minimum window of 36 observations and report
+results for 4 lags. Their number of bootstrap draws is not stated. The call is
+\code{radf_sb_cv(data, minw = 36, lag = 4, settings = "paper")}, used with
+\code{radf(data, minw = 36, lag = 4)}.
+Pedersen & Schütte (2020) study single series. They use the default minimum
+window of exuber, choose the lag by BIC with a maximum of \code{floor(8 * (n /
+100)^0.25)}, and draw 899 bootstrap samples. The closest call is
+\code{radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
+899, settings = "paper")}. Their bootstrap series have no intercept and their
+residuals come from a regression that includes the lagged level. These two
+choices are not available.
+}
+
 \examples{
 \donttest{
 

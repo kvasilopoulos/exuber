@@ -81,6 +81,23 @@ hlw_join_runs <- function(start, end, max_gap, min_len) {
 #' but only to locate the preliminary episode windows and not for the dating
 #' step.
 #'
+#' @section Settings of the authors:
+#' The minimum regime length (\code{trim = 0.1}), the minimum window of the first
+#' step, its \eqn{\ln(T)} minimum duration and the joining of runs
+#' (\code{join = 3}) are those of Harvey, Leybourne & Whitehouse (2020). Three
+#' settings differ:
+#' \itemize{
+#'  \item The authors use one lag in the first step. Here it has no lags, and there
+#'  is no argument to change this.
+#'  \item The authors test at the 5\% level and do not state how they obtain the
+#'  critical values. The default is a wild bootstrap with 199 replications, which
+#'  protects the detection against changing volatility. Pass \code{cv} to use another
+#'  set, for example \code{\link{radf_mc_cv}}.
+#'  \item The authors let the collapse regime be half as long as the others and the
+#'  final regime as short as one observation. Here \code{trim} applies to every
+#'  regime, as in \code{\link{dating_hls}}.
+#' }
+#'
 #' @inheritParams dating_hls
 #' @param cv Critical values for the step-1 PSY detection and dating, as accepted by
 #' \code{\link{datestamp}}. The default \code{NULL} computes \code{\link{radf_wb_cv}}

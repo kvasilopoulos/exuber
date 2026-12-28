@@ -117,6 +117,17 @@ sign_demean_transform <- function(y) {
 #' the three scalar critical values that \code{summary()} uses. See
 #' \code{vignette("naming-and-analysis", package = "exuber")}.
 #'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a
+#' minimum window of 10 percent of the sample, no intercept, and critical values
+#' from 2000 replications. The call is \code{radf_sign(y, minw = floor(0.1 * n))}
+#' with \code{radf_sign_cv(n, minw = floor(0.1 * n))}. The default minimum window
+#' of exuber is \code{\link{psy_minw}}, as for all its tests.
+#' For serial correlation the first paper prewhitens the series (Section 8.1) and
+#' the second adds a lagged difference (Remark 6). Neither correction is
+#' available. The papers count an unchanged price as a fall, and exuber gives it
+#' the value zero. This matters only for series with unchanged prices.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
@@ -229,6 +240,12 @@ print.radf_sign_obj <- function(x, digits = max(3L, getOption("digits") - 3L), .
 #' deterministically time-varying volatility. Econometric Theory, 36(1),
 #' 122-169.
 #'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2020, Table 1) use 2000 replications, as here, and a
+#' minimum window of 10 percent of the sample. The call is \code{radf_sign_cv(n,
+#' minw = floor(0.1 * n))}. The default minimum window of exuber is
+#' \code{\link{psy_minw}}.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
@@ -292,6 +309,14 @@ radf_sign_cv <- function(n, minw = NULL, nrep = 2000L, seed = NULL) {
 #' \code{radf_sign_dm_cv()} now also computes \code{badf_cv} and \code{bsadf_cv},
 #' and not only the three scalar critical values. See
 #' \code{vignette("naming-and-analysis", package = "exuber")}.
+#'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a
+#' minimum window of 10 percent of the sample. The call is \code{radf_sign_dm(y,
+#' minw = floor(0.1 * n))} with \code{radf_sign_dm_cv(n, minw = floor(0.1 * n))}.
+#' The default minimum window of exuber is \code{\link{psy_minw}}, as for all its
+#' tests. The corrections for serial correlation and the treatment of unchanged
+#' prices are as described in \code{\link{radf_sign}}.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
@@ -395,6 +420,12 @@ print.radf_sign_dm_obj <- function(x, digits = max(3L, getOption("digits") - 3L)
 #' unit root tests for explosive financial bubbles in the presence of
 #' deterministically time-varying volatility. Econometric Theory, 36(1),
 #' 122-169.
+#'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use
+#' 2000 replications, as here, and a minimum window of 10 percent of the sample.
+#' The call is \code{radf_sign_dm_cv(n, minw = floor(0.1 * n))}. The default
+#' minimum window of exuber is \code{\link{psy_minw}}.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`

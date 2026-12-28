@@ -58,6 +58,16 @@ pipeline works, with the same fix as for \code{\link{radf_sign}}:
 and not only the three scalar critical values. See
 \code{vignette("naming-and-analysis", package = "exuber")}.
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a
+minimum window of 10 percent of the sample. The call is \code{radf_sign_dm(y,
+minw = floor(0.1 * n))} with \code{radf_sign_dm_cv(n, minw = floor(0.1 * n))}.
+The default minimum window of exuber is \code{\link{psy_minw}}, as for all its
+tests. The corrections for serial correlation and the treatment of unchanged
+prices are as described in \code{\link{radf_sign}}.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

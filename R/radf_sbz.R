@@ -138,6 +138,15 @@ wls_dfstat_grid <- function(y, sigma2, minw) {
 #' critical-value function, which is data-dependent and uses a wild bootstrap, for
 #' the same reason as \code{radf()} and \code{\link{radf_wb_cv}}.
 #'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+#' sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+#' cross-validation between \code{1/(2T)} and \code{1/6}, no intercept and no
+#' lags. The call is \code{radf_sbz(y, minw = floor(0.1 * n))}, and their
+#' statistic is \code{sadf}. The default minimum window of exuber is
+#' \code{\link{psy_minw}}, as for all its tests. The double supremum \code{gsadf}
+#' is an extension that the paper only suggests (Section 7).
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'
@@ -248,6 +257,12 @@ print.radf_sbz_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ..
 #' against the classic \code{supDF} statistic. You cannot obtain that test from
 #' this function and \code{\link{radf_wb_cv}} separately (see the Details of
 #' \code{\link{radf_sbz_union}} for why).
+#'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2019, Section 4) use normal multipliers, 499 draws and
+#' a minimum window of 10 percent of the sample. The call is \code{radf_sbz_cv(y,
+#' minw = floor(0.1 * n))}. The default minimum window of exuber is
+#' \code{\link{psy_minw}}.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
@@ -387,6 +402,18 @@ radf_sbz_cv <- function(
 #' compares \code{supDF}, \code{supBZ} and \code{U} with their critical values for
 #' each series. See \code{vignette("naming-and-analysis", package = "exuber")} for
 #' which functions fit the shared pipeline and which do not.
+#'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+#' sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+#' cross-validation between \code{1/(2T)} and \code{1/6}, 499 bootstrap draws and
+#' no lags. The call is \code{radf_sbz_union(y, minw = floor(0.1 * n))}. The
+#' default minimum window of exuber is \code{\link{psy_minw}}, as for all its
+#' tests.
+#' The paper scales \code{supBZ} with the ratio of critical values at the level
+#' of the test. The function always uses the ratio at the 0.05 level, so \code{U}
+#' is the statistic of the paper for a test at that level. The versions for the
+#' 0.10 and 0.01 levels are not available.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`

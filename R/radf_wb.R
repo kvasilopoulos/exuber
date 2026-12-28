@@ -205,6 +205,18 @@ radf_wb_ps <- function(data, minw, nboot, adflag, type, tb = NULL, seed = NULL) 
 #' BADF, BSADF and GSADF tests. For \code{radf_wb_ps_distr}, a list with the ADF,
 #' SADF and GSADF distributions.
 #'
+#' @section Settings of the authors:
+#' Phillips & Shi (2020, Section 5) use the default minimum window of exuber, 999
+#' bootstrap draws and series that cover the minimum window plus a monitoring
+#' period of 24 months. They choose the lag by BIC with a maximum of 6,
+#' separately in every subsample. That selection is not available here. The
+#' closest call is \code{radf_wb_ps_cv(y, nboot = 999, adflag = 6, type = "bic",
+#' tb = minw + 24 - 1)}, where \code{minw = psy_minw(y)}. The criterion then
+#' chooses the order of the null model only, and the bootstrap statistics have 6
+#' lags.
+#' As in the paper (eq. 19), the null model is fitted with an intercept and the
+#' bootstrap series are built without it.
+#'
 #' @references Phillips, P. C., & Shi, S. (2020). Real time monitoring of
 #' asset markets: Bubbles and crises. In Handbook of Statistics (Vol. 42, pp. 61-80). Elsevier.
 #'
@@ -434,7 +446,7 @@ radf_wb_hlst <- function(data, minw, nboot, dist_rad = FALSE, dist_skew = FALSE,
 #' @param nboot A positive integer. Number of bootstraps (default = 500L).
 #' @param dist_rad Logical. If TRUE then the Rademacher distribution will be used.
 #' @param dist_skew Logical. If TRUE, use the fixed right-skewed multiplier
-#' distribution of Hafner (2020) instead of the default standard normal or
+#' distribution of Hafner (2020), and only that part of the paper, instead of the default standard normal or
 #' (\code{dist_rad = TRUE}) Rademacher one. It is appropriate when the return
 #' distribution of the series is itself clearly right-skewed, as for the
 #' cryptocurrency returns in the application of that paper. At most one of
@@ -449,6 +461,22 @@ radf_wb_hlst <- function(data, minw, nboot, dist_rad = FALSE, dist_skew = FALSE,
 #' The function applies a wild bootstrap re-sampling scheme to construct the
 #' bootstrap analogue of the test of Phillips et al. (2015). The bootstrap test is
 #' asymptotically robust to non-stationary volatility.
+#'
+#' @section Settings of the authors:
+#' Harvey et al. (2016, Section 6) use a minimum window of 10 percent of the
+#' sample, 499 bootstrap draws, normal multipliers and no lags. They study the
+#' SADF statistic only. The call is \code{radf_wb_cv(y, minw = floor(0.1 * n),
+#' nboot = 499)}, used with \code{radf(y, minw = floor(0.1 * n))}. Their
+#' application uses 9999 draws and up to 6 lags, chosen by BIC, in the observed
+#' statistic. The default minimum window of exuber is \code{\link{psy_minw}}, the
+#' rule of Phillips et al. (2015), as for all its tests. The Rademacher option is
+#' not in the paper.
+#' Hafner (2020) also uses a window of 10 percent, with 5000 draws. The closest
+#' call is \code{radf_wb_cv(y, minw = floor(0.1 * n), nboot = 5000, dist_skew =
+#' TRUE)}. That paper resamples the residuals of an autoregression with an
+#' intercept and computes the statistic with the same lags. Here \code{dist_skew}
+#' changes the multiplier only and applies it to the first differences, and the
+#' rest of the procedure is not available.
 #'
 #' @references Harvey, D. I., Leybourne, S. J., Sollis, R., & Taylor, A. M. R.
 #' (2016). Tests for explosive financial bubbles in the presence of

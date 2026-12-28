@@ -117,6 +117,33 @@ with \code{summary()}, \verb{\link{datestamp}} and \code{tidy}. It has its own \
 \code{vignette("naming-and-analysis", package = "exuber")} for which functions fit
 the shared pipeline and which do not.
 }
+\section{Settings of the authors}{
+
+\itemize{
+\item \code{"bootstrap"}: Phillips & Shi (2020) have no separate training
+window. They monitor from the first date after the minimum window, fit the
+null model on the full sample, use 999 bootstrap replications, control the size
+over a span that the user chooses (two years of monthly data in their
+application), and select up to 6 lags by BIC in each sub-sample. We fit the null
+model on the training window only, because a user who monitors in real time does
+not have the later data. The size is controlled over a span as long as the
+training window, and the defaults are 500 replications and no lags. For their
+procedure use \code{\link{radf}} and \code{\link{datestamp}} with
+\code{radf_wb_ps_cv(y, nboot = 999, tb = ps_tb(length(y), "monthly", 2))}. The
+choice of the lag in each sub-sample is not available.
+\item \code{"kurozumi"}: the statistic and the critical values are those of
+Kurozumi (2020), who uses \code{s0} of 0, 0.4 and 0.8 and training windows of 50,
+100 and 200 observations. With serially correlated errors he selects up to 4 lags
+by BIC at each date, which is not available. With \code{s0 > 0} the statistic has
+no lags and \code{lag} is ignored. This boundary is the default in the Python
+package pyexuber.
+\item \code{"fluc"}: the statistic and the boundary are those of Homm &
+Breitung (2012). Their simulations use a training window of one fifth of the
+sample (\code{r_star = 0.2}). Their version for a series with a drift (Table 7,
+part ii) is not available.
+}
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

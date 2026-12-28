@@ -56,6 +56,17 @@ distribution of \code{supBZ} depends on the WLS weighting, so it needs its own
 critical-value function, which is data-dependent and uses a wild bootstrap, for
 the same reason as \code{radf()} and \code{\link{radf_wb_cv}}.
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+cross-validation between \code{1/(2T)} and \code{1/6}, no intercept and no
+lags. The call is \code{radf_sbz(y, minw = floor(0.1 * n))}, and their
+statistic is \code{sadf}. The default minimum window of exuber is
+\code{\link{psy_minw}}, as for all its tests. The double supremum \code{gsadf}
+is an extension that the paper only suggests (Section 7).
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

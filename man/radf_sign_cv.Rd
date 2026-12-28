@@ -42,6 +42,14 @@ asymptotic (\code{T = Inf}) sPWY values in Table 1 of the paper. For
 \code{gsadf_cv} (double-supremum) corresponds to the sPSY row: (2.933, 3.180,
 3.655).
 }
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2020, Table 1) use 2000 replications, as here, and a
+minimum window of 10 percent of the sample. The call is \code{radf_sign_cv(n,
+minw = floor(0.1 * n))}. The default minimum window of exuber is
+\code{\link{psy_minw}}.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

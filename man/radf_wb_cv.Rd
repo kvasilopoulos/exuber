@@ -42,7 +42,7 @@ the function returns \code{NA} for them with a warning.}
 \item{dist_rad}{Logical. If TRUE then the Rademacher distribution will be used.}
 
 \item{dist_skew}{Logical. If TRUE, use the fixed right-skewed multiplier
-distribution of Hafner (2020) instead of the default standard normal or
+distribution of Hafner (2020), and only that part of the paper, instead of the default standard normal or
 (\code{dist_rad = TRUE}) Rademacher one. It is appropriate when the return
 distribution of the series is itself clearly right-skewed, as for the
 cryptocurrency returns in the application of that paper. At most one of
@@ -72,6 +72,24 @@ The function applies a wild bootstrap re-sampling scheme to construct the
 bootstrap analogue of the test of Phillips et al. (2015). The bootstrap test is
 asymptotically robust to non-stationary volatility.
 }
+\section{Settings of the authors}{
+
+Harvey et al. (2016, Section 6) use a minimum window of 10 percent of the
+sample, 499 bootstrap draws, normal multipliers and no lags. They study the
+SADF statistic only. The call is \code{radf_wb_cv(y, minw = floor(0.1 * n),
+nboot = 499)}, used with \code{radf(y, minw = floor(0.1 * n))}. Their
+application uses 9999 draws and up to 6 lags, chosen by BIC, in the observed
+statistic. The default minimum window of exuber is \code{\link{psy_minw}}, the
+rule of Phillips et al. (2015), as for all its tests. The Rademacher option is
+not in the paper.
+Hafner (2020) also uses a window of 10 percent, with 5000 draws. The closest
+call is \code{radf_wb_cv(y, minw = floor(0.1 * n), nboot = 5000, dist_skew =
+TRUE)}. That paper resamples the residuals of an autoregression with an
+intercept and computes the statistic with the same lags. Here \code{dist_skew}
+changes the multiplier only and applies it to the first differences, and the
+rest of the procedure is not available.
+}
+
 \examples{
 \donttest{
 # Volatility triples half-way through the sample. This is the case of

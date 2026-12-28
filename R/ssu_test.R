@@ -215,6 +215,17 @@ gssu_minw <- function(n) floor(n * (-0.004 + 2.24 / sqrt(n)))
 #' `vignette("naming-and-analysis", package = "exuber")` for which functions fit
 #' the shared pipeline and which do not.
 #'
+#' @section Settings of the authors:
+#' The minimum windows, the regressions and the critical values are those of
+#' Kurozumi & Nishi (2025), so the defaults give their SSU test at the 0.05
+#' level. They recommend the union, which is \code{ssu_test(y, union = TRUE)}.
+#' The paper does not state which critical values it uses for SADF and GSADF in
+#' the union. exuber uses finite-sample values.
+#' The size of SSU depends on the level at which the series starts. In our
+#' simulations of 100 observations at the 0.05 level it rejects 7.8 percent of
+#' random walks that start at 0, and 2.8 percent of those that start at 173, the
+#' starting level in the paper, which reports 3.7 percent.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'

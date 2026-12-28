@@ -172,6 +172,27 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' statistic does not have this property, because its size-control result requires
 #' homoskedasticity.
 #'
+#' @section Settings of the authors:
+#' \itemize{
+#'  \item Homm & Breitung (2012) derive \code{b_alpha = 4.6} for the 5\% level, but
+#'  their simulations use the finite-sample constants of their Table 8 and a
+#'  training window of one fifth of the sample. Use \code{boundary = "finite"} and
+#'  \code{r_star = 0.2} for these. The default is the asymptotic constant because it
+#'  holds for every training length and horizon.
+#'  \item The function assumes no drift under the null hypothesis. For a series with
+#'  a drift Homm & Breitung cumulate recursive residuals and use other constants
+#'  (Table 8, part ii). This version is not available, and an upward trend can raise
+#'  a false alarm.
+#'  \item Astill et al. (2023) choose the bandwidth of the kernel at each date by
+#'  cross-validation over the last 20 observations, and they leave the current
+#'  observation out of the variance. Here the bandwidth is fixed (\code{h = 20}) and
+#'  the current observation is included. Their version is not available.
+#'  \item In their simulations Astill et al. replace 4.6, which they call very
+#'  conservative in practice, with 0.147 for the standard statistic and 0.177 for the
+#'  kernel one. These values give a false-alarm rate of 10\% with 219 training and 36
+#'  monitoring periods, so pass them as \code{b_alpha} only for the same design.
+#' }
+#'
 #' @inheritParams monitor
 #' @param b_alpha The boundary constant (eq. 29 of HB). The default \code{4.6} is the
 #' one-sided asymptotic calibration of HB for a 5% significance level (their
@@ -189,12 +210,10 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' @param type \code{"standard"} (default) for the original CUSUM statistic of Homm
 #' & Breitung (2012), or \code{"kernel"} for the volatility-robust "CUSUMV" variant
 #' of Astill, Harvey, Leybourne, Taylor & Zu (2023).
-#' @param h Bandwidth (window length, \code{N} in AHLTZ) of the one-sided kernel
-#' spot-variance estimator when \code{type = "kernel"}. The default \code{20} is the
-#' value that the authors recommend from their experiments (their Section 3:
-#' "setting H = 20 delivered a procedure with the best trade-off" between
-#' robustness of the false-alarm rate and power). It is ignored when
-#' \code{type = "standard"}.
+#' @param h Bandwidth (window length, \code{N} in the paper of Astill et al.) of the
+#' one-sided kernel spot-variance estimator when \code{type = "kernel"} (default
+#' \code{20}). The authors do not recommend a fixed bandwidth. See the section on
+#' their settings. It is ignored when \code{type = "standard"}.
 #' @param kernel Kernel for the spot-variance estimator when \code{type = "kernel"},
 #' \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when
 #' \code{type = "standard"}.

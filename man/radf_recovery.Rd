@@ -110,6 +110,22 @@ the first time it is called with \code{min_duration = 0} in an R session (use
 docs/dating-and-root-inference.md for the full numbers.
 }
 
+\section{Settings of the authors}{
+
+Phillips & Shi (2014) apply the crossing rule to every series. The condition that
+the GSADF statistic of the reversed series rejects is ours, and it cannot be
+switched off. Without it the rule dates 26.5\\% of random walks at the 5\\% level
+(n = 100), and with it 4.5\\%.
+
+In their simulations the authors use a minimum window of 24 observations for a
+sample of 100, no lags and critical values from 2000 replications. The call is
+\code{radf_recovery(y, minw = 24, nrep = 2000)}. The default window is
+\code{\link{psy_minw}}, which is 19 for 100 observations, and the default of 1000
+replications saves time. In their application they also ask for a minimum duration
+of one year (\code{min_duration = 12} with monthly data) and select up to 4 lags
+by BIC, which is not available.
+}
+
 \examples{
 \donttest{
 # The expansion, bubble, collapse and recovery process of sim_ps1()

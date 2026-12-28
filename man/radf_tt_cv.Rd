@@ -66,6 +66,14 @@ power on a synthetic bubble matches the established \code{radf()} and
 series. \code{radf_sign_cv()} and \code{radf_sign_dm_cv()} now compute the same
 boundary (see \code{vignette("naming-and-analysis")}).
 }
+\section{Settings of the authors}{
+
+Kurozumi, Skrobotov & Tsarev use asymptotic critical values, which for STADF
+are the three numbers above. The function simulates finite-sample values
+instead, at the \code{n} you give. Use \code{minw = floor(0.1 * n)} and a
+large \code{n} to approach the values of the paper.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

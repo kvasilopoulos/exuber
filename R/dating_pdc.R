@@ -93,10 +93,9 @@ pdc_regime_resid <- function(y, breaks) {
 #' directly to the series, and it needs no critical values. PDC prove that the
 #' collapse date is identified first, because its effect on the residual sum of
 #' squares dominates that of the origination date. This justifies estimating the
-#' breaks sequentially and not jointly. The alternative of Harvey, Leybourne &
-#' Sollis (2017) selects among models by BIC and fits them jointly, and it is not
-#' implemented here (see the package's enhancement notes for the cost and benefit
-#' considerations).
+#' breaks sequentially and not jointly. \code{\link{dating_hls}} implements the
+#' alternative of Harvey, Leybourne & Sollis (2017), which selects among models by
+#' BIC and fits the breaks of each model jointly.
 #'
 #' \code{type = "wls"} adds the correction of Kurozumi & Skrobotov (2023) for
 #' time-varying volatility. The function first fits the plain (\code{"ols"}) model
@@ -108,12 +107,26 @@ pdc_regime_resid <- function(y, breaks) {
 #' estimated spot variance. This needs no new critical-value theory. Like the OLS
 #' version, it is a point estimate and not a threshold-crossing test.
 #'
+#' @section Settings of the authors:
+#' Pang, Du & Chong (2021) fit three regimes and search the first break between 5\%
+#' and 95\% of the sample, which are the defaults here. Kurozumi & Skrobotov (2023)
+#' fit four regimes (\code{regimes = 4}), and in their application they choose the
+#' number of regimes by BIC, which is not available. Their version for time-varying
+#' volatility is \code{dating_pdc(y, regimes = 4, type = "wls")}, with a Gaussian
+#' kernel and a bandwidth from leave-one-out cross-validation, as here. The plain
+#' estimator is the default because it is the method of the two earlier papers.
+#'
+#' One detail differs. Kurozumi & Skrobotov exclude 5\% of the full sample at each
+#' end of every search. Here the later searches exclude 5\% of the sub-sample, which
+#' is a smaller number of observations. The authors found almost no difference
+#' between 5\% and 1\%.
+#'
 #' @inheritParams radf
 #' @param regimes Either \code{3} (PDC: unit root, explosive, stationary collapse)
 #' or \code{4} (KS: adds a final unit-root recovery regime after the collapse).
-#' @param trim Minimum fraction of the (differenced) sample required on either side
-#' of each breakpoint search (default 0.05, as in the empirical application of KS.
-#' PDC use 0.05 to 0.1 in their simulations).
+#' @param trim Minimum fraction of the (differenced) sub-sample required on either
+#' side of each breakpoint search (default 0.05, the value that PDC and KS use for
+#' the full sample).
 #' @param type \code{"ols"} (default) for the plain homoskedastic estimator, or
 #' \code{"wls"} for the volatility-corrected two-step estimator of Kurozumi &
 #' Skrobotov (2023).
@@ -131,11 +144,12 @@ pdc_regime_resid <- function(y, breaks) {
 #' \code{print()} and \code{autoplot()} methods.
 #'
 #' @references Pang, T., Du, L., & Chong, T. T. L. (2021). Estimating
-#' multiple breaks in the bubble regime with SSR minimization. Journal of
-#' Management Science and Engineering.
+#' multiple breaks in nonstationary autoregressive models. Journal of
+#' Econometrics, 221(1), 277-311.
 #'
-#' @references Kurozumi, E., & Skrobotov, A. (2023). Bubble dating: a
-#' sequential testing approach.
+#' @references Kurozumi, E., & Skrobotov, A. (2023). On the asymptotic
+#' behavior of bubble date estimators. Journal of Time Series Analysis, 44(4),
+#' 359-373.
 #'
 #' @references Kurozumi, E., & Skrobotov, A. (2023). Improving the accuracy
 #' of bubble date estimators under time-varying volatility.

@@ -80,6 +80,13 @@ cusum_test_path <- function(y, type) {
 #' @seealso \code{\link{ssu_test}}, and \code{\link{monitor_cusum}} for real-time
 #' CUSUM monitoring.
 #'
+#' @section Settings of the authors:
+#' The defaults are those of Kurozumi & Nishi (2025): no minimum window, a
+#' variance of the differences computed without subtracting their mean, and the
+#' critical values of Table I. For CSSQ and GCSSQ each tail has half of the
+#' level, as in the paper. The authors report their simulations at the 0.05
+#' level, which is \code{sig_lvl = 95}.
+#'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
 #'

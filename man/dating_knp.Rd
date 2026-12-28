@@ -64,6 +64,16 @@ with \code{summary()}, \verb{\link{datestamp}} and \code{tidy}. It has its own \
 \code{vignette("naming-and-analysis", package = "exuber")} for which functions fit
 the shared pipeline and which do not.
 }
+\section{Settings of the authors}{
+
+Kejriwal, Nguyen & Perron (2025) report their simulations and their application
+with a trimming of 0.10, and they describe the results for 0.05 as very similar.
+\code{trim = 0.1} gives their setting. The default is 0.05 because it allows
+shorter episodes and matches \code{\link{dating_hls}} and
+\code{\link{dating_pdc}}. The omission of the residual (\code{omit = TRUE}) and
+the given number of breaks follow the paper.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

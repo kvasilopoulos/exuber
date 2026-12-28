@@ -25,8 +25,9 @@ the function returns \code{NA} for them with a warning.}
 \code{"gaussian"}.}
 
 \item{h}{Bandwidth for the variance-profile kernel regression. The default is
-\code{T^(-2/5)}, the midpoint on the log scale of the cross-validation search
-range \eqn{[T^{-0.5}, T^{-0.3}]} of the paper.}
+\code{T^(-2/5)}, a value that the paper gives in Section 4. It is the midpoint
+on the log scale of the cross-validation search range
+\eqn{[T^{-0.5}, T^{-0.3}]} of its simulations.}
 }
 \value{
 An object of class \code{radf_tt_obj}/\code{radf_obj}: the same
@@ -58,6 +59,21 @@ pipeline works, because \code{radf_tt_cv()} now computes the time-varying
 the three scalar critical values that \code{summary()} uses. See
 \code{vignette("naming-and-analysis", package = "exuber")}.
 }
+\section{Settings of the authors}{
+
+The defaults are the uniform kernel, the minimum window \code{\link{psy_minw}}
+and no lags, as in the simulations of the paper (Section 5). The default
+bandwidth \code{T^(-2/5)} is the example given in Section 4. In the
+simulations the authors choose the bandwidth by leave-one-out cross-validation
+between \code{T^(-0.5)} and \code{T^(-0.3)}. This is not available, but you
+can pass a bandwidth of your own in \code{h}.
+Two details differ. The statistic of the paper (eq. 17) uses one variance
+estimate for the full sample, and \code{radf_tt} uses the residual variance of
+each window. The two agree in large samples under the null. The Gaussian
+kernel of the paper is truncated at -1 and 1, and the one here is not. The
+versions of the paper are not available.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

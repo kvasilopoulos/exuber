@@ -296,6 +296,13 @@ print.dg_radf <- function(x, ...) {
 #' default finds more bubbles, 90\% against 87\% in the same simulation (3000
 #' series, a root of 1.05 for 20 periods), because it keeps short episodes.
 #'
+#' The other settings agree with the paper: the 5\% level, critical values from 2000
+#' Monte Carlo replications at the length of the sample and, in
+#' \code{\link{radf}}, no lags and a minimum window of
+#' \code{0.01 + 1.8 / sqrt(n)} of the sample. The paper lets the minimum duration
+#' depend on the frequency of the data, as \code{delta * log(n)}. Use
+#' \code{min_duration = psy_ds(n, delta = )} for a value of \code{delta} other than 1.
+#'
 #' @return A list of class \code{ds_radf} with one table for each series that has
 #' at least one episode. With a panel \code{cv} from \code{\link{radf_sb_cv}} there
 #' is a single table named \code{"panel"}, which has no \code{Peak} or
@@ -337,12 +344,14 @@ print.dg_radf <- function(x, ...) {
 #' package implements. The function emits the same note as a message the first time you
 #' call it with this option in an R session. It detects at most one origination and collapse pair per series, as
 #' the procedure of the paper does, and it does not find every recurring episode as
-#' \code{"gsadf"} and \code{"sadf"} do. The paper dates an origination only when
-#' the statistic stays above the origination threshold for at least two
-#' consecutive periods. The default \code{min_duration = 0} does not impose this
-#' rule, and \code{min_duration = 2} does. The same value also applies to the
-#' collapse, so \code{min_duration = 2} asks for two periods below the collapse
-#' threshold where the paper asks for one.
+#' \code{"gsadf"} and \code{"sadf"} do. The two thresholds are those of the paper,
+#' but the authors calibrate them for the coefficient-based version of the statistic,
+#' which they prefer (Remark 4.4), and here they are compared with the t-statistic.
+#' With daily data the paper dates an origination only when the statistic stays above
+#' its threshold for at least two calendar months, and a collapse only when it stays
+#' below its threshold for one month. The default \code{min_duration = 0} imposes
+#' neither rule, and any other value applies one length to both, so the two rules
+#' together are not available.
 #'
 #' @references Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for
 #' Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the

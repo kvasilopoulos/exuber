@@ -224,6 +224,20 @@ hls_fit_series <- function(y, trim, models = 1:4) {
 #' @note This is an SSR/BIC model-selection dating procedure and not a hypothesis
 #' test, so it needs no critical values.
 #'
+#' @section Settings of the authors:
+#' Harvey, Leybourne & Sollis (2017) use a minimum regime length \eqn{s} of 0.1 of
+#' the sample in their simulations (200 observations) and 0.05 in their application
+#' (389 observations). The default is the second value, and \code{trim = 0.1} gives
+#' the first. They let the collapse regime be half as long (\eqn{s/2}) and the final
+#' regime as short as one observation. Here \code{trim} applies to every regime, so
+#' a shorter collapse, or a recovery that starts very close to the end of the
+#' sample, cannot be dated. This part of their version is not available.
+#'
+#' The authors date a series only after the GSADF test rejects at the 5\% level,
+#' with one lag and critical values from 10,000 replications. This function does not
+#' run the test. Use \code{radf(y, lag = 1)} with
+#' \code{radf_mc_cv(n, nrep = 10000, lag = 1)} first.
+#'
 #' @inheritParams radf
 #' @param trim Minimum fraction of the (differenced) sample required in every regime
 #' (default 0.05, following the choice of Harvey, Leybourne & Sollis in their

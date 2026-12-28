@@ -75,6 +75,19 @@ the number of shifts grows at rate \code{sqrt(T)}, while this test stays close t
 its nominal size.
 }
 
+\section{Settings of the authors}{
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025) use a
+minimum window of 10 percent of the sample, no intercept, and critical values
+from 2000 replications. The call is \code{radf_sign(y, minw = floor(0.1 * n))}
+with \code{radf_sign_cv(n, minw = floor(0.1 * n))}. The default minimum window
+of exuber is \code{\link{psy_minw}}, as for all its tests.
+For serial correlation the first paper prewhitens the series (Section 8.1) and
+the second adds a lagged difference (Remark 6). Neither correction is
+available. The papers count an unchanged price as a fall, and exuber gives it
+the value zero. This matters only for series with unchanged prices.
+}
+
 \section{Status}{
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
