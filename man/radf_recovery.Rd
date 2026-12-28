@@ -38,7 +38,9 @@ the function returns \code{NA} for them with a warning.}
 \item{seed}{Optional seed for the Monte Carlo draws.}
 
 \item{min_duration}{Minimum number of consecutive periods above the boundary for
-a run to count as an episode. The default \code{0} keeps every run. See Details.}
+a run to count as an episode. The default \code{0} keeps every run and suits a
+sudden crash. Use \code{psy_ds(n)} when the collapse lasts several periods. See
+Details.}
 }
 \value{
 An object of class \code{radf_recovery_obj}: a list with \code{f_c} and
@@ -81,6 +83,14 @@ the false-detection rate back to the nominal level, in the same way as
 from the first run that lasts long enough. The default \code{0} applies the
 crossing rule of eq. 8-9 literally. \code{\link{psy_ds}} gives the usual
 choice, \eqn{\log(T)} rounded.
+
+Which value to use depends on the crash. In reverse time a crash is the run of
+exceedances, so a sudden crash gives a short run, and a minimum duration skips it.
+In 2000 simulated series of 200 observations with a sudden crash,
+\code{psy_ds(n)} lowers the share of series that are dated from 88\% to 5\%. Keep
+\code{0} for such a crash, as the authors advise. When the collapse lasts a tenth
+of the sample, \code{psy_ds(n)} dates 91\% of the series, against 92\%, and lowers
+the mean absolute error of \code{f_c} from 13.8 to 7.4 observations.
 }
 \note{
 The function returns its own class and not \code{radf_obj}, so it does not work
@@ -94,7 +104,7 @@ the shared pipeline and which do not.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-\strong{Validation status (2026-12-19).} On synthetic
+\strong{Validation status (2026-12-29).} On synthetic
 collapse-then-recovery data (n = 100, 40 series) the recovery date \code{f_r}
 has a bias of a few observations, in line with the Monte Carlo study of the
 paper. With \code{min_duration = 0} the crisis origination date \code{f_c} is
@@ -103,7 +113,7 @@ by noise in the recovery segment counts as the first up-crossing, and the down
 crossing that ends it then falls inside the recovery period. With
 \code{min_duration = psy_ds(n)} the mean bias of \code{f_c} is under two
 observations and its mean absolute error falls from 19 to 7, close to that of
-\code{f_r}. The function emits a short pointer to this section as a message
+\code{f_r}. This gain does not carry over to sudden crashes, see Details. The function emits a short pointer to this section as a message
 the first time it is called with \code{min_duration = 0} in an R session (use
 \code{\link{suppressMessages}} to silence it) and stores it as
 \code{attr(x, "caveat")} on the returned object. See
