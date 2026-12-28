@@ -94,6 +94,27 @@ the statistic, the critical value and delta. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+Wu, Shi & Wu (2025) select `tau` on the grid that is the default here,
+with the same bandwidth and no lags in their simulations. The defaults
+differ in three places.
+
+- They estimate the density with an Epanechnikov kernel and exuber uses
+  a Gaussian one. The kernel cannot be changed.
+
+- Their asymptotic critical values come from 2000 replications, which is
+  `quantile_test(y, nrep = 2000)`.
+
+- For their power results and the application they use a bootstrap, with
+  199 and 999 replications. It is not available here. In their Table II
+  the size of the test at the selected quantile is 2.7 to 5.6% with
+  asymptotic values and 4.7 to 6.2% with the bootstrap (100
+  observations, 5% level).
+
+In the application they also add up to three lags, chosen by BIC, which
+is not available.
+
 ## Status
 
 **\[experimental\]**

@@ -41,6 +41,7 @@ autoplot(wdist)
 
 # Panel sieve bootstrap distribution
 sdist <- radf_sb_distr(sim_data, nboot = 500)
+#> Note: `radf_sb_cv()` departs from Pavlidis et al. (2016). It centers each resample of residuals and gives the bootstrap one lag more than the test. In our simulations this brings the size close to the nominal level without loss of power. Use `extra_lag = 0, center = FALSE` for the published version, and see `?radf_sb_cv`.
 autoplot(sdist)
 
 # }

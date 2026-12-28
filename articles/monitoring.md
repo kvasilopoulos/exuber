@@ -25,7 +25,7 @@ calibrate the boundary.
 |----|----|----|----|
 | [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md) | [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)’s own `badf`/`bsadf` recursion | `"bootstrap"` (Phillips & Shi 2020 wild-bootstrap quantile), `"kurozumi"` (closed-form, Kurozumi 2020), or `"fluc"` (closed-form, Homm & Breitung 2012) | [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md). It is not a `_test()` function, but it uses the same recursive ADF core |
 | [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md) | A CUSUM of the training-window-standardized series | Homm & Breitung (2012)’s asymptotic (or finite-sample) constant | None. The CUSUM boundary of Homm & Breitung is a training and monitoring construction by design and has no full-sample form |
-| [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md) | Breitung & Diegel (2025)’s locally-best-invariant CUSUM (`mCUSUM`/`wCUSUM`, via `c_bar`) | Their Table 1 constant | [`lbi_test()`](https://kvasilopoulos.github.io/exuber/reference/lbi_test.md), the static version of the same statistic |
+| [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md) | Breitung & Diegel (2025)’s locally-best-invariant CUSUM (`wCUSUM`, or `mCUSUM` with `c_bar = 0`) | Proportional to the weights, or their Table 1 constant | [`lbi_test()`](https://kvasilopoulos.github.io/exuber/reference/lbi_test.md), the static version of the same statistic |
 | [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md) | A recursive quantile regression at `tau` | A first-crossing boundary (Wu, Shi & Wu 2025), from the simulated limit or, with `boundary = "bootstrap"`, from their bootstrap | [`quantile_test()`](https://kvasilopoulos.github.io/exuber/reference/quantile_test.md), the static version of the same statistic |
 
 [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md)
@@ -62,10 +62,10 @@ y <- sim_psy1(n = 200, te = 150, tf = 200, c = 0.04, alpha = 0, seed = 7)
 
 monitor_lbi(y, r_star = 100)
 #> 
-#> ── monitor_lbi (T* = 100 / 200, c_bar = 0, b_alpha = 1.95) ─────────────────────
+#> ── monitor_lbi (T* = 100 / 200, c_bar = 2.1, weighted boundary, b_alpha = 1.25) 
 #> 
 #>    series  alarm  alarm_date
-#>   series1    156         156
+#>   series1    154         154
 monitor_cusum(y, r_star = 0.5)
 #> 
 #> ── monitor_cusum (T* = 100 / 200, b_alpha = 4.6) ───────────────────────────────
@@ -181,8 +181,10 @@ detectors
 ([`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md)
 and
 [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md))
-are typically slower, but they are computationally simpler and need no
-bootstrap.
+are computationally simpler and need no bootstrap.
+[`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)
+raises the first alarm here, because its weighted boundary is low early
+in the monitoring period.
 
 ## Which to reach for
 
@@ -196,9 +198,8 @@ bootstrap.
   boundary, use
   [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md).
   For the locally best invariant version of Breitung & Diegel, use
-  [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md),
-  where `c_bar > 0` gives up a little size in exchange for power against
-  slowly building bubbles.
+  [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md).
+  Its default is their rule for real-time monitoring.
 - If you want to monitor a specific quantile of the distribution instead
   of the mean, use
   [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md).

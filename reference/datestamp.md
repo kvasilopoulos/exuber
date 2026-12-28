@@ -6,16 +6,17 @@ which a time series shows explosive dynamics.
 ## Usage
 
 ``` r
-datestamp(object, cv = NULL, min_duration = 0L, ...)
+datestamp(object, cv = NULL, min_duration = NULL, ...)
 
 # S3 method for class 'radf_obj'
 datestamp(
   object,
   cv = NULL,
-  min_duration = 0L,
+  min_duration = NULL,
   sig_lvl = 95,
   option = c("gsadf", "sadf", "svadf"),
   nonrejected = FALSE,
+  require_rejection = TRUE,
   ...
 )
 ```
@@ -32,10 +33,12 @@ datestamp(
 
 - min_duration:
 
-  The minimum duration of an explosive period for it to be reported
-  (default = 0). With `option = "svadf"` it applies both to the run
-  above the origination threshold and to the run below the collapse
-  threshold.
+  The minimum duration of an explosive period for it to be reported. The
+  default is 0, and `log(n)`
+  ([`psy_ds`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md))
+  with `option = "svadf"`. With `option = "svadf"` it applies both to
+  the run above the origination threshold and to the run below the
+  collapse threshold.
 
 - ...:
 
@@ -51,11 +54,12 @@ datestamp(
   One of `"gsadf"` or `"sadf"`, which date episodes (PWY/PSY) against
   the critical values in `cv`, or `"svadf"`, the SV-ADF
   asymmetric-threshold dating of Sarkar & Wells (2026). The `"svadf"`
-  option compares the `badf` sequence of
-  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
-  with two closed-form thresholds that depend only on the sample size,
-  `log(t)/10` for origination and `log(t)/2` for collapse, so it needs
-  no `cv`. See Caveats.
+  option compares the coefficient statistic \\\tau(\hat\rho - 1)\\ of an
+  expanding window of \\\tau\\ observations with two closed-form
+  thresholds that depend only on the sample size, `log(tau)/10` for
+  origination and `log(tau)/2` for collapse, so it needs no `cv`. It
+  computes the statistic from the data in `object`, without lags, and
+  takes only the first window from it. See Caveats.
 
 - nonrejected:
 
@@ -63,8 +67,16 @@ datestamp(
   that do not reject the null hypothesis. A series that does not reject
   has no episodes, so its table is empty: without evidence of explosive
   behaviour over the whole sample, the crossings of the date-by-date
-  critical value are taken as chance. It is ignored when
-  `option = "svadf"`.
+  critical value are taken as chance, unless
+  `require_rejection = FALSE`. It is ignored when `option = "svadf"`.
+
+- require_rejection:
+
+  logical. Whether to date a series only when its overall statistic
+  (GSADF or SADF) rejects the null hypothesis (default `TRUE`). With
+  `FALSE` every run above the critical values is dated, as Phillips, Shi
+  & Yu (2015) do together with a minimum duration. It is ignored when
+  `option = "svadf"`. See the section on differences from the paper.
 
 ## Value
 
@@ -107,6 +119,30 @@ reported episodes and 0 otherwise, so it follows `min_duration`, and it
 is `NA` over the padded region of an uneven panel. You can use it as a
 dummy variable for the occurrence of exuberance.
 
+## Differences from the paper
+
+Phillips, Shi & Yu (2015) date every period in which the statistic is
+above its critical value for at least `log(n)` periods. The default
+first asks that the overall statistic (GSADF or SADF) rejects the null
+hypothesis, and has no minimum duration. A note says so the first time
+you call the function in an R session. Use
+`require_rejection = FALSE, min_duration = psy_ds(n)` for the rule of
+the paper. The date-by-date critical values hold the error rate at one
+date and not over the whole sample, so some protection is needed: with
+neither rule, 39% of random walks of 100 observations get at least one
+episode at the 5% level. The default brings this to 5.0% and the rule of
+the paper to 4.8%. The default finds more bubbles, 90% against 87% in
+the same simulation (3000 series, a root of 1.05 for 20 periods),
+because it keeps short episodes.
+
+The other settings agree with the paper: the 5% level, critical values
+from 2000 Monte Carlo replications at the length of the sample and, in
+[`radf`](https://kvasilopoulos.github.io/exuber/reference/radf.md), no
+lags and a minimum window of `0.01 + 1.8 / sqrt(n)` of the sample. The
+paper lets the minimum duration depend on the frequency of the data, as
+`delta * log(n)`. Use `min_duration = psy_ds(n, delta = )` for a value
+of `delta` other than 1.
+
 ## Caveats
 
 `option = "svadf"`: **\[experimental\]** Sarkar & Wells (2026) is
@@ -117,12 +153,19 @@ implements. The function emits the same note as a message the first time
 you call it with this option in an R session. It detects at most one
 origination and collapse pair per series, as the procedure of the paper
 does, and it does not find every recurring episode as `"gsadf"` and
-`"sadf"` do. The paper dates an origination only when the statistic
-stays above the origination threshold for at least two consecutive
-periods. The default `min_duration = 0` does not impose this rule, and
-`min_duration = 2` does. The same value also applies to the collapse, so
-`min_duration = 2` asks for two periods below the collapse threshold
-where the paper asks for one.
+`"sadf"` do. The statistic, the two thresholds and the gap of `log(n)`
+periods before the search for a collapse are those of the paper.
+
+The rule does not control the share of series that get an episode by
+chance. With the default minimum duration of `log(n)` periods, 12% of
+random walks of 100 observations and 22% of 300 observations get one.
+With `min_duration = 0` the shares are 38% and 46%.
+
+With daily data the paper dates an origination only when the statistic
+stays above its threshold for at least two calendar months, and a
+collapse only when it stays below its threshold for one month.
+`min_duration` applies one length to both, so the two rules together are
+not available.
 
 ## References
 
@@ -145,29 +188,21 @@ rsim_data <- radf(sim_data)
 datestamp(rsim_data, option = "svadf")
 #> Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
-#> ── Datestamp (min_duration = 0) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
+#> ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
 #> 
 #> ℹ Experimental. The theory behind Sarkar & Wells (2026) is in a companion paper that has not been peer reviewed. See ?datestamp, Caveats section.
 #> 
 #> psy1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    48   48  49        1 positive   FALSE
+#> 1    48   50  56        8 positive   FALSE
 #> 
 #> psy2 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    23   23  24        1 positive   FALSE
-#> 
-#> evans :
-#>   Start Peak End Duration   Signal Ongoing
-#> 1    20   20  21        1 positive   FALSE
+#> 1    22   40  41       19 positive   FALSE
 #> 
 #> div :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    22   22  23        1 positive   FALSE
-#> 
-#> blan :
-#>   Start Peak End Duration   Signal Ongoing
-#> 1    35   36  37        2 positive   FALSE
+#> 1    20   22  25        5 positive   FALSE
 #> 
 
 # \donttest{

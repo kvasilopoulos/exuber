@@ -115,11 +115,9 @@ value is a closed-form normal quantile.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Only the static test, which uses a single full-sample window, is implemented.
-The main contribution of Breitung &amp; Diegel is a sequential, exponentially
-weighted extension for monitoring a series when the start date is unknown. Its
-exact weighting scheme and boundary constant are not pinned down here, so this
-function does not implement it.</p>
+    <p>This is the static test, which uses a single full-sample window.
+<code><a href="monitor_lbi.html">monitor_lbi</a></code> implements the sequential extension of Breitung &amp;
+Diegel for a bubble with an unknown start date.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -134,6 +132,15 @@ detected. See <code><a href="../articles/naming-and-analysis.html">vignette("nam
 functions fit the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>The statistic and the normal critical value are those of Breitung &amp; Diegel
+(2025, eq. 5), so the default call is their test. For a series with a linear trend
+they remove the mean of the first differences (their Section 3.3). This version is
+not available.</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 
@@ -141,9 +148,9 @@ functions fit the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Breitung, J., &amp; Diegel, M. (2025). A locally best
-invariant sequential test for explosive behavior in the presence of
-nonstationary volatility. Journal of Time Series Analysis.</p>
+    <p>Breitung, J., &amp; Diegel, M. (2025). Sequential detector
+statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
+829-845.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -119,7 +119,7 @@ the function returns <code>NA</code> for them with a warning.</p></dd>
 
 <dt id="arg-dist-skew">dist_skew<a class="anchor" aria-label="anchor" href="#arg-dist-skew"></a></dt>
 <dd><p>Logical. If TRUE, use the fixed right-skewed multiplier
-distribution of Hafner (2020) instead of the default standard normal or
+distribution of Hafner (2020), and only that part of the paper, instead of the default standard normal or
 (<code>dist_rad = TRUE</code>) Rademacher one. It is appropriate when the return
 distribution of the series is itself clearly right-skewed, as for the
 cryptocurrency returns in the application of that paper. At most one of
@@ -147,6 +147,25 @@ SADF and GSADF distributions.</p>
     <p>The function applies a wild bootstrap re-sampling scheme to construct the
 bootstrap analogue of the test of Phillips et al. (2015). The bootstrap test is
 asymptotically robust to non-stationary volatility.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Harvey et al. (2016, Section 6) use a minimum window of 10 percent of the
+sample, 499 bootstrap draws, normal multipliers and no lags. They study the
+SADF statistic only. The call is <code>radf_wb_cv(y, minw = floor(0.1 * n),
+nboot = 499)</code>, used with <code>radf(y, minw = floor(0.1 * n))</code>. Their
+application uses 9999 draws and up to 6 lags, chosen by BIC, in the observed
+statistic. The default minimum window of exuber is <code><a href="psy_minw.html">psy_minw</a></code>, the
+rule of Phillips et al. (2015), as for all its tests. The Rademacher option is
+not in the paper.
+Hafner (2020) also uses a window of 10 percent, with 5000 draws. The closest
+call is <code>radf_wb_cv(y, minw = floor(0.1 * n), nboot = 5000, dist_skew =
+TRUE)</code>. That paper resamples the residuals of an autoregression with an
+intercept and computes the statistic with the same lags. Here <code>dist_skew</code>
+changes the multiplier only and applies it to the first differences, and the
+rest of the procedure is not available.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

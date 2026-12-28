@@ -201,7 +201,7 @@ which returns the same categorization as queryable data.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                            </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> monitor          adf,monitor Real-time monitoring (Family A); reuses radf()'s…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> monitor_cusum    monitor     CUSUM/CUSUMV real-time monitoring, closed-form b…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> monitor_lbi      monitor     Sequential extension of lbi_test(), constant-bou…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> monitor_lbi      monitor     Sequential extension of lbi_test(), weighted or …</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> monitor_quantile monitor     QPWY/QPSY recursive quantile-regression monitori…</span></span></code></pre></div>
 <p>Two names look related but are not. The <code>dating_*()</code>
 functions above are standalone SSR/BIC procedures that run directly on
@@ -211,8 +211,8 @@ threshold-crossing rule of Phillips, Shi and Yu to any
 <code>radf_obj</code> and <code>radf_cv</code> pair.</p>
 <p><code><a href="../reference/datestamp.html">datestamp()</a></code> normally needs a <code>radf_cv</code>, with
 one exception. <code>datestamp(object, option = "svadf")</code> runs the
-asymmetric-threshold dating of Sarkar &amp; Wells (2026) directly on
-<code>object$badf</code> and needs no critical value (see
+asymmetric-threshold dating of Sarkar &amp; Wells (2026) on the data in
+<code>object</code> and needs no critical value (see
 <code><a href="../articles/experimental-methods.html">vignette("experimental-methods")</a></code>).</p>
 </div>
 <div class="section level2">

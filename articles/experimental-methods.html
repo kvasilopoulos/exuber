@@ -160,14 +160,17 @@ reviewed<a class="anchor" aria-label="anchor" href="#datestampoption-svadf-theor
 paper relies on is in a companion paper that is still an arXiv preprint
 and has not been peer reviewed. Every other method in the package rests
 on peer-reviewed theory, so the evidence behind this one is weaker. Its
-statistic is the <code>badf</code> sequence that <code><a href="../reference/radf.html">radf()</a></code>
-already computes, compared against two closed-form thresholds that
-depend only on the sample size and come from the applied methodology of
-the paper. It is an option of <code><a href="../reference/datestamp.html">datestamp()</a></code> and not a
-separate function.</p>
+statistic is the number of observations times the estimated
+autoregressive root minus one, for every expanding window. It is
+compared with two closed-form thresholds that depend only on the sample
+size and come from the applied methodology of the paper. The rule does
+not control the share of series that get an episode by chance: about 12%
+of random walks of 100 observations do with the default minimum duration
+of <code>log(n)</code> periods, and 38% without one. It is an option of
+<code><a href="../reference/datestamp.html">datestamp()</a></code> and not a separate function.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf.html">radf</a></span><span class="op">(</span><span class="va">sim_data</span>, lag <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span>, min_duration <span class="op">=</span> <span class="fu"><a href="../reference/psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar &amp; Wells 2026) ──</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -175,20 +178,25 @@ separate function.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; psy1 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
-<span><span class="co">#&gt; 1    48   48  49        1 positive   FALSE</span></span>
+<span><span class="co">#&gt; 1    48   50  56        8 positive   FALSE</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; psy2 :</span></span>
 <span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
-<span><span class="co">#&gt; 1    23   23  24        1 positive   FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    22   40  41       19 positive   FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; div :</span></span>
+<span><span class="co">#&gt;   Start Peak End Duration   Signal Ongoing</span></span>
+<span><span class="co">#&gt; 1    20   22  25        5 positive   FALSE</span></span></code></pre></div>
 <p>The result is an ordinary <code><a href="../reference/datestamp.html">datestamp()</a></code> table, so its
 <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method shows the episodes as ranges, one row per
 series:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span>, min_duration <span class="op">=</span> <span class="fu"><a href="../reference/psy_minw.html">psy_ds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sim_data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/datestamp.html">datestamp</a></span><span class="op">(</span><span class="va">res</span>, option <span class="op">=</span> <span class="st">"svadf"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="experimental-methods_files/figure-html/svadf-plot-1.png" class="r-plt" alt="" width="700"></p>
 <p><code>psy1</code> and <code>psy2</code> receive clear origination and
-collapse dates, while <code>evans</code>, <code>div</code> and
-<code>blan</code> never cross the threshold in this panel.</p>
+collapse dates. <code>div</code> gets a short episode of five periods,
+the minimum duration, while <code>evans</code> and <code>blan</code> get
+none.</p>
 </div>
 <div class="section level2">
 <h2 id="using-them-responsibly">Using them responsibly<a class="anchor" aria-label="anchor" href="#using-them-responsibly"></a>
@@ -197,15 +205,16 @@ collapse dates, while <code>evans</code>, <code>div</code> and
 a series whose reversed GSADF test rejects, so its false-detection rate
 is at the nominal level, and with <code>min_duration = psy_ds(n)</code>
 its crisis origination date is close to unbiased in our checks. The
-point statistic of <code>datestamp(option = "svadf")</code> is reliable,
-but its thresholds rest on theory that has not been peer reviewed, so it
-should not be the only basis for a claim about false-alarm rates or
-exact calibration. When that matters, prefer <code><a href="../reference/radf.html">radf()</a></code> and
-<code><a href="../reference/datestamp.html">datestamp()</a></code>, or one of the peer-reviewed alternatives in
-<code><a href="../articles/alternative-tests.html">vignette("alternative-tests")</a></code> and
-<code><a href="../articles/dating-methods.html">vignette("dating-methods")</a></code>. Treat these two methods as a
-second opinion until their caveats are resolved. The caveats are listed
-in the replication notes for dating and volatility-robustness.</p>
+thresholds of <code>datestamp(option = "svadf")</code> rest on theory
+that has not been peer reviewed, and it dates some random walks by
+chance, so it should not be the only basis for a claim about false-alarm
+rates or exact calibration. When that matters, prefer
+<code><a href="../reference/radf.html">radf()</a></code> and <code><a href="../reference/datestamp.html">datestamp()</a></code>, or one of the
+peer-reviewed alternatives in <code><a href="../articles/alternative-tests.html">vignette("alternative-tests")</a></code>
+and <code><a href="../articles/dating-methods.html">vignette("dating-methods")</a></code>. Treat these two methods as
+a second opinion until their caveats are resolved. The caveats are
+listed in the replication notes for dating and
+volatility-robustness.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -147,8 +147,9 @@ monitoring construction by design and has no full-sample form</td>
 <tr class="odd">
 <td><code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code></td>
 <td>Breitung &amp; Diegel (2025)’s locally-best-invariant CUSUM
-(<code>mCUSUM</code>/<code>wCUSUM</code>, via <code>c_bar</code>)</td>
-<td>Their Table 1 constant</td>
+(<code>wCUSUM</code>, or <code>mCUSUM</code> with
+<code>c_bar = 0</code>)</td>
+<td>Proportional to the weights, or their Table 1 constant</td>
 <td>
 <code><a href="../reference/lbi_test.html">lbi_test()</a></code>, the static version of the same
 statistic</td>
@@ -192,10 +193,10 @@ and leaving out the collapse:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/monitor_lbi.html">monitor_lbi</a></span><span class="op">(</span><span class="va">y</span>, r_star <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── monitor_lbi (T* = 100 / 200, c_bar = 0, b_alpha = 1.95) ─────────────────────</span></span>
+<span><span class="co">#&gt; ── monitor_lbi (T* = 100 / 200, c_bar = 2.1, weighted boundary, b_alpha = 1.25) </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  alarm  alarm_date</span></span>
-<span><span class="co">#&gt;   series1    156         156</span></span>
+<span><span class="co">#&gt;   series1    154         154</span></span>
 <span><span class="fu"><a href="../reference/monitor_cusum.html">monitor_cusum</a></span><span class="op">(</span><span class="va">y</span>, r_star <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── monitor_cusum (T* = 100 / 200, b_alpha = 4.6) ───────────────────────────────</span></span>
@@ -268,8 +269,9 @@ by design. The ADF-family statistics in <code><a href="../reference/monitor.html
 detect bubbles in the middle of the sample fastest, as the literature
 finds (for example Kurozumi 2020, 2021). The CUSUM-type detectors
 (<code><a href="../reference/monitor_cusum.html">monitor_cusum()</a></code> and <code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code>) are
-typically slower, but they are computationally simpler and need no
-bootstrap.</p>
+computationally simpler and need no bootstrap.
+<code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code> raises the first alarm here, because its
+weighted boundary is low early in the monitoring period.</p>
 </div>
 <div class="section level2">
 <h2 id="which-to-reach-for">Which to reach for<a class="anchor" aria-label="anchor" href="#which-to-reach-for"></a>
@@ -285,8 +287,8 @@ published constant instead, use
 <li>If you want a simpler CUSUM-based alternative with its own
 closed-form boundary, use <code><a href="../reference/monitor_cusum.html">monitor_cusum()</a></code>. For the locally
 best invariant version of Breitung &amp; Diegel, use
-<code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code>, where <code>c_bar &gt; 0</code> gives up a
-little size in exchange for power against slowly building bubbles.</li>
+<code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code>. Its default is their rule for real-time
+monitoring.</li>
 <li>If you want to monitor a specific quantile of the distribution
 instead of the mean, use <code><a href="../reference/monitor_quantile.html">monitor_quantile()</a></code>.</li>
 </ul>

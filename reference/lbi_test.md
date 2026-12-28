@@ -44,11 +44,10 @@ An object of class `lbi_test_obj`: a list with the test statistic
 
 ## Details
 
-Only the static test, which uses a single full-sample window, is
-implemented. The main contribution of Breitung & Diegel is a sequential,
-exponentially weighted extension for monitoring a series when the start
-date is unknown. Its exact weighting scheme and boundary constant are
-not pinned down here, so this function does not implement it.
+This is the static test, which uses a single full-sample window.
+[`monitor_lbi`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)
+implements the sequential extension of Breitung & Diegel for a bubble
+with an unknown start date.
 
 ## Note
 
@@ -66,15 +65,21 @@ See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+The statistic and the normal critical value are those of Breitung &
+Diegel (2025, eq. 5), so the default call is their test. For a series
+with a linear trend they remove the mean of the first differences (their
+Section 3.3). This version is not available.
+
 ## Status
 
 **\[experimental\]**
 
 ## References
 
-Breitung, J., & Diegel, M. (2025). A locally best invariant sequential
-test for explosive behavior in the presence of nonstationary volatility.
-Journal of Time Series Analysis.
+Breitung, J., & Diegel, M. (2025). Sequential detector statistics for
+speculative bubbles. Journal of Time Series Analysis, 46(5), 829-845.
 
 ## See also
 

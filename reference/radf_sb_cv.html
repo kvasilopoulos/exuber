@@ -73,7 +73,9 @@ test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 <span>  nboot <span class="op">=</span> <span class="fl">500L</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed"</span>, <span class="st">"aic"</span>, <span class="st">"bic"</span><span class="op">)</span>,</span>
 <span>  max_lag <span class="op">=</span> <span class="fl">8L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  extra_lag <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  center <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">radf_sb_distr</span><span class="op">(</span></span>
@@ -83,7 +85,9 @@ test with the sieve bootstrap procedure of Pavlidis et al. (2016).
 <span>  nboot <span class="op">=</span> <span class="fl">500L</span>,</span>
 <span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed"</span>, <span class="st">"aic"</span>, <span class="st">"bic"</span><span class="op">)</span>,</span>
 <span>  max_lag <span class="op">=</span> <span class="fl">8L</span>,</span>
-<span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  extra_lag <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  center <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -140,12 +144,60 @@ the rng unchanged and returns .Random.seed as the "seed" attribute. Results are
 reproducible across the parallel and the non-parallel option when you use the
 same seed.</p></dd>
 
+
+<dt id="arg-extra-lag">extra_lag<a class="anchor" aria-label="anchor" href="#arg-extra-lag"></a></dt>
+<dd><p>Number of lagged differences that the bootstrap series have in
+addition to <code>lag</code> (default = 1). Pavlidis et al. (2016) use 0.</p></dd>
+
+
+<dt id="arg-center">center<a class="anchor" aria-label="anchor" href="#arg-center"></a></dt>
+<dd><p>logical. Whether to subtract the mean of each resample of
+residuals (default <code>TRUE</code>). Pavlidis et al. (2016) do not. See the section
+on differences from the paper.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For <code>radf_sb_cv</code>, a list with the critical values for the panel
 BSADF and panel GSADF test statistics. For <code>radf_sb_distr</code>, a numeric vector
 with the distribution of the panel GSADF statistic.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="differences-from-the-paper">Differences from the paper<a class="anchor" aria-label="anchor" href="#differences-from-the-paper"></a></h2>
+
+
+<p>The default departs from Appendix B of Pavlidis et al. (2016) in two places. A
+note says so the first time you call the function in an R session. Use
+<code>extra_lag = 0, center = FALSE</code> for the bootstrap of the paper.</p><ul><li><p>Each resample of residuals is centered. Without centering, every
+bootstrap path gets a random drift on top of the estimated one, the critical
+values are too high and the test misses bubbles. For a panel of 5 random walks
+the test at the 5% level rejects 1.3% of the time without centering and
+4.3% with it.</p></li>
+<li><p>The bootstrap series have <code>lag + 1</code> lagged differences where the
+paper has <code>lag</code>. The extra lag protects against a <code>lag</code> that is too
+short. When the differences follow an AR(1) with coefficient 0.3 and
+<code>lag = 0</code>, the paper's version rejects 20% of the time at the 5% level
+and the default 3.2%.</p></li>
+</ul><p>These rates are for 100 observations and 400 simulated data sets. The power
+against a bubble is the same or slightly higher with the default: 82.5%
+against 81.5% with <code>lag = 0</code>, and 50.0% against 45.2% with
+<code>lag = 1</code> and autocorrelated differences.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Pavlidis et al. (2016) use a minimum window of 36 observations and report
+results for 4 lags. Their number of bootstrap draws is not stated. The call is
+<code>radf_sb_cv(data, minw = 36, lag = 4, extra_lag = 0, center = FALSE)</code>,
+used with <code>radf(data, minw = 36, lag = 4)</code>.
+Pedersen &amp; Schütte (2020) study single series. They use the default minimum
+window of exuber, choose the lag by BIC with a maximum of <code>floor(8 * (n /
+100)^0.25)</code>, and draw 899 bootstrap samples. The closest call is
+<code>radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot =
+899, extra_lag = 0, center = FALSE)</code>. Their bootstrap series have no intercept and their
+residuals come from a regression that includes the lagged level. These two
+choices are not available.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

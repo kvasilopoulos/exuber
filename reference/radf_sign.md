@@ -93,6 +93,21 @@ the standard PSY test needs for size control, which restricts the number
 standard test is never correctly sized once the number of shifts grows
 at rate `sqrt(T)`, while this test stays close to its nominal size.
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025)
+use a minimum window of 10 percent of the sample, no intercept, and
+critical values from 2000 replications. The call is
+`radf_sign(y, minw = floor(0.1 * n))` with
+`radf_sign_cv(n, minw = floor(0.1 * n))`. The default minimum window of
+exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+as for all its tests. For serial correlation the first paper prewhitens
+the series (Section 8.1) and the second adds a lagged difference (Remark
+6). Neither correction is available. The papers count an unchanged price
+as a fall, and exuber gives it the value zero. This matters only for
+series with unchanged prices.
+
 ## Status
 
 **\[experimental\]**

@@ -45,6 +45,14 @@ An object of class `radf_cv`/`sign_dm_cv`/`mc_cv` with the same
 structure as
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025)
+use 2000 replications, as here, and a minimum window of 10 percent of
+the sample. The call is `radf_sign_dm_cv(n, minw = floor(0.1 * n))`. The
+default minimum window of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md).
+
 ## Status
 
 **\[experimental\]**

@@ -79,6 +79,18 @@ now also computes `badf_cv` and `bsadf_cv`, and not only the three
 scalar critical values. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md).
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2020) and Harvey, Leybourne, Tatlow & Zu (2025)
+use a minimum window of 10 percent of the sample. The call is
+`radf_sign_dm(y, minw = floor(0.1 * n))` with
+`radf_sign_dm_cv(n, minw = floor(0.1 * n))`. The default minimum window
+of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+as for all its tests. The corrections for serial correlation and the
+treatment of unchanged prices are as described in
+[`radf_sign`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md).
+
 ## Status
 
 **\[experimental\]**

@@ -47,6 +47,19 @@ For `radf_mc_cv`, a list with the critical values for the ADF, BADF,
 BSADF and GSADF test statistics. For `radf_mc_distr`, a list with the
 ADF, SADF and GSADF distributions.
 
+## Settings of the authors
+
+Phillips, Shi & Yu (2015) simulate random walks with standard normal
+errors and use 2000 replications (Tables 1 and 8). The critical values
+that exuber downloads by default also come from 2000 replications.
+`radf_mc_cv()` uses 1000 to save time, so the call for their setting is
+`radf_mc_cv(n, nrep = 2000)`. Their random walk has a drift of `1/T` in
+each period and ours has none. As in the paper, the critical value for
+the `bsadf` sequence at each date is that of the SADF statistic for the
+observations up to that date. Phillips, Wu & Yu (2011) use 10000
+replications and a minimum window of 10% of the sample, which is
+`radf_mc_cv(n, minw = floor(0.1 * n), nrep = 10000)`.
+
 ## See also
 
 [`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md)

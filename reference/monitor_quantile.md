@@ -168,6 +168,26 @@ short pointer as a message, once per R session (see
 it as `attr(x, "caveat")`. The numbers for both boundaries are in
 docs/alternative-paradigms.md.
 
+## Settings of the authors
+
+Wu, Shi & Wu (2025) monitor at the quantile selected by their eq. 33 and
+use bootstrap critical values, with 199 replications in the simulations
+and 999 in the application. For one series the closest call is
+`monitor_quantile(y, tau = quantile_test(y)$tau, boundary = "bootstrap", nrep = 199)`,
+and `type = "qpsy"` gives their second statistic. The minimum window of
+their simulations is the default. In the application it is 24 months.
+
+Three parts of their procedure are not available. They compute a new
+critical value at every date from the data up to that date, whereas
+exuber has one boundary for the whole path. They estimate the density
+with an Epanechnikov kernel, and exuber uses a Gaussian one. In the
+application they choose the lag by BIC at every date, and exuber has no
+lags.
+
+The default is `tau = 0.5` because the asymptotic boundary is accurate
+there. For `type = "qpwy"` with 100 Gaussian observations the
+false-alarm rate at the 5% level is 3.0% with either boundary.
+
 ## Status
 
 **\[experimental\]**

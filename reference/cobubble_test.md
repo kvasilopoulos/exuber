@@ -91,6 +91,20 @@ the statistic, the critical value and the p-value. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+The statistic, the choice of the lag and the wild bootstrap are those of
+Evripidou et al. (2022), and `nboot = 500` gives the number of
+replications of their simulations. For their application to monthly
+metal prices they use `lag_grid = -12:12` and `nboot = 5000`. There they
+also replace the variance in the statistic by the long-run variance of
+Newey & West (1994), to allow for autocorrelated residuals. That is not
+available here, so the test can reject co-explosivity too often when the
+residuals are autocorrelated. Before the test they check that each
+series has an explosive episode, with
+[`radf`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
+`radf_wb_cv(y, nboot = 1999)`.
+
 ## Status
 
 **\[experimental\]**

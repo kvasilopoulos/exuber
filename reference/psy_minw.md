@@ -51,6 +51,16 @@ rule 2 gives the share of the sample that PSY (2015) write as
 \\\hat{r}\_e + \delta \log(T)/T\\. Rule 2 is not rounded, because a
 rounded share is 0 for every sample size.
 
+## Settings of the authors
+
+`psy_minw` is the rule that Phillips, Shi & Yu (2015) recommend in
+Section 2.3. Their application uses it (90 of 1680 months) and checks
+the results with windows of 36, 48 and 60 months. `psy_ds` is their
+minimum duration \\\delta \log(T)\\, rounded to a whole number. They let
+`delta` depend on the frequency of the data. For a minimum of one year
+in a sample of 30 years they give 0.7 for yearly and 5 for monthly data
+(footnote 10).
+
 ## References
 
 Phillips, P. C. B., Shi, S., & Yu, J. (2015). Testing for Multiple

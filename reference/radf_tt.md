@@ -40,8 +40,9 @@ radf_tt(data, minw = NULL, kernel = c("uniform", "gaussian"), h = NULL)
 - h:
 
   Bandwidth for the variance-profile kernel regression. The default is
-  `T^(-2/5)`, the midpoint on the log scale of the cross-validation
-  search range \\\[T^{-0.5}, T^{-0.3}\]\\ of the paper.
+  `T^(-2/5)`, a value that the paper gives in Section 4. It is the
+  midpoint on the log scale of the cross-validation search range
+  \\\[T^{-0.5}, T^{-0.3}\]\\ of its simulations.
 
 ## Value
 
@@ -79,6 +80,21 @@ now computes the time-varying `badf_cv` and `bsadf_cv` boundary that the
 last two need, and not only the three scalar critical values that
 [`summary()`](https://rdrr.io/r/base/summary.html) uses. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md).
+
+## Settings of the authors
+
+The defaults are the uniform kernel, the minimum window
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md)
+and no lags, as in the simulations of the paper (Section 5). The default
+bandwidth `T^(-2/5)` is the example given in Section 4. In the
+simulations the authors choose the bandwidth by leave-one-out
+cross-validation between `T^(-0.5)` and `T^(-0.3)`. This is not
+available, but you can pass a bandwidth of your own in `h`. Two details
+differ. The statistic of the paper (eq. 17) uses one variance estimate
+for the full sample, and `radf_tt` uses the residual variance of each
+window. The two agree in large samples under the null. The Gaussian
+kernel of the paper is truncated at -1 and 1, and the one here is not.
+The versions of the paper are not available.
 
 ## Status
 

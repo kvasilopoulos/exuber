@@ -116,6 +116,20 @@ each series. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+cross-validation between `1/(2T)` and `1/6`, 499 bootstrap draws and no
+lags. The call is `radf_sbz_union(y, minw = floor(0.1 * n))`. The
+default minimum window of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+as for all its tests. The paper scales `supBZ` with the ratio of
+critical values at the level of the test. The function always uses the
+ratio at the 0.05 level, so `U` is the statistic of the paper for a test
+at that level. The versions for the 0.10 and 0.01 levels are not
+available.
+
 ## Status
 
 **\[experimental\]**

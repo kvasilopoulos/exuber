@@ -169,6 +169,23 @@ with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">s
 the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>The minimum regime length (<code>trim = 0.1</code>), the minimum window of the first
+step, its \(\ln(T)\) minimum duration and the joining of runs
+(<code>join = 3</code>) are those of Harvey, Leybourne &amp; Whitehouse (2020). Three
+settings differ:</p><ul><li><p>The authors use one lag in the first step. Here it has no lags, and there
+is no argument to change this.</p></li>
+<li><p>The authors test at the 5% level and do not state how they obtain the
+critical values. The default is a wild bootstrap with 199 replications, which
+protects the detection against changing volatility. Pass <code>cv</code> to use another
+set, for example <code><a href="radf_mc_cv.html">radf_mc_cv</a></code>.</p></li>
+<li><p>The authors let the collapse regime be half as long as the others and the
+final regime as short as one observation. Here <code>trim</code> applies to every
+regime, as in <code><a href="dating_hls.html">dating_hls</a></code>.</p></li>
+</ul></div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 

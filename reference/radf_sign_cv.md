@@ -56,6 +56,14 @@ asymptotic (`T = Inf`) sPWY values in Table 1 of the paper. For
 `gsadf_cv` (double-supremum) corresponds to the sPSY row: (2.933, 3.180,
 3.655).
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2020, Table 1) use 2000 replications, as here,
+and a minimum window of 10 percent of the sample. The call is
+`radf_sign_cv(n, minw = floor(0.1 * n))`. The default minimum window of
+exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md).
+
 ## Status
 
 **\[experimental\]**

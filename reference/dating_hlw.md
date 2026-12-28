@@ -116,6 +116,27 @@ the dating table (model, origination, collapse, recovery). See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+The minimum regime length (`trim = 0.1`), the minimum window of the
+first step, its \\\ln(T)\\ minimum duration and the joining of runs
+(`join = 3`) are those of Harvey, Leybourne & Whitehouse (2020). Three
+settings differ:
+
+- The authors use one lag in the first step. Here it has no lags, and
+  there is no argument to change this.
+
+- The authors test at the 5% level and do not state how they obtain the
+  critical values. The default is a wild bootstrap with 199
+  replications, which protects the detection against changing
+  volatility. Pass `cv` to use another set, for example
+  [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
+
+- The authors let the collapse regime be half as long as the others and
+  the final regime as short as one observation. Here `trim` applies to
+  every regime, as in
+  [`dating_hls`](https://kvasilopoulos.github.io/exuber/reference/dating_hls.md).
+
 ## Status
 
 **\[experimental\]**

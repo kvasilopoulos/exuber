@@ -76,6 +76,17 @@ uses a wild bootstrap, for the same reason as
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
 [`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md).
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2019) use a minimum window of 10 percent of the
+sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+cross-validation between `1/(2T)` and `1/6`, no intercept and no lags.
+The call is `radf_sbz(y, minw = floor(0.1 * n))`, and their statistic is
+`sadf`. The default minimum window of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+as for all its tests. The double supremum `gsadf` is an extension that
+the paper only suggests (Section 7).
+
 ## Status
 
 **\[experimental\]**

@@ -106,6 +106,19 @@ Use
 [`radf_wb_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md)
 when volatility may shift.
 
+## Settings of the authors
+
+Phillips & Shi (2020, Section 5) use the default minimum window of
+exuber, 999 bootstrap draws and series that cover the minimum window
+plus a monitoring period of 24 months. They choose the lag by BIC with a
+maximum of 6, separately in every subsample. That selection is not
+available here. The closest call is
+`radf_wb_ps_cv(y, nboot = 999, adflag = 6, type = "bic", tb = minw + 24 - 1)`,
+where `minw = psy_minw(y)`. The criterion then chooses the order of the
+null model only, and the bootstrap statistics have 6 lags. As in the
+paper (eq. 19), the null model is fitted with an intercept and the
+bootstrap series are built without it.
+
 ## References
 
 Phillips, P. C., & Shi, S. (2020). Real time monitoring of asset

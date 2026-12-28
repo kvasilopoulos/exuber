@@ -74,6 +74,14 @@ values `adf_cv`, `sadf_cv` and `gsadf_cv` (one row per series) and
 `badf_cv` and `bsadf_cv` (one array per series, one row per recursion
 point).
 
+## Settings of the authors
+
+Harvey, Leybourne & Zu (2019, Section 4) use normal multipliers, 499
+draws and a minimum window of 10 percent of the sample. The call is
+`radf_sbz_cv(y, minw = floor(0.1 * n))`. The default minimum window of
+exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md).
+
 ## Status
 
 **\[experimental\]**

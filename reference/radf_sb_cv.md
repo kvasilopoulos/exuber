@@ -14,7 +14,9 @@ radf_sb_cv(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  extra_lag = 1L,
+  center = TRUE
 )
 
 radf_sb_distr(
@@ -24,7 +26,9 @@ radf_sb_distr(
   nboot = 500L,
   type = c("fixed", "aic", "bic"),
   max_lag = 8L,
-  seed = NULL
+  seed = NULL,
+  extra_lag = 1L,
+  center = TRUE
 )
 ```
 
@@ -82,11 +86,61 @@ radf_sb_distr(
   as the "seed" attribute. Results are reproducible across the parallel
   and the non-parallel option when you use the same seed.
 
+- extra_lag:
+
+  Number of lagged differences that the bootstrap series have in
+  addition to `lag` (default = 1). Pavlidis et al. (2016) use 0.
+
+- center:
+
+  logical. Whether to subtract the mean of each resample of residuals
+  (default `TRUE`). Pavlidis et al. (2016) do not. See the section on
+  differences from the paper.
+
 ## Value
 
 For `radf_sb_cv`, a list with the critical values for the panel BSADF
 and panel GSADF test statistics. For `radf_sb_distr`, a numeric vector
 with the distribution of the panel GSADF statistic.
+
+## Differences from the paper
+
+The default departs from Appendix B of Pavlidis et al. (2016) in two
+places. A note says so the first time you call the function in an R
+session. Use `extra_lag = 0, center = FALSE` for the bootstrap of the
+paper.
+
+- Each resample of residuals is centered. Without centering, every
+  bootstrap path gets a random drift on top of the estimated one, the
+  critical values are too high and the test misses bubbles. For a panel
+  of 5 random walks the test at the 5% level rejects 1.3% of the time
+  without centering and 4.3% with it.
+
+- The bootstrap series have `lag + 1` lagged differences where the paper
+  has `lag`. The extra lag protects against a `lag` that is too short.
+  When the differences follow an AR(1) with coefficient 0.3 and
+  `lag = 0`, the paper's version rejects 20% of the time at the 5% level
+  and the default 3.2%.
+
+These rates are for 100 observations and 400 simulated data sets. The
+power against a bubble is the same or slightly higher with the default:
+82.5% against 81.5% with `lag = 0`, and 50.0% against 45.2% with
+`lag = 1` and autocorrelated differences.
+
+## Settings of the authors
+
+Pavlidis et al. (2016) use a minimum window of 36 observations and
+report results for 4 lags. Their number of bootstrap draws is not
+stated. The call is
+`radf_sb_cv(data, minw = 36, lag = 4, extra_lag = 0, center = FALSE)`,
+used with `radf(data, minw = 36, lag = 4)`. Pedersen & Schütte (2020)
+study single series. They use the default minimum window of exuber,
+choose the lag by BIC with a maximum of `floor(8 * (n / 100)^0.25)`, and
+draw 899 bootstrap samples. The closest call is
+`radf_sb_cv(y, type = "bic", max_lag = floor(8 * (n / 100)^0.25), nboot = 899, extra_lag = 0, center = FALSE)`.
+Their bootstrap series have no intercept and their residuals come from a
+regression that includes the lagged level. These two choices are not
+available.
 
 ## References
 

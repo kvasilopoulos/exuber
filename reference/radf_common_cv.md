@@ -6,12 +6,11 @@ under its own null of no common explosive factor. The null is a panel of
 `N` *independent* random walks, from which one principal component is
 extracted and tested exactly as in
 [`radf_common`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md).
-Independent validation showed that
-[`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
-whose critical values do not depend on the panel width, is badly
-undersized as a stand-in for this null once `N` grows past a handful of
-series. The null distribution here does depend on `N`, so `N` must match
-the panel on which
+The critical values of
+[`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+do not depend on the panel width and are too low for this null once `N`
+grows past a handful of series. The null distribution here does depend
+on `N`, so `N` must match the panel on which
 [`radf_common`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md)
 was run.
 
@@ -64,6 +63,16 @@ so you can use it as the `cv` argument of
 `tidy` and `autoplot` on a
 [`radf_common`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md)
 result.
+
+## Settings of the authors
+
+The null model here is ours. In Chen, Phillips & Shi (2023) one I(1)
+factor drives the whole panel when there is no bubble, and by their
+Theorem 4.3 the critical values are then those of
+`radf_mc_cv(n, nrep = 2000)`. They are lower, so the test rejects more
+often. In their application the authors use a bootstrap of the factor
+(see
+[`radf_common`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md)).
 
 ## Status
 

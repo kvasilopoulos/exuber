@@ -76,18 +76,20 @@ Mathematical Finance*. The asymptotic theory the paper relies on is in a
 companion paper that is still an arXiv preprint and has not been peer
 reviewed. Every other method in the package rests on peer-reviewed
 theory, so the evidence behind this one is weaker. Its statistic is the
-`badf` sequence that
-[`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
-already computes, compared against two closed-form thresholds that
-depend only on the sample size and come from the applied methodology of
-the paper. It is an option of
+number of observations times the estimated autoregressive root minus
+one, for every expanding window. It is compared with two closed-form
+thresholds that depend only on the sample size and come from the applied
+methodology of the paper. The rule does not control the share of series
+that get an episode by chance: about 12% of random walks of 100
+observations do with the default minimum duration of `log(n)` periods,
+and 38% without one. It is an option of
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
 and not a separate function.
 
 ``` r
 
 res <- radf(sim_data, lag = 0)
-datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
+datestamp(res, option = "svadf")
 #> 
 #> ── Datestamp (min_duration = 5) ──────────────── SV-ADF (Sarkar & Wells 2026) ──
 #> 
@@ -95,11 +97,15 @@ datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data)))
 #> 
 #> psy1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    48   48  49        1 positive   FALSE
+#> 1    48   50  56        8 positive   FALSE
 #> 
 #> psy2 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    23   23  24        1 positive   FALSE
+#> 1    22   40  41       19 positive   FALSE
+#> 
+#> div :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1    20   22  25        5 positive   FALSE
 ```
 
 The result is an ordinary
@@ -110,13 +116,14 @@ method shows the episodes as ranges, one row per series:
 
 ``` r
 
-autoplot(datestamp(res, option = "svadf", min_duration = psy_ds(nrow(sim_data))))
+autoplot(datestamp(res, option = "svadf"))
 ```
 
 ![](experimental-methods_files/figure-html/svadf-plot-1.png)
 
-`psy1` and `psy2` receive clear origination and collapse dates, while
-`evans`, `div` and `blan` never cross the threshold in this panel.
+`psy1` and `psy2` receive clear origination and collapse dates. `div`
+gets a short episode of five periods, the minimum duration, while
+`evans` and `blan` get none.
 
 ## Using them responsibly
 
@@ -125,11 +132,10 @@ Both methods are worth using.
 dates only a series whose reversed GSADF test rejects, so its
 false-detection rate is at the nominal level, and with
 `min_duration = psy_ds(n)` its crisis origination date is close to
-unbiased in our checks. The point statistic of
-`datestamp(option = "svadf")` is reliable, but its thresholds rest on
-theory that has not been peer reviewed, so it should not be the only
-basis for a claim about false-alarm rates or exact calibration. When
-that matters, prefer
+unbiased in our checks. The thresholds of `datestamp(option = "svadf")`
+rest on theory that has not been peer reviewed, and it dates some random
+walks by chance, so it should not be the only basis for a claim about
+false-alarm rates or exact calibration. When that matters, prefer
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md) and
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
 or one of the peer-reviewed alternatives in

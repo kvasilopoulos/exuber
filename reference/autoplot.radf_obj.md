@@ -67,10 +67,12 @@ shade_exceedance(
 
 - min_duration:
 
-  The minimum duration of an explosive period for it to be reported
-  (default = 0). With `option = "svadf"` it applies both to the run
-  above the origination threshold and to the run below the collapse
-  threshold.
+  The minimum duration of an explosive period for it to be reported. The
+  default is 0, and `log(n)`
+  ([`psy_ds`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md))
+  with `option = "svadf"`. With `option = "svadf"` it applies both to
+  the run above the origination threshold and to the run below the
+  collapse threshold.
 
 - select_series:
 

@@ -139,6 +139,18 @@ critical-value function, which is data-dependent and uses a wild bootstrap, for
 the same reason as <code><a href="radf.html">radf()</a></code> and <code><a href="radf_wb_cv.html">radf_wb_cv</a></code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Harvey, Leybourne &amp; Zu (2019) use a minimum window of 10 percent of the
+sample, a Gaussian kernel, a bandwidth chosen by leave-one-out
+cross-validation between <code>1/(2T)</code> and <code>1/6</code>, no intercept and no
+lags. The call is <code>radf_sbz(y, minw = floor(0.1 * n))</code>, and their
+statistic is <code>sadf</code>. The default minimum window of exuber is
+<code><a href="psy_minw.html">psy_minw</a></code>, as for all its tests. The double supremum <code>gsadf</code>
+is an extension that the paper only suggests (Section 7).</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 

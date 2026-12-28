@@ -51,25 +51,26 @@ computed on the first principal component of the panel, with the fitted
 
 ## Details
 
-Theorem 4.3 of the paper claims that the null limiting distribution of
-the resulting statistic is asymptotically identical to the standard
-PSY/GSADF distribution, which would let
+The critical values depend on what the series have in common when there
+is no bubble. In the null model of the paper one I(1) factor drives the
+whole panel, and Theorem 4.3 states that the limit of the statistic is
+then that of the standard PSY statistic, which is what
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-apply directly. An independent validation found that this identity does
-**not** hold at practical panel widths `N`. At `N = 100` the true
-critical value is more than double that of
-[`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
-and the gap grows as `N` increases. PCA on a panel of independent
-(non-cointegrated) I(1) series does not behave like a single random walk
-once there are more series from which transient co-movement can arise.
-Use
+simulates. The null model of
 [`radf_common_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
-for the critical values and **not**
+is a panel of independent random walks. The first principal component
+then picks up movements that the series share by chance, and the
+critical values grow with the panel width `N`. At `N = 100` they are
+more than double those of
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md).
-The critical values of
+We recommend
+[`radf_common_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
+when the series may be unrelated, because the values of
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-do not depend on the panel width, and they are badly undersized here
-once `N` grows past a handful of series.
+are then much too low. For a panel that is known to share a stochastic
+trend
+[`radf_common_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
+is conservative.
 
 ## Note
 
@@ -82,6 +83,32 @@ values. The full [`summary()`](https://rdrr.io/r/base/summary.html),
 [`datestamp`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
 `tidy` and `autoplot` pipeline therefore works (see
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)).
+
+## Settings of the authors
+
+Chen, Phillips & Shi (2023) use the default minimum window of exuber in
+their application (21 of 123 months). Their settings differ from the
+defaults in three places.
+
+- They extract the factor without removing the mean of each series. The
+  call is `radf(X %*% eigen(crossprod(X))$vectors[, 1])` for a matrix
+  `X`.
+
+- They choose the lag by BIC with at most four. That is not available,
+  and this function has no `lag` argument. A fixed lag is possible with
+  `radf(f, lag = 1)`, where `f` is `attr(x, "prcomp")$x[, 1]` for a
+  result `x` of this function.
+
+- Their critical values come from the bootstrap of Phillips & Shi (2020)
+  on the factor, with 5000 replications and the size controlled over 12
+  months. The call is
+  `radf_wb_ps_cv(f, nboot = 5000, tb = psy_minw(n) + 11)`. The bootstrap
+  series of the authors also contain the estimated intercept, which
+  [`radf_wb_ps_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
+  leaves out.
+
+These settings are taken from the working paper (Cowles Foundation
+Discussion Paper 2251).
 
 ## Status
 

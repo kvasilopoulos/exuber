@@ -50,7 +50,7 @@ exuber_functions(family = "monitor")
 #>   <chr>            <chr>       <chr>                                            
 #> 1 monitor          adf,monitor Real-time monitoring (Family A); reuses radf()'s…
 #> 2 monitor_cusum    monitor     CUSUM/CUSUMV real-time monitoring, closed-form b…
-#> 3 monitor_lbi      monitor     Sequential extension of lbi_test(), constant-bou…
+#> 3 monitor_lbi      monitor     Sequential extension of lbi_test(), weighted or …
 #> 4 monitor_quantile monitor     QPWY/QPSY recursive quantile-regression monitori…
 ```
 
@@ -65,7 +65,7 @@ threshold-crossing rule of Phillips, Shi and Yu to any `radf_obj` and
 [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
 normally needs a `radf_cv`, with one exception.
 `datestamp(object, option = "svadf")` runs the asymmetric-threshold
-dating of Sarkar & Wells (2026) directly on `object$badf` and needs no
+dating of Sarkar & Wells (2026) on the data in `object` and needs no
 critical value (see
 [`vignette("experimental-methods")`](https://kvasilopoulos.github.io/exuber/articles/experimental-methods.md)).
 

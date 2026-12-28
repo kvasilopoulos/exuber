@@ -111,18 +111,17 @@ attribute (<code>attr(x, "prcomp")</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Theorem 4.3 of the paper claims that the null limiting distribution of the
-resulting statistic is asymptotically identical to the standard PSY/GSADF
-distribution, which would let <code><a href="radf_mc_cv.html">radf_mc_cv</a></code> apply directly. An
-independent validation found that this identity does <strong>not</strong> hold at
-practical panel widths <code>N</code>. At <code>N = 100</code> the true critical value is
-more than double that of <code><a href="radf_mc_cv.html">radf_mc_cv</a></code>, and the gap grows as <code>N</code>
-increases. PCA on a panel of independent (non-cointegrated) I(1) series does not
-behave like a single random walk once there are more series from which
-transient co-movement can arise. Use <code><a href="radf_common_cv.html">radf_common_cv</a></code> for the
-critical values and <strong>not</strong> <code><a href="radf_mc_cv.html">radf_mc_cv</a></code>. The critical values of
-<code><a href="radf_mc_cv.html">radf_mc_cv</a></code> do not depend on the panel width, and they are badly
-undersized here once <code>N</code> grows past a handful of series.</p>
+    <p>The critical values depend on what the series have in common when there is no
+bubble. In the null model of the paper one I(1) factor drives the whole panel, and
+Theorem 4.3 states that the limit of the statistic is then that of the standard
+PSY statistic, which is what <code><a href="radf_mc_cv.html">radf_mc_cv</a></code> simulates. The null model of
+<code><a href="radf_common_cv.html">radf_common_cv</a></code> is a panel of independent random walks. The first
+principal component then picks up movements that the series share by chance, and
+the critical values grow with the panel width <code>N</code>. At <code>N = 100</code> they are
+more than double those of <code><a href="radf_mc_cv.html">radf_mc_cv</a></code>. We recommend
+<code><a href="radf_common_cv.html">radf_common_cv</a></code> when the series may be unrelated, because the values
+of <code><a href="radf_mc_cv.html">radf_mc_cv</a></code> are then much too low. For a panel that is known to
+share a stochastic trend <code><a href="radf_common_cv.html">radf_common_cv</a></code> is conservative.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -131,6 +130,27 @@ factor, and <code><a href="radf_common_cv.html">radf_common_cv()</a></code> comp
 alongside the scalar critical values. The full <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>,
 <code><a href="datestamp.html">datestamp</a></code>, <code>tidy</code> and <code>autoplot</code> pipeline therefore works
 (see <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis", package = "exuber")</a></code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Chen, Phillips &amp; Shi (2023) use the default minimum window of exuber in their
+application (21 of 123 months). Their settings differ from the defaults in three
+places.</p><ul><li><p>They extract the factor without removing the mean of each series. The
+call is <code>radf(X %*% eigen(crossprod(X))$vectors[, 1])</code> for a matrix
+<code>X</code>.</p></li>
+<li><p>They choose the lag by BIC with at most four. That is not available, and
+this function has no <code>lag</code> argument. A fixed lag is possible with
+<code>radf(f, lag = 1)</code>, where <code>f</code> is <code>attr(x, "prcomp")$x[, 1]</code> for a
+result <code>x</code> of this function.</p></li>
+<li><p>Their critical values come from the bootstrap of Phillips &amp; Shi (2020) on
+the factor, with 5000 replications and the size controlled over 12 months. The
+call is <code>radf_wb_ps_cv(f, nboot = 5000, tb = psy_minw(n) + 11)</code>. The
+bootstrap series of the authors also contain the estimated intercept, which
+<code><a href="radf_wb_ps_cv.html">radf_wb_ps_cv</a></code> leaves out.</p></li>
+</ul><p>These settings are taken from the working paper (Cowles Foundation Discussion
+Paper 2251).</p>
     </div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>

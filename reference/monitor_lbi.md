@@ -1,18 +1,24 @@
 # Sequential LBI Monitoring for an Unknown Bubble Start Date (Breitung & Diegel 2025)
 
-`monitor_lbi` implements the sequential, constant-boundary extension of
-the locally best invariant statistic of
+`monitor_lbi` implements the sequential extension of the locally best
+invariant statistic of
 [`lbi_test`](https://kvasilopoulos.github.io/exuber/reference/lbi_test.md).
 It monitors a series in real time when the start date of the bubble is
 unknown. After a training window `[1, T*]` that is assumed free of
-exuberance, it compares the (optionally exponentially weighted) partial
-sum of the post-training first differences with a constant boundary and
-flags the first monitoring date at which the boundary is breached.
+exuberance, it compares the exponentially weighted partial sum of the
+post-training first differences with a boundary and flags the first
+monitoring date at which the boundary is breached.
 
 ## Usage
 
 ``` r
-monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)
+monitor_lbi(
+  data,
+  r_star = 0.5,
+  c_bar = 2.1,
+  sig_lvl = 95,
+  boundary = c("weighted", "constant")
+)
 ```
 
 ## Arguments
@@ -38,11 +44,12 @@ monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)
 
   Exponential up-weighting parameter for later monitoring observations,
   which are more likely to be bubble-like (their eq. 12), `>= 0`. The
-  default `0` is the flat-weight "mCUSUM" variant, which is appropriate
-  when a bubble is equally likely to start at any point in the
-  monitoring window. For a moderate gain in power when a bubble that
-  starts partway through the window is more plausible, the paper
-  suggests `2`. The critical values (`sig_lvl`) are the same for every
+  default `2.1` is the value of the authors for real-time monitoring,
+  and the weighted boundary has critical values for this value only. `0`
+  is the flat-weight "mCUSUM" variant, which weights every monitoring
+  date equally. Its weighted boundary is constant, so both choices of
+  `boundary` then give the same result. Any other value needs
+  `boundary = "constant"`, whose critical values are the same for every
   `c_bar`.
 
 - sig_lvl:
@@ -51,10 +58,16 @@ monitor_lbi(data, r_star = 0.5, c_bar = 0, sig_lvl = 95)
   one of `90`, `95`, `97.5`, `99` or `99.5`. Table 1 of Breitung &
   Diegel tabulates only these.
 
+- boundary:
+
+  `"weighted"` (default) for a boundary proportional to the weights, or
+  `"constant"` for a flat one.
+
 ## Value
 
 An object of class `monitor_lbi_obj`: a list with the statistic path in
-the monitoring region (`stat`), the constant `boundary`, the length of
+the monitoring region (`stat`), the `boundary` (one value for each
+monitoring date, or a single number if it is constant), the length of
 the training window `T_star`, and `alarm` and `alarm_date` (the first
 breach, `NA` if there is none).
 
@@ -65,17 +78,23 @@ of the monitoring horizon, converges to a standard Brownian motion on
 `[0, 1]` under the null. The normalization is not `sqrt(t)`, which
 differs from the Chu-Stinchcombe-White-style boundary of
 [`monitor_cusum`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md).
-A single constant boundary therefore controls size uniformly across the
-whole monitoring window. The paper shows that this constant-boundary
-detector ("mCUSUM" at `c_bar = 0`, "wCUSUM" at `c_bar > 0`) is more
-powerful than the classical CUSUM test with a time-varying boundary, to
-which it is compared.
+One critical value therefore controls the probability of a false alarm
+over the whole monitoring window.
+
+With `boundary = "weighted"`, the default, the boundary is proportional
+to the weights, so it is low at the start of the monitoring period and
+rises with them. With `boundary = "constant"` it is one number. In the
+retrospective comparison of the paper this constant-boundary detector
+("mCUSUM" at `c_bar = 0`, "wCUSUM" at `c_bar > 0`) is more powerful than
+the classical CUSUM test with a time-varying boundary.
 
 ## Note
 
-The critical value is the published constant boundary in Table 1 of
-Breitung & Diegel (2025), so it is a table lookup and needs no
-simulation.
+The critical values are a table lookup and need no simulation when you
+call the function. Those of the constant boundary are in Table 1 of
+Breitung & Diegel (2025). For the weighted boundary they publish the
+value of the 5% level, 1.25. We simulated the values of the other
+levels: 1.10, 1.37, 1.52 and 1.63 for `sig_lvl` 90, 97.5, 99 and 99.5.
 
 The function returns its own class and not `radf_obj`, so it does not
 work with [`summary()`](https://rdrr.io/r/base/summary.html),
@@ -87,15 +106,35 @@ the boundary and the alarm. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+Breitung & Diegel (2025) use two detectors for real-time monitoring
+(their Section 4.2). One has the weights of `c_bar = 2.1` and a boundary
+that is proportional to the weights, with a critical value of 1.25 at
+the 5% level. This is the default. The other has flat weights and the
+constant boundary, 1.95 at the 5% level, which is `c_bar = 0`.
+
+`c_bar = 2` with `boundary = "constant"` is the detector that they
+recommend for a retrospective test. Its small early weights delay the
+alarm in monitoring. We compared the three on 5000 series of 200
+observations with a training window of 100 and a root of 1.03 from
+observation 130. By the end of the sample 42% have an alarm with the
+default, 41% with flat weights and 44% with the retrospective detector.
+In the first 20 periods of the bubble the shares are 13.1%, 8.7% and
+0.8%.
+
+The variance comes from the training window, as in the paper. The
+detector is therefore not robust to a change in volatility after the
+training window.
+
 ## Status
 
 **\[experimental\]**
 
 ## References
 
-Breitung, J., & Diegel, M. (2025). A locally best invariant sequential
-test for explosive behavior in the presence of nonstationary volatility.
-Journal of Time Series Analysis.
+Breitung, J., & Diegel, M. (2025). Sequential detector statistics for
+speculative bubbles. Journal of Time Series Analysis, 46(5), 829-845.
 
 ## See also
 
@@ -121,16 +160,16 @@ y <- sim_psy1(n = 200, te = 150, tf = 200, seed = 7)
 res <- monitor_lbi(y, r_star = 100)
 print(res) # alarm should fire soon after t = 150
 #> 
-#> ── monitor_lbi (T* = 100 / 200, c_bar = 0, b_alpha = 1.95) ─────────────────────
+#> ── monitor_lbi (T* = 100 / 200, c_bar = 2.1, weighted boundary, b_alpha = 1.25) 
 #> 
 #>    series  alarm  alarm_date
-#>   series1    155         155
+#>   series1    154         154
 #> 
 autoplot(res)
 
 
-# wCUSUM: exponentially up-weight later monitoring observations
-autoplot(monitor_lbi(y, r_star = 100, c_bar = 2))
+# Flat weights and a constant boundary
+autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
 
 # }
 ```

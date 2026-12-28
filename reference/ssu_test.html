@@ -172,6 +172,20 @@ with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">s
 the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>The minimum windows, the regressions and the critical values are those of
+Kurozumi &amp; Nishi (2025), so the defaults give their SSU test at the 0.05
+level. They recommend the union, which is <code>ssu_test(y, union = TRUE)</code>.
+The paper does not state which critical values it uses for SADF and GSADF in
+the union. exuber uses finite-sample values.
+The size of SSU depends on the level at which the series starts. In our
+simulations of 100 observations at the 0.05 level it rejects 7.8 percent of
+random walks that start at 0, and 2.8 percent of those that start at 173, the
+starting level in the paper, which reports 3.7 percent.</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 

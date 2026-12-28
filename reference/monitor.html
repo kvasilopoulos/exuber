@@ -157,8 +157,10 @@ which the scaling constants of his boundary function are tabulated.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>monitor_obj</code>: a list with the full-sample
 statistic path (<code>stat</code>, which is <code>bsadf</code> for
-<code>boundary = "bootstrap"</code> and <code>badf</code> for <code>"kurozumi"</code> and
-<code>"fluc"</code>), the calibrated <code>boundary</code> (one flat value for each series),
+<code>boundary = "bootstrap"</code> and <code>badf</code> for <code>"kurozumi"</code>; with
+<code>"fluc"</code> or <code>s0 &gt; 0</code> the path covers the monitoring period only), the
+calibrated <code>boundary</code> (one flat value for each series, or a path over the
+monitoring period with <code>"fluc"</code> or <code>s0 &gt; 0</code>),
 the length of the training window <code>T_star</code>, and <code>alarm</code> and
 <code>alarm_date</code> (the first observation or date in the monitoring period at
 which <code>stat</code> breaches the boundary, <code>NA</code> if it never does).</p>
@@ -185,10 +187,13 @@ which varies with <code>k</code> and is not constant, together with its own publ
 scaling constant. <code>sig_lvl</code> must be one of <code>90</code>, <code>95</code> or
 <code>99</code>, the levels that his table tabulates.</p>
 <p><code>boundary = "fluc"</code> implements the FLUC detector of Homm &amp; Breitung (2012).
-Their <code>DF_{t/n}</code> is also exactly the <code>badf</code> sequence of <code><a href="radf.html">radf()</a></code>,
-and it is compared with a published constant from their Table 7 (the case
-without detrending) and not with a simulated one. <code>sig_lvl</code> must be one of
-<code>90</code>, <code>95</code> or <code>99</code>.</p>
+The statistic is the expanding-window ADF t-statistic without an intercept,
+computed on the series minus its first observation. An alarm is raised when it
+exceeds <code>sqrt(b + log(t / T*))</code>, where <code>b</code> is the published constant of
+their Table 7 (the case without detrending) for the training length and the
+horizon <code>n / T*</code>. The table assumes a random walk without drift under the
+null. It covers training lengths up to 100, and longer training windows use the
+values for 100. <code>sig_lvl</code> must be one of <code>90</code>, <code>95</code> or <code>99</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -198,6 +203,32 @@ with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">s
 <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis", package = "exuber")</a></code> for which functions fit
 the shared pipeline and which do not.</p>
     </div>
+    <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<ul><li><p><code>"bootstrap"</code>: Phillips &amp; Shi (2020) have no separate training
+window. They monitor from the first date after the minimum window, fit the
+null model on the full sample, use 999 bootstrap replications, control the size
+over a span that the user chooses (two years of monthly data in their
+application), and select up to 6 lags by BIC in each sub-sample. We fit the null
+model on the training window only, because a user who monitors in real time does
+not have the later data. The size is controlled over a span as long as the
+training window, and the defaults are 500 replications and no lags. For their
+procedure use <code><a href="radf.html">radf</a></code> and <code><a href="datestamp.html">datestamp</a></code> with
+<code>radf_wb_ps_cv(y, nboot = 999, tb = ps_tb(length(y), "monthly", 2))</code>. The
+choice of the lag in each sub-sample is not available.</p></li>
+<li><p><code>"kurozumi"</code>: the statistic and the critical values are those of
+Kurozumi (2020), who uses <code>s0</code> of 0, 0.4 and 0.8 and training windows of 50,
+100 and 200 observations. With serially correlated errors he selects up to 4 lags
+by BIC at each date, which is not available. With <code>s0 &gt; 0</code> the statistic has
+no lags and <code>lag</code> is ignored. This boundary is the default in the Python
+package pyexuber.</p></li>
+<li><p><code>"fluc"</code>: the statistic and the boundary are those of Homm &amp;
+Breitung (2012). Their simulations use a training window of one fifth of the
+sample (<code>r_star = 0.2</code>). Their version for a series with a drift (Table 7,
+part ii) is not available.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 

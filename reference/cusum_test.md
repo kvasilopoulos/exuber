@@ -61,6 +61,14 @@ All critical values are published asymptotic values (Table I of Kurozumi
 & Nishi 2025). No minimum window is needed, because the paper finds the
 statistics insensitive to it.
 
+## Settings of the authors
+
+The defaults are those of Kurozumi & Nishi (2025): no minimum window, a
+variance of the differences computed without subtracting their mean, and
+the critical values of Table I. For CSSQ and GCSSQ each tail has half of
+the level, as in the paper. The authors report their simulations at the
+0.05 level, which is `sig_lvl = 95`.
+
 ## Status
 
 **\[experimental\]**

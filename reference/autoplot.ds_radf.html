@@ -140,6 +140,7 @@ of the bars).</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="datestamp.html">datestamp</a></span><span class="op">(</span><span class="fu"><a href="radf.html">radf</a></span><span class="op">(</span><span class="va">sim_data_wdate</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Using `date` as index variable.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Note: `datestamp()` departs from Phillips, Shi &amp; Yu (2015). It dates a series only if the overall test rejects, and by default sets no minimum duration. In our simulations this has the same false-dating rate as their rule and finds more bubbles. Use `require_rejection = FALSE, min_duration = psy_ds(n)` for the published version, and see `?datestamp`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Using precomputed critical values for `cv`.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">ds</span><span class="op">)</span></span></span>

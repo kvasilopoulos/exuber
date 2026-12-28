@@ -91,6 +91,13 @@ and
 now compute the same boundary (see
 [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)).
 
+## Settings of the authors
+
+Kurozumi, Skrobotov & Tsarev use asymptotic critical values, which for
+STADF are the three numbers above. The function simulates finite-sample
+values instead, at the `n` you give. Use `minw = floor(0.1 * n)` and a
+large `n` to approach the values of the paper.
+
 ## Status
 
 **\[experimental\]**

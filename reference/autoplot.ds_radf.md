@@ -79,6 +79,7 @@ autoplot(
 # \donttest{
 ds <- datestamp(radf(sim_data_wdate))
 #> Using `date` as index variable.
+#> Note: `datestamp()` departs from Phillips, Shi & Yu (2015). It dates a series only if the overall test rejects, and by default sets no minimum duration. In our simulations this has the same false-dating rate as their rule and finds more bubbles. Use `require_rejection = FALSE, min_duration = psy_ds(n)` for the published version, and see `?datestamp`.
 #> Using precomputed critical values for `cv`.
 
 autoplot(ds)

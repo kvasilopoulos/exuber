@@ -110,9 +110,9 @@ or <code>4</code> (KS: adds a final unit-root recovery regime after the collapse
 
 
 <dt id="arg-trim">trim<a class="anchor" aria-label="anchor" href="#arg-trim"></a></dt>
-<dd><p>Minimum fraction of the (differenced) sample required on either side
-of each breakpoint search (default 0.05, as in the empirical application of KS.
-PDC use 0.05 to 0.1 in their simulations).</p></dd>
+<dd><p>Minimum fraction of the (differenced) sub-sample required on either
+side of each breakpoint search (default 0.05, the value that PDC and KS use for
+the full sample).</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
@@ -148,10 +148,9 @@ critical value. This function instead fits an explicit regime-switching model
 directly to the series, and it needs no critical values. PDC prove that the
 collapse date is identified first, because its effect on the residual sum of
 squares dominates that of the origination date. This justifies estimating the
-breaks sequentially and not jointly. The alternative of Harvey, Leybourne &amp;
-Sollis (2017) selects among models by BIC and fits them jointly, and it is not
-implemented here (see the package's enhancement notes for the cost and benefit
-considerations).</p>
+breaks sequentially and not jointly. <code><a href="dating_hls.html">dating_hls</a></code> implements the
+alternative of Harvey, Leybourne &amp; Sollis (2017), which selects among models by
+BIC and fits the breaks of each model jointly.</p>
 <p><code>type = "wls"</code> adds the correction of Kurozumi &amp; Skrobotov (2023) for
 time-varying volatility. The function first fits the plain (<code>"ols"</code>) model
 and collects its fitted residuals for each regime. It then smooths their squares
@@ -171,6 +170,22 @@ with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">s
 the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Pang, Du &amp; Chong (2021) fit three regimes and search the first break between 5%
+and 95% of the sample, which are the defaults here. Kurozumi &amp; Skrobotov (2023)
+fit four regimes (<code>regimes = 4</code>), and in their application they choose the
+number of regimes by BIC, which is not available. Their version for time-varying
+volatility is <code>dating_pdc(y, regimes = 4, type = "wls")</code>, with a Gaussian
+kernel and a bandwidth from leave-one-out cross-validation, as here. The plain
+estimator is the default because it is the method of the two earlier papers.</p>
+<p>One detail differs. Kurozumi &amp; Skrobotov exclude 5% of the full sample at each
+end of every search. Here the later searches exclude 5% of the sub-sample, which
+is a smaller number of observations. The authors found almost no difference
+between 5% and 1%.</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 
@@ -179,10 +194,11 @@ the shared pipeline and which do not.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Pang, T., Du, L., &amp; Chong, T. T. L. (2021). Estimating
-multiple breaks in the bubble regime with SSR minimization. Journal of
-Management Science and Engineering.</p>
-<p>Kurozumi, E., &amp; Skrobotov, A. (2023). Bubble dating: a
-sequential testing approach.</p>
+multiple breaks in nonstationary autoregressive models. Journal of
+Econometrics, 221(1), 277-311.</p>
+<p>Kurozumi, E., &amp; Skrobotov, A. (2023). On the asymptotic
+behavior of bubble date estimators. Journal of Time Series Analysis, 44(4),
+359-373.</p>
 <p>Kurozumi, E., &amp; Skrobotov, A. (2023). Improving the accuracy
 of bubble date estimators under time-varying volatility.
 arXiv:2306.02977.</p>

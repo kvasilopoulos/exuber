@@ -172,6 +172,21 @@ volatility triples half-way through, the SADF test at the 5% level rejected
 shift.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Phillips &amp; Shi (2020, Section 5) use the default minimum window of exuber, 999
+bootstrap draws and series that cover the minimum window plus a monitoring
+period of 24 months. They choose the lag by BIC with a maximum of 6,
+separately in every subsample. That selection is not available here. The
+closest call is <code>radf_wb_ps_cv(y, nboot = 999, adflag = 6, type = "bic",
+tb = minw + 24 - 1)</code>, where <code>minw = psy_minw(y)</code>. The criterion then
+chooses the order of the null model only, and the bootstrap statistics have 6
+lags.
+As in the paper (eq. 19), the null model is fitted with an intercept and the
+bootstrap series are built without it.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Phillips, P. C., &amp; Shi, S. (2020). Real time monitoring of
 asset markets: Bubbles and crises. In Handbook of Statistics (Vol. 42, pp. 61-80). Elsevier.</p>

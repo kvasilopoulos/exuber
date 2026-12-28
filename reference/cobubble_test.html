@@ -152,6 +152,20 @@ with <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">s
 the shared pipeline and which do not.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>The statistic, the choice of the lag and the wild bootstrap are those of Evripidou
+et al. (2022), and <code>nboot = 500</code> gives the number of replications of their
+simulations. For their application to monthly metal prices they use
+<code>lag_grid = -12:12</code> and <code>nboot = 5000</code>. There they also replace the
+variance in the statistic by the long-run variance of Newey &amp; West (1994), to
+allow for autocorrelated residuals. That is not available here, so the test can
+reject co-explosivity too often when the residuals are autocorrelated. Before the
+test they check that each series has an explosive episode, with <code><a href="radf.html">radf</a></code>
+and <code>radf_wb_cv(y, nboot = 1999)</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 

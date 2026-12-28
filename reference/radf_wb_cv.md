@@ -57,11 +57,12 @@ radf_wb_distr(
 - dist_skew:
 
   Logical. If TRUE, use the fixed right-skewed multiplier distribution
-  of Hafner (2020) instead of the default standard normal or
-  (`dist_rad = TRUE`) Rademacher one. It is appropriate when the return
-  distribution of the series is itself clearly right-skewed, as for the
-  cryptocurrency returns in the application of that paper. At most one
-  of `dist_rad` and `dist_skew` may be `TRUE`.
+  of Hafner (2020), and only that part of the paper, instead of the
+  default standard normal or (`dist_rad = TRUE`) Rademacher one. It is
+  appropriate when the return distribution of the series is itself
+  clearly right-skewed, as for the cryptocurrency returns in the
+  application of that paper. At most one of `dist_rad` and `dist_skew`
+  may be `TRUE`.
 
 - seed:
 
@@ -84,6 +85,25 @@ and GSADF distributions.
 The function applies a wild bootstrap re-sampling scheme to construct
 the bootstrap analogue of the test of Phillips et al. (2015). The
 bootstrap test is asymptotically robust to non-stationary volatility.
+
+## Settings of the authors
+
+Harvey et al. (2016, Section 6) use a minimum window of 10 percent of
+the sample, 499 bootstrap draws, normal multipliers and no lags. They
+study the SADF statistic only. The call is
+`radf_wb_cv(y, minw = floor(0.1 * n), nboot = 499)`, used with
+`radf(y, minw = floor(0.1 * n))`. Their application uses 9999 draws and
+up to 6 lags, chosen by BIC, in the observed statistic. The default
+minimum window of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+the rule of Phillips et al. (2015), as for all its tests. The Rademacher
+option is not in the paper. Hafner (2020) also uses a window of 10
+percent, with 5000 draws. The closest call is
+`radf_wb_cv(y, minw = floor(0.1 * n), nboot = 5000, dist_skew = TRUE)`.
+That paper resamples the residuals of an autoregression with an
+intercept and computes the statistic with the same lags. Here
+`dist_skew` changes the multiplier only and applies it to the first
+differences, and the rest of the procedure is not available.
 
 ## References
 

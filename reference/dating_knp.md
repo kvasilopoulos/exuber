@@ -81,6 +81,18 @@ the dating table (model, origination, collapse, recovery). See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
 
+## Settings of the authors
+
+Kejriwal, Nguyen & Perron (2025) report their simulations and their
+application with a trimming of 0.10, and they describe the results for
+0.05 as very similar. `trim = 0.1` gives their setting. The default is
+0.05 because it allows shorter episodes and matches
+[`dating_hls`](https://kvasilopoulos.github.io/exuber/reference/dating_hls.md)
+and
+[`dating_pdc`](https://kvasilopoulos.github.io/exuber/reference/dating_pdc.md).
+The omission of the residual (`omit = TRUE`) and the given number of
+breaks follow the paper.
+
 ## Status
 
 **\[experimental\]**

@@ -54,7 +54,7 @@ methods apply directly.
 
 ## Details
 
-The paper proves (Theorem 1 and Remark 3.2) that the null limiting
+The paper proves (Theorem 2 and Remark 3.2) that the null limiting
 distribution of the purged statistic is identical to the standard
 homoskedastic GSADF null.
 [`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md),
@@ -81,6 +81,23 @@ the full [`summary()`](https://rdrr.io/r/base/summary.html),
 [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
 (see
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)).
+
+## Settings of the authors
+
+Harvey, Leybourne, Taylor & Zu (2024) use a minimum window of 10 percent
+of the sample, a Gaussian kernel with `h = 0.1 * T^(-0.25)` and no lags.
+The call is `radf_kp(y, minw = floor(0.1 * n))`. The default minimum
+window of exuber is
+[`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
+as for all its tests. The authors compare the statistic with
+finite-sample critical values simulated for the purged statistic. For
+`gsadf` at the 0.05 level they are 1.828 for 100 observations, 1.789 for
+200 and 1.935 for 400 (Table I, with intercept). The values of
+[`radf_mc_cv`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+are the same in the limit and higher in samples of this size, so the
+test is conservative with them. For 300 observations and the default
+window we simulated 1.897 for the purged statistic and 2.121 for the
+ordinary one.
 
 ## Status
 

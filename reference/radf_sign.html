@@ -158,6 +158,20 @@ the number of shifts grows at rate <code>sqrt(T)</code>, while this test stays c
 its nominal size.</p>
     </div>
     <div class="section level2">
+    <h2 id="settings-of-the-authors">Settings of the authors<a class="anchor" aria-label="anchor" href="#settings-of-the-authors"></a></h2>
+
+
+<p>Harvey, Leybourne &amp; Zu (2020) and Harvey, Leybourne, Tatlow &amp; Zu (2025) use a
+minimum window of 10 percent of the sample, no intercept, and critical values
+from 2000 replications. The call is <code>radf_sign(y, minw = floor(0.1 * n))</code>
+with <code>radf_sign_cv(n, minw = floor(0.1 * n))</code>. The default minimum window
+of exuber is <code><a href="psy_minw.html">psy_minw</a></code>, as for all its tests.
+For serial correlation the first paper prewhitens the series (Section 8.1) and
+the second adds a lagged difference (Remark 6). Neither correction is
+available. The papers count an unchanged price as a fall, and exuber gives it
+the value zero. This matters only for series with unchanged prices.</p>
+    </div>
+    <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
 
 

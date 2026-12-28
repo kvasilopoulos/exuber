@@ -72,12 +72,10 @@ monitor_cusum(
 
 - h:
 
-  Bandwidth (window length, `N` in AHLTZ) of the one-sided kernel
-  spot-variance estimator when `type = "kernel"`. The default `20` is
-  the value that the authors recommend from their experiments (their
-  Section 3: "setting H = 20 delivered a procedure with the best
-  trade-off" between robustness of the false-alarm rate and power). It
-  is ignored when `type = "standard"`.
+  Bandwidth (window length, `N` in the paper of Astill et al.) of the
+  one-sided kernel spot-variance estimator when `type = "kernel"`
+  (default `20`). The authors do not recommend a fixed bandwidth. See
+  the section on their settings. It is ignored when `type = "standard"`.
 
 - kernel:
 
@@ -126,6 +124,32 @@ methods instead. [`print()`](https://rdrr.io/r/base/print.html) shows
 the boundary and the alarm. See
 [`vignette("naming-and-analysis", package = "exuber")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 for which functions fit the shared pipeline and which do not.
+
+## Settings of the authors
+
+- Homm & Breitung (2012) derive `b_alpha = 4.6` for the 5% level, but
+  their simulations use the finite-sample constants of their Table 8 and
+  a training window of one fifth of the sample. Use
+  `boundary = "finite"` and `r_star = 0.2` for these. The default is the
+  asymptotic constant because it holds for every training length and
+  horizon.
+
+- The function assumes no drift under the null hypothesis. For a series
+  with a drift Homm & Breitung cumulate recursive residuals and use
+  other constants (Table 8, part ii). This version is not available, and
+  an upward trend can raise a false alarm.
+
+- Astill et al. (2023) choose the bandwidth of the kernel at each date
+  by cross-validation over the last 20 observations, and they leave the
+  current observation out of the variance. Here the bandwidth is fixed
+  (`h = 20`) and the current observation is included. Their version is
+  not available.
+
+- In their simulations Astill et al. replace 4.6, which they call very
+  conservative in practice, with 0.147 for the standard statistic and
+  0.177 for the kernel one. These values give a false-alarm rate of 10%
+  with 219 training and 36 monitoring periods, so pass them as `b_alpha`
+  only for the same design.
 
 ## Status
 
