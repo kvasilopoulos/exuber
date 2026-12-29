@@ -74,7 +74,8 @@ minw = floor(0.1 * n))}. The default minimum window of exuber is
 
 \examples{
 \donttest{
-y <- sim_psy1(150, seed = 1)
+y <- sim_psy1(n = 200, te = 120, tf = 200, c = 0.03, alpha = 0, seed = 1,
+  e = sim_vol_break(199))
 res <- radf_sbz(y, minw = 20)
 cv <- radf_sbz_cv(y, minw = 20, nboot = 200, seed = 1)
 summary(res, cv = cv)
