@@ -76,20 +76,49 @@ retrieve_crit <- function(x) {
   nr <- NROW(index(x))
   lag <- get_lag(x) %||% 0
 
-  if (nr <= 5 || nr > 4000 || lag > 4) {
-    stop_glue(
-      "Precomputed critical values cover 6 <= n <= 4000 and lag <= 4 (n = {nr}, lag = {lag}); ",
-      "pass `cv` explicitly, e.g. `cv = radf_mc_cv({nr}, lag = {lag})`."
-    )
+  memo <- .pkgenv$crit[[sprintf("lag%d-n%d", lag, nr)]]
+  if (!is.null(memo)) {
+    return(memo)
   }
-  cv <- fetch_crit_bucket(nr, lag = lag)
+  if (nr > 4000 || lag > 4) {
+    return(simulate_crit(nr, lag, "the precomputed store covers only n <= 4000 and lag <= 4"))
+  }
+  cv <- tryCatch(fetch_crit_bucket(nr, lag = lag), error = function(e) e)
+  if (inherits(cv, "error")) {
+    return(simulate_crit(nr, lag, "the critical-value store cannot be reached"))
+  }
   if (is.null(cv)) {
-    stop_glue(
-      "Critical values for n = {nr}, lag = {lag} haven't been simulated ",
-      "yet. Pass `cv` explicitly, e.g. `cv = radf_mc_cv({nr}, lag = {lag})`."
-    )
+    return(simulate_crit(nr, lag, "the precomputed store has no table for them"))
   }
   message_once("Using precomputed critical values for `cv`.")
+  cv
+}
+
+# The default `cv` when the store cannot supply it: the same Monte Carlo as
+# the store (2000 replications, default minw), memoised for the session under
+# the store's key. The fixed seed makes the default the same in every session,
+# and the caller's random-number stream is restored afterwards.
+simulate_crit <- function(n, lag, reason) {
+  message_glue(
+    "Simulating critical values for n = {n}, lag = {lag} with 2000 Monte Carlo ",
+    "replications, because {reason}. At n = 2000 this takes about 4 minutes on ",
+    "2 threads and 1 minute on 16, and the time grows with the square of n. The ",
+    "option `exuber.ncores` sets the number of threads ({sim_threads()} now). ",
+    "Pass `cv` to supply your own."
+  )
+  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+  if (had_seed) {
+    old_seed <- get(".Random.seed", envir = .GlobalEnv)
+  }
+  on.exit(
+    if (had_seed) {
+      assign(".Random.seed", old_seed, envir = .GlobalEnv)
+    } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      rm(".Random.seed", envir = .GlobalEnv)
+    }
+  )
+  cv <- radf_mc_cv(n, nrep = 2000L, seed = 1L, lag = lag)
+  .pkgenv$crit[[sprintf("lag%d-n%d", lag, n)]] <- cv
   cv
 }
 

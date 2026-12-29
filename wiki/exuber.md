@@ -3,7 +3,7 @@ title: exuber
 type: project
 status: active
 created: 2026-11-29
-updated: 2026-12-27
+updated: 2026-12-29
 sources: []
 tags: [project, tool]
 verified_commit: c2e61ee088252c7cade1afce7753c96637e36ae9
@@ -26,6 +26,6 @@ The repo `CLAUDE.md` has the naming rules, the deprecation policy, the CRAN rele
 - `../docs/` in the umbrella repo: the method notes and the replication record
 
 ## Critical values
-Default critical values are precomputed tables. `R/crit-bucket.R` downloads the one table needed for each sample size and lag from a public proxy and keeps it in the user cache. The tables and the proxy source live in the sibling `exubercrit` repo.
+Default critical values are precomputed tables. `R/crit-bucket.R` downloads the one table needed for each sample size and lag from a public proxy and keeps it in the user cache. The tables and the proxy source live in the sibling `exubercrit` repo. When the store cannot supply a table (no network, n above 4000, lag above 4, or a missing combination), `retrieve_crit()` in `R/utils.R` simulates it with `radf_mc_cv()` at 2000 replications and a fixed seed, and keeps it for the session. It does not write it to the disk cache, which holds only tables from the store.
 
 Related: [[projects/exubercore/exubercore]] is the C++ core and [[projects/pyexuber/pyexuber]] the Python version; [[projects/exuber-project/exuber-project]] is the umbrella repo. [[conventions]].

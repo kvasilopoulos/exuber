@@ -36,7 +36,7 @@ est_stocks <- radf(stocks, lag = 1)
 
 ## Analysis
 
-`summary()` prints the test statistics together with the critical values at the 10%, 5% and 1% significance levels. A critical value is the threshold a statistic must exceed before we reject the null hypothesis of a unit root in favor of explosive behavior. When `cv` is omitted, `summary()`, `diagnostics()`, `datestamp()` and `autoplot()` fetch precomputed Monte Carlo critical values for the relevant `(n, lag)` from a shared store. The store covers lags 0 to 4 and samples of up to 4000 observations. The first fetch needs network access, and later calls read from the disk cache. Here we simulate the critical values locally with `radf_mc_cv()` and pass the result through `cv` to every downstream call. This offline route is also the one to use for other lags or larger samples.
+`summary()` prints the test statistics together with the critical values at the 10%, 5% and 1% significance levels. A critical value is the threshold a statistic must exceed before we reject the null hypothesis of a unit root in favor of explosive behavior. When `cv` is omitted, `summary()`, `diagnostics()`, `datestamp()` and `autoplot()` fetch precomputed Monte Carlo critical values for the relevant `(n, lag)` from a shared store. The store covers lags 0 to 4 and samples of up to 4000 observations. The first fetch needs network access, and later calls read from the disk cache. Without a network, or for other lags or larger samples, they simulate the same critical values instead and say so. Here we simulate the critical values ourselves with `radf_mc_cv()` and pass the result through `cv` to every downstream call.
 
 ```{r cv}
 cv_stocks <- radf_mc_cv(NROW(stocks), lag = 1)

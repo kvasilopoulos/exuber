@@ -71,3 +71,39 @@ test_that("fetch_crit_bucket discards a corrupt cache file and refetches", {
   )
   expect_false(file.exists(crit_cache_path(21, 2)))
 })
+
+test_that("retrieve_crit simulates the default cv when the store cannot be reached", {
+  .pkgenv$crit <- list()
+  withr::defer({
+    .pkgenv$crit <- list()
+  })
+  local_mocked_bindings(fetch_crit_bucket = function(...) stop("offline"))
+  r <- radf(sim_psy1(50, seed = 2))
+  set.seed(42)
+  user_seed <- .Random.seed
+  expect_message(cv <- retrieve_crit(r), "cannot be reached")
+  # the caller's random-number stream is left where it was
+  expect_identical(.Random.seed, user_seed)
+  expect_equal(cv, radf_mc_cv(50, nrep = 2000L, seed = 1L), ignore_attr = "seed")
+  # memoised: a second call neither simulates again nor asks the store
+  expect_silent(expect_identical(retrieve_crit(r), cv))
+})
+
+test_that("retrieve_crit simulates the default cv for n above 4000", {
+  .pkgenv$crit <- list()
+  withr::defer({
+    .pkgenv$crit <- list()
+  })
+  called <- NULL
+  local_mocked_bindings(
+    fetch_crit_bucket = function(...) stop("the store must not be asked"),
+    radf_mc_cv = function(n, nrep, seed, lag) {
+      called <<- list(n = n, nrep = nrep, lag = lag)
+      "simulated"
+    }
+  )
+  r <- radf(sim_psy1(4001, seed = 3))
+  expect_message(cv <- retrieve_crit(r), "covers only n <= 4000")
+  expect_identical(cv, "simulated")
+  expect_equal(called, list(n = 4001, nrep = 2000, lag = 0))
+})
