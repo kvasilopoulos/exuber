@@ -119,7 +119,8 @@ Other critical values:
 
 ``` r
 # \donttest{
-y <- sim_psy1(150, seed = 1)
+y <- sim_psy1(n = 200, te = 120, tf = 200, c = 0.03, alpha = 0, seed = 1,
+  e = sim_vol_break(199))
 res <- radf_sbz(y, minw = 20)
 cv <- radf_sbz_cv(y, minw = 20, nboot = 200, seed = 1)
 summary(res, cv = cv)
@@ -130,11 +131,20 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   -1.25 0.533 0.721 0.958
-#> 2 sadf   1.43 1.33  2.18  3.11 
-#> 3 gsadf  1.66 2.99  3.95  6.53 
+#> 1 adf    4.83  1.04  1.59  2.31
+#> 2 sadf   4.83  2.10  2.37  2.84
+#> 3 gsadf  5.29  2.90  3.33  4.18
 #> 
 datestamp(res, cv = cv)
-#> Error: Cannot reject H0 at the 5% significance level
+#> 
+#> ── Datestamp (min_duration = 0) ──────────────────────── Wild Bootstrap (SBZ) ──
+#> 
+#> series1 :
+#>   Start Peak End Duration   Signal Ongoing
+#> 1   129  129 130        1 positive   FALSE
+#> 2   132  132 133        1 positive   FALSE
+#> 3   134  134 135        1 positive   FALSE
+#> 4   171  200 200       30 positive    TRUE
+#> 
 # }
 ```
