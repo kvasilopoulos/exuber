@@ -39,6 +39,20 @@ test_that("sim_psy2", {
   )
 })
 
+test_that("sim_psy1 and sim_psy2 collapse when the default dates are fractional", {
+  # n = 150 gives tf = 82.5 and n = 153 gives te1 = 30.6, tf1 = 61.2,
+  # te2 = 91.8 and tf2 = 107.1; with sigma = 0 the path is deterministic
+  y <- as.numeric(sim_psy1(150, sigma = 0))
+  expect_equal(y[83], y[60])
+  expect_lt(y[83], y[82])
+
+  y <- as.numeric(sim_psy2(153, sigma = 0))
+  expect_equal(y[62], y[30])
+  expect_lt(y[62], y[61])
+  expect_equal(y[108], y[91])
+  expect_lt(y[108], y[107])
+})
+
 test_that("sim_ps1", {
   expect_error(
     sim_ps1(100),

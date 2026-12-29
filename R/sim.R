@@ -107,6 +107,9 @@ sim_psy1 <- function(
   stopifnot(c > 0)
   assert_between(alpha, 0, 1)
   stopifnot(sigma >= 0)
+  # [T r_e] and [T r_f]: whole observations, so that the collapse at tf + 1 happens
+  te <- floor(te)
+  tf <- floor(tf)
 
   # seed before forcing `e`/`coef_noise`, so a lazily-evaluated generator
   # passed there (e.g. `e = sim_vol_break(n - 1)`) is covered by `seed` too
@@ -589,6 +592,11 @@ sim_psy2 <- function(
   assert_between(tf2, te2, n)
   assert_between(alpha, 0, 1)
   stopifnot(sigma >= 0)
+  # [T r] dates: whole observations, so that the collapses at tf1 + 1 and tf2 + 1 happen
+  te1 <- floor(te1)
+  tf1 <- floor(tf1)
+  te2 <- floor(te2)
+  tf2 <- floor(tf2)
 
   set_rng(seed)
 
