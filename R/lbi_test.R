@@ -176,6 +176,13 @@ print.lbi_test_obj <- function(x, digits = max(3L, getOption("digits") - 3L), ..
 # 4.2's own text: "training set ... is used for estimating nuisance
 # parameters such as sigma^2"), consistently with lbi_test()'s own
 # training-free full-sample sigma_tilde^2 for the static test.
+#
+# drift = TRUE is the version for a linear trend. It is in Section 4.1 of the
+# working paper (December 2024), which the article leaves out: each difference
+# is replaced by its recursive residual sqrt((t - 1) / t) * (dy_t - mean of the
+# earlier differences), and "the mean-adjustment does not affect the boundary
+# function". In monitoring the earlier differences include the training window
+# (Section 4.3 there). The variance is then taken around the training mean.
 
 # Breitung & Diegel (2025) Table 1 (page 7 in the rendered PDF): one-sided
 # asymptotic critical values for sequential bubble detectors, 1,000,000
@@ -269,6 +276,12 @@ bd_weighted_table <- data.frame(
 #' Table 1 of Breitung & Diegel tabulates only these.
 #' @param boundary \code{"weighted"} (default) for a boundary proportional to the
 #' weights, or \code{"constant"} for a flat one.
+#' @param drift Whether the series may have a linear trend, that is a random walk
+#' with drift under the null hypothesis. With \code{TRUE} the detector cumulates the
+#' recursive residuals of the first differences: each difference minus the mean of
+#' all earlier ones, scaled to unit variance. The variance is then the one around the
+#' mean of the training window. The boundary does not change. The default is
+#' \code{FALSE}.
 #'
 #' @return An object of class \code{monitor_lbi_obj}: a list with the statistic path
 #' in the monitoring region (\code{stat}), the \code{boundary} (one value for each
@@ -291,12 +304,25 @@ bd_weighted_table <- data.frame(
 #' retrospective detector. In the first 20 periods of the bubble the shares are 13.1%,
 #' 8.7% and 0.8%.
 #'
+#' For a series with a linear trend the authors remove the mean of the earlier
+#' differences from each difference (Section 4.1 of the working paper, Breitung &
+#' Diegel 2024). Use \code{drift = TRUE} for this version. In
+#' 5000 random walks of 200 observations with a training window of 100, it raises a
+#' false alarm for 4.1\% whatever the drift. The default raises one for 4.2\% without a
+#' drift, 19.8\% with a drift of 0.1 standard deviations per period and 47.9\% with 0.2.
+#' The price is a later alarm. In the comparison above the share with an alarm in the
+#' first 20 periods of the bubble is 7.1\% with \code{drift = TRUE} and 13.1\% without,
+#' and by the end of the sample it is 40\% and 42\%.
+#'
 #' The variance comes from the training window, as in the paper. The detector is
 #' therefore not robust to a change in volatility after the training window.
 #'
 #' @references Breitung, J., & Diegel, M. (2025). Sequential detector
 #' statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
 #' 829-845.
+#'
+#' Breitung, J., & Diegel, M. (2024). Sequential detector statistics for
+#' speculative bubbles. Working paper, SSRN 5065510.
 #'
 #' @seealso \code{\link{lbi_test}} for the static version, which assumes a known
 #' bubble window that spans the full sample. \code{\link{monitor_cusum}} and
@@ -332,9 +358,10 @@ monitor_lbi <- function(
   r_star = 0.5,
   c_bar = 2.1,
   sig_lvl = 95,
-  boundary = c("weighted", "constant")
+  boundary = c("weighted", "constant"),
+  drift = FALSE
 ) {
-  stopifnot(c_bar >= 0)
+  stopifnot(c_bar >= 0, isTRUE(drift) || isFALSE(drift))
   # flat weights make the weighted boundary constant
   weighted <- match.arg(boundary) == "weighted" && c_bar > 0
   if (weighted && c_bar != bd_weighted_c) {
@@ -366,7 +393,13 @@ monitor_lbi <- function(
   for (j in seq_len(nc)) {
     y <- as.numeric(x[, j])
     dy <- diff(y)
-    sigma2_tilde <- mean(dy[seq_len(T_star - 1L)]^2)
+    train <- seq_len(T_star - 1L)
+    if (drift) {
+      sigma2_tilde <- stats::var(dy[train])
+      dy <- recursive_residuals(dy)
+    } else {
+      sigma2_tilde <- mean(dy[train]^2)
+    }
     dy_mon <- dy[T_star:(n - 1L)]
     phi <- cumsum(w * dy_mon) / sqrt(sigma2_tilde)
     stat_path[, j] <- phi
@@ -395,7 +428,8 @@ monitor_lbi <- function(
       n = n,
       c_bar = c_bar,
       sig_lvl = sig_lvl,
-      b_alpha = b_alpha
+      b_alpha = b_alpha,
+      drift = drift
     ) %>%
     add_class("monitor_lbi_obj")
 }
@@ -427,6 +461,9 @@ print.monitor_lbi_obj <- function(x, digits = max(3L, getOption("digits") - 3L),
       "{shape} boundary, b_alpha = {attr(x, 'b_alpha')})"
     )
   )
+  if (isTRUE(attr(x, "drift"))) {
+    cat_line("A linear trend is removed with recursive residuals (drift = TRUE).")
+  }
   cat_line()
   print(
     data.frame(

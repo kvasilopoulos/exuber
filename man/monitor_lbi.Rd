@@ -10,7 +10,8 @@ monitor_lbi(
   r_star = 0.5,
   c_bar = 2.1,
   sig_lvl = 95,
-  boundary = c("weighted", "constant")
+  boundary = c("weighted", "constant"),
+  drift = FALSE
 )
 }
 \arguments{
@@ -43,6 +44,13 @@ Table 1 of Breitung & Diegel tabulates only these.}
 
 \item{boundary}{\code{"weighted"} (default) for a boundary proportional to the
 weights, or \code{"constant"} for a flat one.}
+
+\item{drift}{Whether the series may have a linear trend, that is a random walk
+with drift under the null hypothesis. With \code{TRUE} the detector cumulates the
+recursive residuals of the first differences: each difference minus the mean of
+all earlier ones, scaled to unit variance. The variance is then the one around the
+mean of the training window. The boundary does not change. The default is
+\code{FALSE}.}
 }
 \value{
 An object of class \code{monitor_lbi_obj}: a list with the statistic path
@@ -104,6 +112,16 @@ have an alarm with the default, 41\% with flat weights and 44\% with the
 retrospective detector. In the first 20 periods of the bubble the shares are 13.1\%,
 8.7\% and 0.8\%.
 
+For a series with a linear trend the authors remove the mean of the earlier
+differences from each difference (Section 4.1 of the working paper, Breitung &
+Diegel 2024). Use \code{drift = TRUE} for this version. In
+5000 random walks of 200 observations with a training window of 100, it raises a
+false alarm for 4.1\\% whatever the drift. The default raises one for 4.2\\% without a
+drift, 19.8\\% with a drift of 0.1 standard deviations per period and 47.9\\% with 0.2.
+The price is a later alarm. In the comparison above the share with an alarm in the
+first 20 periods of the bubble is 7.1\\% with \code{drift = TRUE} and 13.1\\% without,
+and by the end of the sample it is 40\\% and 42\\%.
+
 The variance comes from the training window, as in the paper. The detector is
 therefore not robust to a change in volatility after the training window.
 }
@@ -130,6 +148,9 @@ autoplot(monitor_lbi(y, r_star = 100, c_bar = 0))
 Breitung, J., & Diegel, M. (2025). Sequential detector
 statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
 829-845.
+
+Breitung, J., & Diegel, M. (2024). Sequential detector statistics for
+speculative bubbles. Working paper, SSRN 5065510.
 }
 \seealso{
 \code{\link{lbi_test}} for the static version, which assumes a known

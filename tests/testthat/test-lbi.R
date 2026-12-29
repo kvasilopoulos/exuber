@@ -181,3 +181,36 @@ test_that("monitor_lbi detects a genuine post-training bubble with
   expect_gt(res[["mcusum"]], res[["cusum_std"]])
   expect_gte(res[["wcusum"]], res[["mcusum"]] - 0.05)
 })
+
+test_that("monitor_lbi(drift = TRUE) cumulates the recursive residuals of
+  Breitung & Diegel (2024, Section 4.1) and a linear trend leaves it unchanged", {
+  set.seed(1)
+  y <- cumsum(rnorm(120))
+  out <- monitor_lbi(y, r_star = 60, drift = TRUE)
+
+  dy <- diff(y)
+  w <- sqrt(2 * 2.1) / sqrt(exp(2 * 2.1) - 1) * exp(2.1 * (1:60) / 60)
+  resid <- vapply(
+    60:119,
+    function(t) sqrt((t - 1) / t) * (dy[t] - mean(dy[1:(t - 1)])),
+    numeric(1)
+  )
+  expect_equal(unname(out$stat[, 1]), cumsum(w * resid) / sqrt(60 * var(dy[1:59])))
+  expect_equal(out$boundary, monitor_lbi(y, r_star = 60)$boundary)
+
+  trended <- y + 0.7 * seq_along(y)
+  expect_equal(monitor_lbi(trended, r_star = 60, drift = TRUE)$stat, out$stat)
+  expect_false(isTRUE(all.equal(monitor_lbi(trended, r_star = 60)$stat, out$stat)))
+
+  expect_output(print(out), "drift = TRUE")
+  expect_error(monitor_lbi(y, r_star = 60, drift = NA))
+})
+
+test_that("a trend raises false alarms in monitor_lbi() only without drift = TRUE", {
+  skip_on_cran()
+  set.seed(3)
+  y <- apply(matrix(rnorm(200 * 500, mean = 0.2), 200), 2, cumsum)
+  rate <- function(drift) mean(!is.na(monitor_lbi(y, r_star = 100, drift = drift)$alarm))
+  expect_lt(rate(TRUE), 0.08)
+  expect_gt(rate(FALSE), 0.4)
+})

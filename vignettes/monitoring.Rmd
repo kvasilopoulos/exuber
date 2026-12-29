@@ -75,5 +75,5 @@ Every monitor alarms within about 15 observations of the true bubble start (150)
 
 - If you want the fastest detection and can afford a wild bootstrap on each call, use `monitor(boundary = "bootstrap")`, which is the default.
 - If you want the same statistic without a bootstrap, using a published constant instead, use `monitor(boundary = "kurozumi")` or `monitor(boundary = "fluc")`.
-- If you want a simpler CUSUM-based alternative with its own closed-form boundary, use `monitor_cusum()`, with `drift = TRUE` when the series has a drift. For the locally best invariant version of Breitung & Diegel, use `monitor_lbi()`. Its default is their rule for real-time monitoring.
+- If you want a simpler CUSUM-based alternative with its own closed-form boundary, use `monitor_cusum()`, with `drift = TRUE` when the series has a drift. For the locally best invariant version of Breitung & Diegel, use `monitor_lbi()`. Its default is their rule for real-time monitoring, and it has the same `drift` argument.
 - If you want to monitor a specific quantile of the distribution instead of the mean, use `monitor_quantile()`.

@@ -102,6 +102,14 @@ hb_cusum_finite_q <- function(sig_lvl, n_train, k, drift = FALSE) {
 # w_i = sqrt((i - 1) / i) * (dy_i - mean(dy_1, ..., dy_{i-1})), and
 # sigma_hat_t^2 becomes the sample variance of the differences around their
 # mean up to t. Here i counts differences, so dy_i = y_{i+1} - y_i.
+# The recursive residual of each difference: its distance from the mean of all
+# earlier ones, scaled to the variance of the differences. The first one is 0.
+# Also used by monitor_lbi().
+recursive_residuals <- function(dy) {
+  i <- seq_along(dy)[-1]
+  c(0, sqrt((i - 1) / i) * (dy[i] - cumsum(dy)[i - 1] / (i - 1)))
+}
+
 cusum_stat_path <- function(y, T_star, b_alpha, drift = FALSE) {
   n <- length(y)
   dy <- diff(y)
@@ -111,9 +119,7 @@ cusum_stat_path <- function(y, T_star, b_alpha, drift = FALSE) {
   t_idx <- (T_star + 1L):n
   m <- t_idx - 1L # differences up to y_t
   if (drift) {
-    i <- seq_along(dy)
-    w <- c(0, sqrt((i[-1] - 1) / i[-1]) * (dy[-1] - cs_dy[-length(dy)] / (i[-1] - 1)))
-    cs_w <- cumsum(w)
+    cs_w <- cumsum(recursive_residuals(dy))
     sigma2_t <- (cs_dy2[m] - cs_dy[m]^2 / m) / (m - 1)
     num <- cs_w[m] - cs_w[T_star - 1L]
   } else {
