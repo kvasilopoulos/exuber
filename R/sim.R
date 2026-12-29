@@ -732,7 +732,7 @@ sim_ps1 <- function(
 #' @inheritParams sim_psy1
 #' @param pi A positive value in (0, 1) which governs the probability of the bubble continuing to grow.
 #' @param r A positive scalar that determines the growth rate of the bubble process.
-#' @param b0 The initial value of the bubble.
+#' @param b0 A positive scalar, the initial value of the bubble.
 #' @param type \code{"blanchard"} (default) or \code{"rotermann_wilfling"}. \code{r} is used only by \code{"blanchard"}, and \code{delta} and \code{rw_sigma} only by \code{"rotermann_wilfling"} (see Details).
 #' @param delta A scalar in (0, 1), the Rotermann-Wilfling deflation
 #' parameter. Only used for \code{type = "rotermann_wilfling"}.
@@ -799,8 +799,9 @@ sim_blan <- function(
   type <- match.arg(type)
   assert_positive_int(n)
   assert_between(pi, 0, 1)
-  stopifnot(sigma >= 0)
+  stopifnot(sigma > 0)
   stopifnot(r >= 0)
+  stopifnot(b0 > 0)
 
   set_rng(seed)
 

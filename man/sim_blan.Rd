@@ -25,7 +25,7 @@ sim_blan(
 
 \item{r}{A positive scalar that determines the growth rate of the bubble process.}
 
-\item{b0}{The initial value of the bubble.}
+\item{b0}{A positive scalar, the initial value of the bubble.}
 
 \item{type}{\code{"blanchard"} (default) or \code{"rotermann_wilfling"}. \code{r} is used only by \code{"blanchard"}, and \code{delta} and \code{rw_sigma} only by \code{"rotermann_wilfling"} (see Details).}
 

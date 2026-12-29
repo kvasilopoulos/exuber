@@ -162,6 +162,11 @@ test_that("sim_blan default type is unaffected by the new arguments", {
   expect_equal(x0, x1)
 })
 
+test_that("sim_blan() needs a positive sigma and b0", {
+  expect_error(sim_blan(100, sigma = 0, seed = 1), "sigma > 0")
+  expect_error(sim_blan(100, b0 = 0, seed = 1), "b0 > 0")
+})
+
 # sim_tree --------------------------------------------------------------------
 
 test_that("sim_tree never drops below its price floor (Corollary 1)", {
