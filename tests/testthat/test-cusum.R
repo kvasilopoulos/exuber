@@ -141,6 +141,17 @@ test_that("type = 'kernel' runs end to end and returns a well-formed object", {
   expect_true(all(is.finite(out$S)))
 })
 
+test_that("type = 'kernel' needs a training window longer than h", {
+  set.seed(1)
+  y <- cumsum(rnorm(40, sd = 50))
+  expect_error(monitor_cusum(y, r_star = 0.5, type = "kernel"), "longer than 'h'")
+  expect_error(monitor_cusum(y, r_star = 20, type = "kernel", h = 20), "longer than 'h'")
+  # with h below the training length the statistic does not depend on the units
+  out <- monitor_cusum(y, r_star = 21, type = "kernel", h = 20)
+  out_scaled <- monitor_cusum(y / 50, r_star = 21, type = "kernel", h = 20)
+  expect_equal(out$S, out_scaled$S)
+})
+
 test_that("type = 'kernel' (CUSUMV) controls the false-alarm rate under
   heteroskedasticity meaningfully better than type = 'standard' -- this
   is Astill, Harvey, Leybourne, Taylor & Zu (2023)'s central claim: the

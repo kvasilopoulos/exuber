@@ -53,7 +53,8 @@ of Astill, Harvey, Leybourne, Taylor & Zu (2023).}
 \item{h}{Bandwidth (window length, \code{N} in the paper of Astill et al.) of the
 one-sided kernel spot-variance estimator when \code{type = "kernel"} (default
 \code{20}). The authors do not recommend a fixed bandwidth. See the section on
-their settings. It is ignored when \code{type = "standard"}.}
+their settings. The training window must be longer than \code{h}. It is ignored
+when \code{type = "standard"}.}
 
 \item{kernel}{Kernel for the spot-variance estimator when \code{type = "kernel"},
 \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when

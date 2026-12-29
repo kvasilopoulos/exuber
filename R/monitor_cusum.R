@@ -102,9 +102,9 @@ cusum_stat_path <- function(y, T_star, b_alpha) {
 # (radf_sbz.R's nw_spot_vol()): a real-time monitoring statistic at time j
 # can only use data up to j. `stats::filter(..., sides = 1)` computes
 # exactly this weighted sum directly. AHLTZ's own convention (eq. 7's own
-# text) is sigma2_j := 1 for j <= N (monitoring only meaningfully starts
-# once T* > N in practice, so this affects at most the first N
-# observations of a much longer series).
+# text) is sigma2_j := 1 for j <= N. monitor_cusum() requires T* > N, so
+# these filler values stay in the training window and never enter the
+# statistic, which would otherwise depend on the units of the data.
 one_sided_kernel_spot_vol <- function(dy, N = 20, kernel = c("gaussian", "uniform")) {
   kernel <- match.arg(kernel)
   kern <- switch(kernel, gaussian = function(u) dnorm(u), uniform = function(u) {
@@ -213,7 +213,8 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' @param h Bandwidth (window length, \code{N} in the paper of Astill et al.) of the
 #' one-sided kernel spot-variance estimator when \code{type = "kernel"} (default
 #' \code{20}). The authors do not recommend a fixed bandwidth. See the section on
-#' their settings. It is ignored when \code{type = "standard"}.
+#' their settings. The training window must be longer than \code{h}. It is ignored
+#' when \code{type = "standard"}.
 #' @param kernel Kernel for the spot-variance estimator when \code{type = "kernel"},
 #' \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when
 #' \code{type = "standard"}.
@@ -282,6 +283,13 @@ monitor_cusum <- function(
   n <- nrow(x)
 
   T_star <- training_window(r_star, n)
+  if (type == "kernel" && T_star <= h) {
+    stop_glue(
+      "type = 'kernel' needs a training window longer than 'h' ({h}) ",
+      "observations, so that every monitored difference has a variance estimate. ",
+      "The training window has {T_star}. Increase 'r_star' or decrease 'h'."
+    )
+  }
   if (boundary == "finite") {
     b_alpha <- hb_cusum_finite_q(sig_lvl, T_star, n / T_star)
   }
