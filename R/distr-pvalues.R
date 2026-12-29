@@ -4,7 +4,8 @@
 #' Calculate p-values from `distr` object
 #'
 #' @param x A `radf_obj` object.
-#' @param distr A `radf_distr` object.
+#' @param distr A `radf_distr` object. The default is a Monte Carlo distribution
+#'   from [radf_mc_distr()] with the sample size, minimum window and lag of `x`.
 #' @return A `tibble` with one row per series (`id`) and one p-value column
 #'   per statistic (`adf`, `sadf`, `gsadf`; the panel statistic only when
 #'   `distr` is a sieve-bootstrap distribution).
@@ -40,9 +41,10 @@ calc_pvalue <- function(x, distr = NULL) {
   assert_class(x, "radf_obj")
   if (is.null(distr)) {
     message_once("Using `radf_mc_distr` for `distr`.")
-    distr <- radf_mc_distr(attr(x, "n"), minw = attr(x, "minw"))
+    distr <- radf_mc_distr(attr(x, "n"), minw = attr(x, "minw"), lag = get_lag(x) %||% 0)
   }
   assert_class(distr, "radf_distr")
+  assert_match(x, distr)
   if (is_sb(distr)) {
     tbl_x <- tidy(x, panel = TRUE) %>%
       mutate(id = "panel", stat = "gsadf_panel") %>%

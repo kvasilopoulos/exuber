@@ -192,10 +192,19 @@ assert_match <- function(x, y, panel = FALSE) {
   if (attr_x$n != attr_y$n) {
     stop_glue("sample size does not match")
   }
-  if (is_sb(y)) {
-    if (attr_x$lag != attr_y$lag) {
+  # The wild bootstrap of Harvey et al. (2016) records no lag: its bootstrap
+  # statistics have none, and the paper pairs them with a lagged statistic.
+  lag_x <- attr_x$lag %||% 0
+  lag_y <- attr_y$lag
+  if (!is.null(lag_y) && lag_x != lag_y) {
+    if (is_sb(y)) {
       stop_glue("lag value does not match")
     }
+    warning_glue(
+      "The critical values were simulated with lag {lag_y} and the statistics ",
+      "use lag {lag_x}, so the test does not have its nominal size. Simulate ",
+      "the critical values with lag {lag_x}."
+    )
   }
 }
 

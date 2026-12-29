@@ -33,6 +33,7 @@ suppressMessages({
   set.seed(1132)
   radf_95 <- radf(sim_psy1(100, alpha = 0.66))
   mc <- radf_mc_cv(100, nrep = 100)
+  mc1 <- radf_mc_cv(100, nrep = 100, lag = 1)
   set.seed(1333)
   wb <- radf_wb_cv(dta, nboot = 100)
 

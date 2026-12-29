@@ -45,3 +45,13 @@ test_that("autoplot works", {
   expect_error(autoplot(wbd), regexp = NA)
   expect_error(autoplot(sbd), regexp = NA)
 })
+
+test_that("p-values and critical values use the lag of the statistics", {
+  # The default null has the lag of the statistics: no warning
+  expect_no_warning(suppressMessages(calc_pvalue(radf_dta_lag1)))
+  mcd0 <- radf_mc_distr(100, nrep = 10, seed = 1)
+  expect_warning(calc_pvalue(radf_dta_lag1, mcd0), "simulated with lag 0")
+  expect_warning(summary(radf_dta_lag1, cv = mc), "statistics use lag 1")
+  # The wild bootstrap of Harvey et al. (2016) has no lag to compare
+  expect_no_warning(summary(radf_dta_lag1, cv = wb))
+})

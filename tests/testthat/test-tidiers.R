@@ -78,8 +78,8 @@ test_that("augment output", {
 test_that("augment_join", {
   vec_na <- function(x) is.na(x) %>% all()
   expect_false(augment_join(radf_dta, mc) %>% vec_na())
-  expect_false(augment_join(radf_dta_lag1, mc) %>% vec_na())
-  expect_false(augment_join(radf_dta_lag1, mc) %>% vec_na())
+  expect_false(augment_join(radf_dta_lag1, mc1) %>% vec_na())
+  expect_false(augment_join(radf_dta_lag1, mc1) %>% vec_na())
   expect_false(augment_join(radf_dta_lag1, wb) %>% vec_na())
   expect_false(augment_join(radf_dta_lag1, sb1) %>% vec_na())
   expect_false(augment_join(radf_dta_lag1, sb1) %>% vec_na())

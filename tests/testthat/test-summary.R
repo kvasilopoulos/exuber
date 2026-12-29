@@ -82,12 +82,12 @@ withr::with_options(
 withr::with_options(
   c(warn = 2),
   test_that("no problem running summary (lag, mc)", {
-    expect_error(summary(radf_dta_lag1, mc), regexp = NA)
-    expect_error(diagnostics(radf_dta_lag1, mc), regexp = NA)
-    expect_error(diagnostics(radf_dta_lag1, mc, option = "sadf"), regexp = NA)
-    expect_error(datestamp(radf_dta_lag1, mc), regexp = NA)
-    expect_error(datestamp(radf_dta_lag1, mc, option = "sadf"), regexp = NA)
-    expect_error(autoplot(radf_dta_lag1, mc), regexp = NA)
+    expect_error(summary(radf_dta_lag1, mc1), regexp = NA)
+    expect_error(diagnostics(radf_dta_lag1, mc1), regexp = NA)
+    expect_error(diagnostics(radf_dta_lag1, mc1, option = "sadf"), regexp = NA)
+    expect_error(datestamp(radf_dta_lag1, mc1), regexp = NA)
+    expect_error(datestamp(radf_dta_lag1, mc1, option = "sadf"), regexp = NA)
+    expect_error(autoplot(radf_dta_lag1, mc1), regexp = NA)
   })
 )
 
@@ -134,10 +134,10 @@ withr::with_options(
 withr::with_options(
   c(warn = 2),
   test_that("no problem running summary with (date, lag, mc)", {
-    expect_error(datestamp(radf_dta_lag1, mc), regexp = NA)
-    expect_error(datestamp(radf_dta_lag1, mc, option = "sadf"), regexp = NA)
-    expect_error(autoplot(radf_dta_lag1, mc), regexp = NA)
-    expect_error(autoplot(radf_dta_lag1, mc, option = "sadf"), regexp = NA)
+    expect_error(datestamp(radf_dta_lag1, mc1), regexp = NA)
+    expect_error(datestamp(radf_dta_lag1, mc1, option = "sadf"), regexp = NA)
+    expect_error(autoplot(radf_dta_lag1, mc1), regexp = NA)
+    expect_error(autoplot(radf_dta_lag1, mc1, option = "sadf"), regexp = NA)
   })
 )
 

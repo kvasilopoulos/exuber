@@ -9,7 +9,8 @@ calc_pvalue(x, distr = NULL)
 \arguments{
 \item{x}{A \code{radf_obj} object.}
 
-\item{distr}{A \code{radf_distr} object.}
+\item{distr}{A \code{radf_distr} object. The default is a Monte Carlo distribution
+from \code{\link[=radf_mc_distr]{radf_mc_distr()}} with the sample size, minimum window and lag of \code{x}.}
 }
 \value{
 A \code{tibble} with one row per series (\code{id}) and one p-value column
