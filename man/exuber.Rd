@@ -28,7 +28,8 @@ session), capped by the \code{MC_CORES} environment variable when it is set.
 \code{exuber.global_seed}
 \itemize{
 \item When set, the seed feeds automatically into all functions that generate random
-numbers. Default: NA
+numbers. A function that calls other simulations, such as
+\code{sim_coexplosive()}, sets the seed once when it starts. Default: NA
 }
 }
 

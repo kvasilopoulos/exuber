@@ -43,3 +43,14 @@ test_that("exuber.global_seed: unset draws differ, set draws repeat, local seed 
     radf_mc_cv(50, nrep = 20, seed = 124)$gsadf_cv
   )))
 })
+
+test_that("exuber.global_seed seeds the outermost call only", {
+  withr::local_options(list(exuber.global_seed = 7))
+  # With phi_z = 1 and no noise, y = x + z; the two series must differ.
+  sim <- sim_coexplosive(100, phi_x = 1, phi_z = 1, sigma_y = 0)
+  expect_false(isTRUE(all.equal(sim$y, 2 * sim$x)))
+  expect_equal(sim, sim_coexplosive(100, phi_x = 1, phi_z = 1, sigma_y = 0))
+  # The flag is cleared on exit, so the next call starts from the seed again.
+  expect_false(isTRUE(exuber:::.pkgenv$seeded))
+  expect_equal(sim_psy1(50), sim_psy1(50))
+})

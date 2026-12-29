@@ -12,7 +12,8 @@
 #'
 #' \code{exuber.global_seed}
 #' - When set, the seed feeds automatically into all functions that generate random
-#'   numbers. Default: NA
+#'   numbers. A function that calls other simulations, such as
+#'   \code{sim_coexplosive()}, sets the seed once when it starts. Default: NA
 #'
 #' @name exuber
 #' @useDynLib exuber, .registration = TRUE

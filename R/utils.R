@@ -35,18 +35,33 @@ get_rng <- function(seed) {
 
 get_global_rng <- function() {
   option_seed <- getOption("exuber.global_seed")
-  if (!is.na(option_seed) && !is.null(option_seed)) {
+  if (!is.null(option_seed) && !is.na(option_seed)) {
     option_seed
   } else {
     NULL
   }
 }
 
+# A seed, local or global, is set by the outermost call only. A function that
+# calls other simulations, such as sim_coexplosive(), would otherwise reset the
+# generator to the global seed in each of them and draw the same numbers twice.
+# The flag is cleared when the function that set the seed returns.
 set_rng <- function(seed) {
+  if (is.null(seed) && isTRUE(.pkgenv$seeded)) {
+    return(get_rng(seed))
+  }
   super <- seed %||% get_global_rng() # local supersedes global
   rng_state <- super %||% get_rng(seed)
   if (!is.null(super)) {
     set.seed(super)
+    if (!isTRUE(.pkgenv$seeded)) {
+      .pkgenv$seeded <- TRUE
+      do.call(
+        on.exit,
+        list(quote(.pkgenv$seeded <- FALSE), add = TRUE),
+        envir = parent.frame()
+      )
+    }
   }
   rng_state
 }
