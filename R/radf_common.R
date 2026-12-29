@@ -158,7 +158,9 @@ radf_common <- function(data, minw = NULL, r = 1) {
 #' drives the whole panel when there is no bubble, and by their Theorem 4.3 the
 #' critical values are then those of \code{radf_mc_cv(n, nrep = 2000)}. They are lower,
 #' so the test rejects more often. In their application the authors use a bootstrap
-#' of the factor (see \code{\link{radf_common}}).
+#' of the factor (see \code{\link{radf_common}}). As in Phillips, Shi & Yu (2015), the
+#' critical value of the \code{bsadf} sequence at each date is that of the SADF
+#' statistic for the observations up to that date.
 #'
 #' @section Status:
 #' `r lifecycle::badge("experimental")`
@@ -194,9 +196,12 @@ radf_common_cv <- function(n, N, minw = NULL, nrep = 1000L, seed = NULL) {
   sadf_crit <- quantile_narm(results[n_minw + 2, ], probs = pcnt, drop = FALSE)
   gsadf_crit <- quantile_narm(results[n_minw + 3, ], probs = pcnt, drop = FALSE)
 
-  bsadf_mat <- results[n_minw + 3 + seq_len(n_minw), , drop = FALSE]
+  # As in Phillips, Shi & Yu (2015, eq. 7-8), the critical value of bsadf at
+  # each date is that of the SADF statistic for the observations up to that
+  # date, the running maximum of badf.
+  badf_mat <- results[seq_len(n_minw), , drop = FALSE]
 
-  bsadf_crit <- apply(bsadf_mat, 2, cummax) %>%
+  bsadf_crit <- apply(badf_mat, 2, cummax) %>%
     apply(1, quantile_narm, probs = pcnt) %>%
     t()
   asy_adf_crit <- rep(c(-0.44, -0.08, 0.6), each = nrow(bsadf_crit))

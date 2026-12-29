@@ -49,7 +49,9 @@ The null model here is ours. In Chen, Phillips & Shi (2023) one I(1) factor
 drives the whole panel when there is no bubble, and by their Theorem 4.3 the
 critical values are then those of \code{radf_mc_cv(n, nrep = 2000)}. They are lower,
 so the test rejects more often. In their application the authors use a bootstrap
-of the factor (see \code{\link{radf_common}}).
+of the factor (see \code{\link{radf_common}}). As in Phillips, Shi & Yu (2015), the
+critical value of the \code{bsadf} sequence at each date is that of the SADF
+statistic for the observations up to that date.
 }
 
 \section{Status}{

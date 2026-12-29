@@ -46,6 +46,10 @@ test_that("radf_common_cv returns a radf_cv/mc_cv-shaped object usable
   panel <- replicate(6, common_bubble + rnorm(n, sd = 0.5))
   res <- radf_common(panel, minw = 20)
   expect_no_error(datestamp(res, cv = cv))
+
+  # The bsadf cv at a date is the SADF cv of the sample up to it (PSY 2015,
+  # eq. 7-8), so at the last date it equals sadf_cv.
+  expect_equal(unname(cv$bsadf_cv[nrow(cv$bsadf_cv), ]), unname(c(cv$sadf_cv)))
 })
 
 test_that("radf_common_cv's null quantiles depend on N (independent
