@@ -71,6 +71,12 @@ test_that("dating_hlw does not error and returns a zero-row result under a
   expect_equal(nrow(out[["series1"]]), 0L)
 })
 
+test_that("dating_hlw passes on an error from critical values that do not fit the data", {
+  y <- sim_psy1(n = 100, seed = 1)
+  cv <- radf_mc_cv(100, minw = 30, nrep = 20, seed = 1)
+  expect_error(dating_hlw(y, cv = cv), "minimum window does not match")
+})
+
 test_that("dating_hlw recovers two genuine, well-separated bubble episodes
   with accurate dates when it detects exactly two windows", {
   skip_on_cran()

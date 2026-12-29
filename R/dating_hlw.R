@@ -171,11 +171,10 @@ dating_hlw <- function(
 
   full <- radf(x, minw = minw)
   cv <- cv %||% radf_wb_cv(x, minw = minw, nboot = nboot, seed = seed)
-  ds <- tryCatch(
-    datestamp(full, cv, min_duration = min_duration),
-    error = function(e) list(),
-    warning = function(w) list()
-  )
+  # nonrejected = TRUE gives a series that does not reject an empty table
+  # instead of an error, so other errors (such as a cv that does not fit the
+  # data) reach the user
+  ds <- datestamp(full, cv, min_duration = min_duration, nonrejected = TRUE)
 
   results <- vector("list", nc)
   names(results) <- snames
