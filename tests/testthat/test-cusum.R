@@ -91,26 +91,45 @@ test_that("monitor_cusum detects at least some genuine post-training bubbles,
 })
 
 test_that("one_sided_kernel_spot_vol() matches an independent brute-force
-  loop recomputation of Astill, Harvey, Leybourne, Taylor & Zu's eq. 6-7", {
+  loop recomputation of Astill, Harvey, Leybourne, Taylor & Zu's eq. 7 with
+  K(0) = K(1) = 0", {
   set.seed(1)
   n <- 60
   dy <- rnorm(n)
   N <- 10
   res <- exuber:::one_sided_kernel_spot_vol(dy, N = N, kernel = "gaussian")
 
-  w_full <- dnorm((0:N) / N)
-  w_full <- w_full / sum(w_full)
-  sigma2_brute <- numeric(n)
-  for (j in seq_len(n)) {
-    if (j <= N) {
-      sigma2_brute[j] <- 1
-    } else {
-      idx <- (j - N):j
-      sigma2_brute[j] <- sum(rev(w_full) * dy[idx]^2)
-    }
+  k <- dnorm((1:(N - 1)) / N)
+  sigma2_brute <- rep(NA_real_, n)
+  for (j in (N + 1):n) {
+    sigma2_brute[j] <- sum(k * dy[j - 1:(N - 1)]^2) / sum(k)
   }
-  expect_equal(res[(N + 1):n], sigma2_brute[(N + 1):n], tolerance = 1e-10)
-  expect_true(all(res[1:N] == 1))
+  expect_equal(res, sigma2_brute, tolerance = 1e-10)
+  # the current difference gets no weight
+  dy2 <- dy
+  dy2[n] <- 100
+  expect_equal(exuber:::one_sided_kernel_spot_vol(dy2, N = N)[n], res[n])
+})
+
+test_that("cusumv_spot_vol() picks the bandwidth that minimises the local
+  cross-validation criterion of eq. 9", {
+  set.seed(1)
+  dy <- rnorm(120) * rep(c(1, 3), each = 60)
+  H <- 8
+  res <- exuber:::cusumv_spot_vol(dy, H, "gaussian")
+
+  s2 <- function(j, N) {
+    k <- dnorm((1:(N - 1)) / N)
+    sum(k * dy[j - 1:(N - 1)]^2) / sum(k)
+  }
+  N_brute <- sigma2_brute <- rep(NA_real_, length(dy))
+  for (j in (2 * H):length(dy)) {
+    cv <- sapply(2:H, function(N) mean(sapply((j - H + 1):j, function(i) (s2(i, N) - dy[i]^2)^2)))
+    N_brute[j] <- (2:H)[which.min(cv)]
+    sigma2_brute[j] <- s2(j, N_brute[j])
+  }
+  expect_equal(res$sigma2, sigma2_brute, tolerance = 1e-10)
+  expect_equal(res$N[(2 * H):120], N_brute[(2 * H):120])
 })
 
 test_that("cusum_stat_path_kernel() matches an independent brute-force
@@ -120,10 +139,10 @@ test_that("cusum_stat_path_kernel() matches an independent brute-force
   T_star <- 50
   y <- cumsum(rnorm(n))
   b_alpha <- 4.6
-  res <- exuber:::cusum_stat_path_kernel(y, T_star, b_alpha, N = 20, kernel = "gaussian")
+  res <- exuber:::cusum_stat_path_kernel(y, T_star, b_alpha, H = 20, kernel = "gaussian")
 
   dy <- diff(y)
-  sigma2_dy <- exuber:::one_sided_kernel_spot_vol(dy, N = 20, kernel = "gaussian")
+  sigma2_dy <- exuber:::cusumv_spot_vol(dy, 20, "gaussian")$sigma2
   SV_brute <- numeric(n - T_star)
   for (k in seq_len(n - T_star)) {
     t <- T_star + k
@@ -141,14 +160,19 @@ test_that("type = 'kernel' runs end to end and returns a well-formed object", {
   expect_true(all(is.finite(out$S)))
 })
 
-test_that("type = 'kernel' needs a training window longer than h", {
+test_that("type = 'kernel' needs a training window of at least 2 * h", {
   set.seed(1)
-  y <- cumsum(rnorm(40, sd = 50))
-  expect_error(monitor_cusum(y, r_star = 0.5, type = "kernel"), "longer than 'h'")
-  expect_error(monitor_cusum(y, r_star = 20, type = "kernel", h = 20), "longer than 'h'")
-  # with h below the training length the statistic does not depend on the units
-  out <- monitor_cusum(y, r_star = 21, type = "kernel", h = 20)
-  out_scaled <- monitor_cusum(y / 50, r_star = 21, type = "kernel", h = 20)
+  y <- cumsum(rnorm(60, sd = 50))
+  expect_error(monitor_cusum(y, r_star = 0.5, type = "kernel"), "at least 2 * h", fixed = TRUE)
+  expect_error(
+    monitor_cusum(y, r_star = 39, type = "kernel", h = 20),
+    "at least 2 * h",
+    fixed = TRUE
+  )
+  expect_error(monitor_cusum(y, r_star = 39, type = "kernel", h = 1), "at least 2")
+  # the statistic does not depend on the units of the data
+  out <- monitor_cusum(y, r_star = 40, type = "kernel", h = 20)
+  out_scaled <- monitor_cusum(y / 50, r_star = 40, type = "kernel", h = 20)
   expect_equal(out$S, out_scaled$S)
 })
 

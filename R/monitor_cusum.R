@@ -128,47 +128,51 @@ cusum_stat_path <- function(y, T_star, b_alpha, drift = FALSE) {
 }
 
 # One-sided (backward-looking) Nadaraya-Watson kernel spot-variance
-# estimator, Astill, Harvey, Leybourne, Taylor & Zu (2023, JFEC 21(1),
-# 187-227; "AHLTZ")'s eq. 6-7: sigma2_j = sum_{s=0}^{N} w_s * dy_{j-s}^2,
-# w_s = K(s/N) / sum_s K(s/N) -- a FIXED weight vector (depends only on
-# s, not j), applied as a one-sided moving weighted average of squared
-# first differences. Deliberately one-sided/causal (only current and past
-# lags), unlike the two-sided smoother already used for SBZ/kernel-purge
-# (radf_sbz.R's nw_spot_vol()): a real-time monitoring statistic at time j
-# can only use data up to j. `stats::filter(..., sides = 1)` computes
-# exactly this weighted sum directly. AHLTZ's own convention (eq. 7's own
-# text) is sigma2_j := 1 for j <= N. monitor_cusum() requires T* > N, so
-# these filler values stay in the training window and never enter the
-# statistic, which would otherwise depend on the units of the data.
-one_sided_kernel_spot_vol <- function(dy, N = 20, kernel = c("gaussian", "uniform")) {
+# estimator of Astill, Harvey, Leybourne, Taylor & Zu (2023, JFEC 21(1),
+# 187-227; "AHLTZ"), eq. 7, for one bandwidth N: sigma2_j = sum_{s=0}^{N}
+# w_s * dy_{j-s}^2 with w_s = K(s/N) / sum_s K(s/N). Their Assumption 3 sets
+# K(0) = K(1) = 0 (Remark 4), so the current difference and the one N lags
+# back get no weight, and N = 1 leaves no weight at all. The kernels are the
+# truncated Gaussian and the rectangular kernel with their boundary values
+# set to 0 (Section 2.3). A real-time statistic at j can only use data up to
+# j, hence `stats::filter(..., sides = 1)`. NA for j <= N.
+one_sided_kernel_spot_vol <- function(dy, N, kernel = c("gaussian", "uniform")) {
   kernel <- match.arg(kernel)
-  kern <- switch(kernel, gaussian = function(u) dnorm(u), uniform = function(u) {
-    as.numeric(abs(u) <= 1) / 2
-  })
-  w <- kern((0:N) / N)
-  w <- w / sum(w)
-  sigma2 <- as.numeric(stats::filter(dy^2, filter = w, sides = 1))
-  sigma2[is.na(sigma2)] <- 1
-  sigma2
+  w <- if (kernel == "gaussian") dnorm((0:N) / N) else rep(1, N + 1)
+  w[c(1L, N + 1L)] <- 0
+  as.numeric(stats::filter(dy^2, w / sum(w), sides = 1))
+}
+
+# The bandwidth of AHLTZ's eq. 9. At each j it takes the N in 2..H that
+# minimises the local cross-validation criterion CV*_j(N), the mean of
+# (sigma2_{i,N} - dy_i^2)^2 over the last H differences i = j-H+1, ..., j
+# (ties go to the smaller N), and sigma2_j is the estimate with that N. The
+# criterion is a leave-one-out error because K(0) = 0 keeps dy_i out of
+# sigma2_{i,N}. The value is NA until the criterion has H values for every
+# N, that is for j < 2H.
+cusumv_spot_vol <- function(dy, H, kernel) {
+  N_grid <- 2:H
+  sig2 <- vapply(N_grid, function(N) one_sided_kernel_spot_vol(dy, N, kernel), numeric(length(dy)))
+  cv <- apply((sig2 - dy^2)^2, 2, function(e) stats::filter(e, rep(1 / H, H), sides = 1))
+  pick <- max.col(-cv, ties.method = "first")
+  list(sigma2 = sig2[cbind(seq_along(dy), pick)], N = N_grid[pick])
 }
 
 # AHLTZ's modified (volatility-robust) CUSUM statistic, eq. 6: SV_t :=
-# sum_{j=T*+1}^{t} Delta y_j / sigma_hat_{j,N}, using the one-sided
-# kernel spot-variance estimator above in place of HB's single running
+# sum_{j=T*+1}^{t} Delta y_j / sigma_hat_{j,N}, with the spot variance and
+# cross-validated bandwidth above in place of HB's single running
 # variance. Their Corollary 1 establishes the SAME boundary function
 # c_t*sqrt(t) (same b_alpha) delivers a controlled asymptotic FPR for
 # this modified statistic even under time-varying volatility -- so this
 # reuses cusum_stat_path()'s boundary formula unchanged, only the
 # numerator's construction differs.
-cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
+cusum_stat_path_kernel <- function(y, T_star, b_alpha, H, kernel) {
   n <- length(y)
   dy <- diff(y)
-  sigma2_dy <- one_sided_kernel_spot_vol(dy, N = N, kernel = kernel)
-  weighted <- dy / sqrt(sigma2_dy)
-  cs <- c(0, cumsum(weighted))
+  weighted <- dy / sqrt(cusumv_spot_vol(dy, H, kernel)$sigma2)
 
   t_idx <- (T_star + 1L):n
-  SV_t <- cs[t_idx] - cs[T_star]
+  SV_t <- cumsum(weighted[T_star:(n - 1L)])
   c_t <- sqrt(b_alpha + log(t_idx / T_star))
   boundary_t <- c_t * sqrt(t_idx)
 
@@ -201,7 +205,9 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' \code{type = "kernel"} instead uses the volatility-robust modification
 #' ("CUSUMV") of Astill, Harvey, Leybourne, Taylor & Zu (2023). Before cumulating,
 #' it standardizes each first difference by its own one-sided kernel spot-variance
-#' estimate (their eq. 6-7) and not by a single running variance. Their Corollary 1
+#' estimate (their eq. 6-7) and not by a single running variance. The estimate uses
+#' the differences before the current one, and its bandwidth is chosen at each date
+#' by cross-validation over the last \code{h} differences (their eq. 9). Their Corollary 1
 #' establishes that the \emph{same} boundary function gives a controlled asymptotic
 #' false-alarm rate even under time-varying volatility. The standard CUSUM
 #' statistic does not have this property, because its size-control result requires
@@ -219,13 +225,13 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #'  a drift Homm & Breitung cumulate recursive residuals and use the constants of
 #'  part ii of Table 8. Use \code{drift = TRUE} for this version.
 #'  \item Astill et al. (2023) choose the bandwidth of the kernel at each date by
-#'  cross-validation over the last 20 observations, and they leave the current
-#'  observation out of the variance. Here the bandwidth is fixed (\code{h = 20}) and
-#'  the current observation is included. Their version is not available.
+#'  cross-validation over the last 20 observations and leave the current observation
+#'  out of the variance. \code{type = "kernel"} does the same, with \code{h = 20}.
 #'  \item In their simulations Astill et al. replace 4.6, which they call very
 #'  conservative in practice, with 0.147 for the standard statistic and 0.177 for the
-#'  kernel one. These values give a false-alarm rate of 10% with 219 training and 36
-#'  monitoring periods, so pass them as \code{b_alpha} only for the same design.
+#'  kernel one. These values give a false-alarm rate of 10% by the 22nd of 36
+#'  monitoring periods after 219 training periods (their Figure 1), so pass them as
+#'  \code{b_alpha} only for the same design.
 #' }
 #'
 #' @inheritParams monitor
@@ -245,10 +251,11 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' @param type \code{"standard"} (default) for the original CUSUM statistic of Homm
 #' & Breitung (2012), or \code{"kernel"} for the volatility-robust "CUSUMV" variant
 #' of Astill, Harvey, Leybourne, Taylor & Zu (2023).
-#' @param h Bandwidth (window length, \code{N} in the paper of Astill et al.) of the
-#' one-sided kernel spot-variance estimator when \code{type = "kernel"} (default
-#' \code{20}). The authors do not recommend a fixed bandwidth. See the section on
-#' their settings. The training window must be longer than \code{h}. It is ignored
+#' @param h Length of the cross-validation window (\code{H} in the paper of Astill et
+#' al.) when \code{type = "kernel"} (default \code{20}, their recommendation). At
+#' each date the bandwidth of the kernel spot-variance estimator is the value from 2
+#' to \code{h} that best predicts the squared differences of the last \code{h} dates.
+#' The training window must have at least \code{2 * h} observations. It is ignored
 #' when \code{type = "standard"}.
 #' @param kernel Kernel for the spot-variance estimator when \code{type = "kernel"},
 #' \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when
@@ -331,12 +338,18 @@ monitor_cusum <- function(
     stop_glue("'drift = TRUE' is only available for type = 'standard'.")
   }
   T_star <- training_window(r_star, n)
-  if (type == "kernel" && T_star <= h) {
-    stop_glue(
-      "type = 'kernel' needs a training window longer than 'h' ({h}) ",
-      "observations, so that every monitored difference has a variance estimate. ",
-      "The training window has {T_star}. Increase 'r_star' or decrease 'h'."
-    )
+  if (type == "kernel") {
+    if (!is.numeric(h) || length(h) != 1L || h < 2 || h != round(h)) {
+      stop_glue("'h' must be a whole number of at least 2.")
+    }
+    if (T_star < 2 * h) {
+      stop_glue(
+        "type = 'kernel' needs a training window of at least 2 * h ({2 * h}) ",
+        "observations, so that every monitored difference has a cross-validated ",
+        "variance estimate. The training window has {T_star}. Increase 'r_star' or ",
+        "decrease 'h'."
+      )
+    }
   }
   if (boundary == "finite") {
     b_alpha <- hb_cusum_finite_q(sig_lvl, T_star, n / T_star, drift)

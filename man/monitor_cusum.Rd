@@ -51,10 +51,11 @@ package when \code{boundary = "finite"} (default \code{95}). It is ignored when
 & Breitung (2012), or \code{"kernel"} for the volatility-robust "CUSUMV" variant
 of Astill, Harvey, Leybourne, Taylor & Zu (2023).}
 
-\item{h}{Bandwidth (window length, \code{N} in the paper of Astill et al.) of the
-one-sided kernel spot-variance estimator when \code{type = "kernel"} (default
-\code{20}). The authors do not recommend a fixed bandwidth. See the section on
-their settings. The training window must be longer than \code{h}. It is ignored
+\item{h}{Length of the cross-validation window (\code{H} in the paper of Astill et
+al.) when \code{type = "kernel"} (default \code{20}, their recommendation). At
+each date the bandwidth of the kernel spot-variance estimator is the value from 2
+to \code{h} that best predicts the squared differences of the last \code{h} dates.
+The training window must have at least \code{2 * h} observations. It is ignored
 when \code{type = "standard"}.}
 
 \item{kernel}{Kernel for the spot-variance estimator when \code{type = "kernel"},
@@ -102,7 +103,9 @@ itself.
 \code{type = "kernel"} instead uses the volatility-robust modification
 ("CUSUMV") of Astill, Harvey, Leybourne, Taylor & Zu (2023). Before cumulating,
 it standardizes each first difference by its own one-sided kernel spot-variance
-estimate (their eq. 6-7) and not by a single running variance. Their Corollary 1
+estimate (their eq. 6-7) and not by a single running variance. The estimate uses
+the differences before the current one, and its bandwidth is chosen at each date
+by cross-validation over the last \code{h} differences (their eq. 9). Their Corollary 1
 establishes that the \emph{same} boundary function gives a controlled asymptotic
 false-alarm rate even under time-varying volatility. The standard CUSUM
 statistic does not have this property, because its size-control result requires
@@ -127,13 +130,13 @@ hypothesis, and an upward trend can then raise a false alarm. For a series with
 a drift Homm & Breitung cumulate recursive residuals and use the constants of
 part ii of Table 8. Use \code{drift = TRUE} for this version.
 \item Astill et al. (2023) choose the bandwidth of the kernel at each date by
-cross-validation over the last 20 observations, and they leave the current
-observation out of the variance. Here the bandwidth is fixed (\code{h = 20}) and
-the current observation is included. Their version is not available.
+cross-validation over the last 20 observations and leave the current observation
+out of the variance. \code{type = "kernel"} does the same, with \code{h = 20}.
 \item In their simulations Astill et al. replace 4.6, which they call very
 conservative in practice, with 0.147 for the standard statistic and 0.177 for the
-kernel one. These values give a false-alarm rate of 10\% with 219 training and 36
-monitoring periods, so pass them as \code{b_alpha} only for the same design.
+kernel one. These values give a false-alarm rate of 10\% by the 22nd of 36
+monitoring periods after 219 training periods (their Figure 1), so pass them as
+\code{b_alpha} only for the same design.
 }
 }
 
