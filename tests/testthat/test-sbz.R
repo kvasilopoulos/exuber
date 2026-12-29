@@ -137,3 +137,18 @@ test_that("radf_sbz's full Analysis/Tidying/Plotting pipeline works, not just pr
   expect_no_error(datestamp(res, cv = cv, option = "sadf"))
   expect_no_error(autoplot(res, cv = cv))
 })
+
+test_that("a run of repeated values stops the kernel-volatility tests with a clear error", {
+  # The uniform kernel sees only the flat stretch around its middle, so the
+  # spot variance there is 0 and the statistics would divide by zero.
+  set.seed(1)
+  y <- cumsum(rnorm(131))
+  y[60:71] <- y[60]
+  expect_error(radf_sbz(y, kernel = "uniform"), "variance is 0")
+  expect_error(radf_kp(y, kernel = "uniform"), "variance is 0")
+  expect_no_error(radf_sbz(y))
+
+  y <- cumsum(rnorm(131))
+  y[90:101] <- y[90]
+  expect_error(monitor_cusum(y, type = "kernel"), "variance is 0")
+})

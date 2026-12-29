@@ -68,7 +68,7 @@ nw_spot_vol <- function(e, kernel = c("gaussian", "uniform"), h = NULL) {
     h <- grid[which.min(cv)]
   }
 
-  sigma2 <- spot_vol_at(h, drop0 = FALSE)
+  sigma2 <- assert_spot_vol(spot_vol_at(h, drop0 = FALSE))
   list(sigma2 = sigma2, h = h)
 }
 

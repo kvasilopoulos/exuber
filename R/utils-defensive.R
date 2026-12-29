@@ -112,6 +112,23 @@ assert_between <- function(x, arg1, arg2) {
   }
 }
 
+# A kernel spot variance is 0 where the series does not move over a whole
+# kernel window, for example a run of unchanged prices. The volatility-robust
+# statistics divide by its square root, and the NaN or Inf that follows would
+# corrupt every later value without an error.
+assert_spot_vol <- function(sigma2) {
+  n_zero <- sum(sigma2 <= 0, na.rm = TRUE)
+  if (n_zero > 0L) {
+    stop_glue(
+      "The kernel estimate of the variance is 0 at {n_zero} points, because the ",
+      "series does not change over a whole kernel window (a run of repeated ",
+      "values). The statistic would divide by zero. Use a wider bandwidth or ",
+      "the Gaussian kernel, or remove the repeated values."
+    )
+  }
+  invisible(sigma2)
+}
+
 #'@importFrom rlang enexpr
 assert_class <- function(x, klass) {
   quas <- enexpr(x)

@@ -169,10 +169,11 @@ cusumv_spot_vol <- function(dy, H, kernel) {
 cusum_stat_path_kernel <- function(y, T_star, b_alpha, H, kernel) {
   n <- length(y)
   dy <- diff(y)
-  weighted <- dy / sqrt(cusumv_spot_vol(dy, H, kernel)$sigma2)
+  used <- T_star:(n - 1L)
+  sigma2 <- assert_spot_vol(cusumv_spot_vol(dy, H, kernel)$sigma2[used])
 
   t_idx <- (T_star + 1L):n
-  SV_t <- cumsum(weighted[T_star:(n - 1L)])
+  SV_t <- cumsum(dy[used] / sqrt(sigma2))
   c_t <- sqrt(b_alpha + log(t_idx / T_star))
   boundary_t <- c_t * sqrt(t_idx)
 
