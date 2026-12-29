@@ -19,7 +19,8 @@ monitor_cusum(
   sig_lvl = 95,
   type = c("standard", "kernel"),
   h = 20,
-  kernel = c("gaussian", "uniform")
+  kernel = c("gaussian", "uniform"),
+  drift = FALSE
 )
 ```
 
@@ -72,16 +73,30 @@ monitor_cusum(
 
 - h:
 
-  Bandwidth (window length, `N` in the paper of Astill et al.) of the
-  one-sided kernel spot-variance estimator when `type = "kernel"`
-  (default `20`). The authors do not recommend a fixed bandwidth. See
-  the section on their settings. It is ignored when `type = "standard"`.
+  Length of the cross-validation window (`H` in the paper of Astill et
+  al.) when `type = "kernel"` (default `20`, their recommendation). At
+  each date the bandwidth of the kernel spot-variance estimator is the
+  value from 2 to `h` that best predicts the squared differences of the
+  last `h` dates. The training window must have at least `2 * h`
+  observations. It is ignored when `type = "standard"`.
 
 - kernel:
 
   Kernel for the spot-variance estimator when `type = "kernel"`,
   `"gaussian"` (default) or `"uniform"`. It is ignored when
   `type = "standard"`.
+
+- drift:
+
+  Whether the null hypothesis allows a drift, that is a random walk
+  whose expected change is not zero (default `FALSE`). With `TRUE` the
+  statistic cumulates the recursive residuals of the first differences,
+  each difference minus the mean of all earlier ones and scaled to unit
+  variance, and divides by the standard deviation of the differences
+  around their mean (Homm & Breitung 2012, p. 212 and Section 4.4).
+  `boundary = "finite"` then reads part ii of their Table 8. The
+  asymptotic constant is the same in both cases. Only
+  `type = "standard"` has this option.
 
 ## Value
 
@@ -110,10 +125,13 @@ variance estimate itself.
 ("CUSUMV") of Astill, Harvey, Leybourne, Taylor & Zu (2023). Before
 cumulating, it standardizes each first difference by its own one-sided
 kernel spot-variance estimate (their eq. 6-7) and not by a single
-running variance. Their Corollary 1 establishes that the *same* boundary
-function gives a controlled asymptotic false-alarm rate even under
-time-varying volatility. The standard CUSUM statistic does not have this
-property, because its size-control result requires homoskedasticity.
+running variance. The estimate uses the differences before the current
+one, and its bandwidth is chosen at each date by cross-validation over
+the last `h` differences (their eq. 9). Their Corollary 1 establishes
+that the *same* boundary function gives a controlled asymptotic
+false-alarm rate even under time-varying volatility. The standard CUSUM
+statistic does not have this property, because its size-control result
+requires homoskedasticity.
 
 The function returns its own class and not `radf_obj`, so it does not
 work with [`summary()`](https://rdrr.io/r/base/summary.html),
@@ -134,22 +152,22 @@ for which functions fit the shared pipeline and which do not.
   asymptotic constant because it holds for every training length and
   horizon.
 
-- The function assumes no drift under the null hypothesis. For a series
-  with a drift Homm & Breitung cumulate recursive residuals and use
-  other constants (Table 8, part ii). This version is not available, and
-  an upward trend can raise a false alarm.
+- By default the function assumes a random walk without drift under the
+  null hypothesis, and an upward trend can then raise a false alarm. For
+  a series with a drift Homm & Breitung cumulate recursive residuals and
+  use the constants of part ii of Table 8. Use `drift = TRUE` for this
+  version.
 
 - Astill et al. (2023) choose the bandwidth of the kernel at each date
-  by cross-validation over the last 20 observations, and they leave the
-  current observation out of the variance. Here the bandwidth is fixed
-  (`h = 20`) and the current observation is included. Their version is
-  not available.
+  by cross-validation over the last 20 observations and leave the
+  current observation out of the variance. `type = "kernel"` does the
+  same, with `h = 20`.
 
 - In their simulations Astill et al. replace 4.6, which they call very
   conservative in practice, with 0.147 for the standard statistic and
   0.177 for the kernel one. These values give a false-alarm rate of 10%
-  with 219 training and 36 monitoring periods, so pass them as `b_alpha`
-  only for the same design.
+  by the 22nd of 36 monitoring periods after 219 training periods (their
+  Figure 1), so pass them as `b_alpha` only for the same design.
 
 ## Status
 

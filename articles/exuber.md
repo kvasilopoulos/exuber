@@ -40,11 +40,11 @@ and
 fetch precomputed Monte Carlo critical values for the relevant
 `(n, lag)` from a shared store. The store covers lags 0 to 4 and samples
 of up to 4000 observations. The first fetch needs network access, and
-later calls read from the disk cache. Here we simulate the critical
-values locally with
+later calls read from the disk cache. Without a network, or for other
+lags or larger samples, they simulate the same critical values instead
+and say so. Here we simulate the critical values ourselves with
 [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-and pass the result through `cv` to every downstream call. This offline
-route is also the one to use for other lags or larger samples.
+and pass the result through `cv` to every downstream call.
 
 ``` r
 

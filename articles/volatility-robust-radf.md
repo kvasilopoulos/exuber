@@ -28,11 +28,11 @@ the same way as plain
 [`vignette("naming-and-analysis")`](https://kvasilopoulos.github.io/exuber/articles/naming-and-analysis.md)
 shows how each plugs into the pipeline.
 [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md)
-is the exception. It bundles the statistic of
-[`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md)
-and the classic `supDF` into one union-of-rejections call and has its
-own class, not `radf_obj`, so only its own
-[`print()`](https://rdrr.io/r/base/print.html) and
+and
+[`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md)
+are the exceptions. Each bundles two statistics into one
+union-of-rejections call and has its own class, not `radf_obj`, so only
+its own [`print()`](https://rdrr.io/r/base/print.html) and
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
 apply. The time-deformation approach of
 [`radf_tt()`](https://kvasilopoulos.github.io/exuber/reference/radf_tt.md)
@@ -62,6 +62,7 @@ y <- sim_psy1(n = 200, seed = 1, e = sim_vol_break(199))
 |----|----|----|
 | [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md) / [`radf_sign_dm()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm.md) | Harvey, Leybourne & Zu (2020) | Transforms the series to the cumulated sign of its first differences, which is exactly invariant to any heteroskedasticity pattern and needs no bootstrap. The `_dm` version demeans first, which makes it robust to level shifts (Harvey, Leybourne, Tatlow & Zu 2025). |
 | [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md) | Harvey, Leybourne, Taylor & Zu (2024) | Purges volatility. It divides each first difference by a kernel spot-volatility estimate, cumulates the result and runs the ordinary PSY test on the purged series, whose null distribution is identical to the standard homoskedastic one. |
+| [`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md) | Harvey, Leybourne, Taylor & Zu (2024) | Combines the purged test with an intercept and the one without (`radf_kp(intercept = FALSE)`) as a union of rejections, with critical values simulated from purged random walks. The authors recommend it because neither version dominates the other in power. |
 | [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md) / [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md) | Harvey, Leybourne & Zu (2019) | A WLS-weighted recursive Dickey-Fuller statistic (`supBZ`). It weights the observations and does not purge or transform the series. It uses the same kernel spot-volatility estimator as [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md), but as regression weights. |
 | [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md) | Harvey, Leybourne & Zu (2019) | Combines `supDF` (the classic statistic) and `supBZ` (the statistic of [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md)) as a union of rejections, using a wild bootstrap sized jointly for both. It catches whichever of the two has power on a given series. |
 
@@ -240,7 +241,7 @@ below, hedges against by combining `supBZ` with the classic `supDF`.
 
 radf_sbz_union(y, nboot = 200, seed = 1)
 #> 
-#> ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────
+#> ── radf_sbz_union (minw = 27, nboot = 200, sig_lvl = 95) ───────────────────────
 #> 
 #>    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U
 #>   series1  9.329   1.67  9.329        0    0.075  0.015

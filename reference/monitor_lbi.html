@@ -83,7 +83,8 @@ which the boundary is breached.</p>
 <span>  r_star <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  c_bar <span class="op">=</span> <span class="fl">2.1</span>,</span>
 <span>  sig_lvl <span class="op">=</span> <span class="fl">95</span>,</span>
-<span>  boundary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"weighted"</span>, <span class="st">"constant"</span><span class="op">)</span></span>
+<span>  boundary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"weighted"</span>, <span class="st">"constant"</span><span class="op">)</span>,</span>
+<span>  drift <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -129,6 +130,15 @@ Table 1 of Breitung &amp; Diegel tabulates only these.</p></dd>
 <dt id="arg-boundary">boundary<a class="anchor" aria-label="anchor" href="#arg-boundary"></a></dt>
 <dd><p><code>"weighted"</code> (default) for a boundary proportional to the
 weights, or <code>"constant"</code> for a flat one.</p></dd>
+
+
+<dt id="arg-drift">drift<a class="anchor" aria-label="anchor" href="#arg-drift"></a></dt>
+<dd><p>Whether the series may have a linear trend, that is a random walk
+with drift under the null hypothesis. With <code>TRUE</code> the detector cumulates the
+recursive residuals of the first differences: each difference minus the mean of
+all earlier ones, scaled to unit variance. The variance is then the one around the
+mean of the training window. The boundary does not change. The default is
+<code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -183,6 +193,15 @@ window of 100 and a root of 1.03 from observation 130. By the end of the sample 
 have an alarm with the default, 41% with flat weights and 44% with the
 retrospective detector. In the first 20 periods of the bubble the shares are 13.1%,
 8.7% and 0.8%.</p>
+<p>For a series with a linear trend the authors remove the mean of the earlier
+differences from each difference (Section 4.1 of the working paper, Breitung &amp;
+Diegel 2024). Use <code>drift = TRUE</code> for this version. In
+5000 random walks of 200 observations with a training window of 100, it raises a
+false alarm for 4.1\<!-- % whatever the drift. The default raises one for 4.2\\% without a -->
+drift, 19.8\<!-- % with a drift of 0.1 standard deviations per period and 47.9\\% with 0.2. -->
+The price is a later alarm. In the comparison above the share with an alarm in the
+first 20 periods of the bubble is 7.1\<!-- % with \code{drift = TRUE} and 13.1\\% without, -->
+and by the end of the sample it is 40\<!-- % and 42\\%. --></p>
 <p>The variance comes from the training window, as in the paper. The detector is
 therefore not robust to a change in volatility after the training window.</p>
     </div>
@@ -197,6 +216,8 @@ therefore not robust to a change in volatility after the training window.</p>
     <p>Breitung, J., &amp; Diegel, M. (2025). Sequential detector
 statistics for speculative bubbles. Journal of Time Series Analysis, 46(5),
 829-845.</p>
+<p>Breitung, J., &amp; Diegel, M. (2024). Sequential detector statistics for
+speculative bubbles. Working paper, SSRN 5065510.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

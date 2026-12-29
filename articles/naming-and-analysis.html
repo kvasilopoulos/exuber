@@ -430,13 +430,14 @@ own <code><a href="https://rdrr.io/r/base/print.html" class="external-link">prin
 <code>dating_*()</code> family, the <code><a href="../reference/monitor.html">monitor()</a></code> and
 <code>monitor_*()</code> family (including <code><a href="../reference/monitor.html">monitor()</a></code>
 itself, despite its ADF-family internals), <code><a href="../reference/contagion_reg.html">contagion_reg()</a></code>,
-<code><a href="../reference/radf_recovery.html">radf_recovery()</a></code>, <code><a href="../reference/rootstamp.html">rootstamp()</a></code> and
-<code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code>. Their output does not fit the
-<code>radf_obj</code> shape: a dating table is not a per-series
-sup-statistic, and a monitoring alarm is not a critical value grid.
-Forcing them through <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="../reference/datestamp.html">datestamp()</a></code>
-and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> would not close a documentation gap, so each is
-presented by its own methods, shown below.</p>
+<code><a href="../reference/radf_recovery.html">radf_recovery()</a></code>, <code><a href="../reference/rootstamp.html">rootstamp()</a></code>,
+<code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code> and <code><a href="../reference/radf_kp_union.html">radf_kp_union()</a></code>. Their
+output does not fit the <code>radf_obj</code> shape: a dating table is
+not a per-series sup-statistic, and a monitoring alarm is not a critical
+value grid. Forcing them through <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>,
+<code><a href="../reference/datestamp.html">datestamp()</a></code> and <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> would not close a
+documentation gap, so each is presented by its own methods, shown
+below.</p>
 <p><code><a href="../reference/rootstamp.html">rootstamp()</a></code> needs one remark. The function reference
 lists it under Analysis, right after <code><a href="../reference/datestamp.html">datestamp()</a></code>, because
 that is its position in the sequence of steps (detect, date, measure the

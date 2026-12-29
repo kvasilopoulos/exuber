@@ -120,7 +120,7 @@
 <li>
 <code><a href="reference/radf_sb_cv.html">radf_sb_cv()</a></code>: sieve bootstrap (panel)</li>
 </ul>
-<p>When <code>cv</code> is omitted, <code>exuber</code> uses precomputed Monte Carlo critical values. They come from a shared store that covers <code>lag = 0</code> to <code>4</code> and every sample size up to 4000. Each <code>(n, lag)</code> combination is fetched once and cached on disk. <code><a href="reference/radf_mc_cv.html">radf_mc_cv()</a></code> and the bootstrap functions work offline, and they are the only option for other lags or larger samples.</p>
+<p>When <code>cv</code> is omitted, <code>exuber</code> uses precomputed Monte Carlo critical values. They come from a shared store that covers <code>lag = 0</code> to <code>4</code> and every sample size up to 4000. Each <code>(n, lag)</code> combination is fetched once and cached on disk. Without network access, and for other lags or larger samples, the same Monte Carlo critical values are simulated on your machine, which can take several minutes for a large sample. <code><a href="reference/radf_mc_cv.html">radf_mc_cv()</a></code> and the bootstrap functions compute them directly.</p>
 </div>
 </div>
 <div class="section level3">

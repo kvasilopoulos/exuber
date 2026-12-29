@@ -106,13 +106,13 @@ Four of the five covered below (<code><a href="../reference/radf_sign.html">radf
 support <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="../reference/datestamp.html">datestamp()</a></code>,
 <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> in the same way as plain
 <code><a href="../reference/radf.html">radf()</a></code>. <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis")</a></code> shows
-how each plugs into the pipeline. <code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code> is the
-exception. It bundles the statistic of <code><a href="../reference/radf_sbz.html">radf_sbz()</a></code> and the
-classic <code>supDF</code> into one union-of-rejections call and has its
-own class, not <code>radf_obj</code>, so only its own
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> apply. The
-time-deformation approach of <code><a href="../reference/radf_tt.html">radf_tt()</a></code> is described in the
-second part of this page, and the first part covers the rest.</p>
+how each plugs into the pipeline. <code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code> and
+<code><a href="../reference/radf_kp_union.html">radf_kp_union()</a></code> are the exceptions. Each bundles two
+statistics into one union-of-rejections call and has its own class, not
+<code>radf_obj</code>, so only its own <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> apply. The time-deformation approach of
+<code><a href="../reference/radf_tt.html">radf_tt()</a></code> is described in the second part of this page, and
+the first part covers the rest.</p>
 <p>All of these functions target non-stationary volatility, meaning a
 permanent shift or trend in the unconditional innovation variance. They
 do not target stationary GARCH-type conditional heteroskedasticity,
@@ -156,6 +156,14 @@ test on the purged series, whose null distribution is identical to the
 standard homoskedastic one.</td>
 </tr>
 <tr class="odd">
+<td><code><a href="../reference/radf_kp_union.html">radf_kp_union()</a></code></td>
+<td>Harvey, Leybourne, Taylor &amp; Zu (2024)</td>
+<td>Combines the purged test with an intercept and the one without
+(<code>radf_kp(intercept = FALSE)</code>) as a union of rejections, with
+critical values simulated from purged random walks. The authors
+recommend it because neither version dominates the other in power.</td>
+</tr>
+<tr class="even">
 <td>
 <code><a href="../reference/radf_sbz.html">radf_sbz()</a></code> / <code><a href="../reference/radf_sbz_cv.html">radf_sbz_cv()</a></code>
 </td>
@@ -165,7 +173,7 @@ standard homoskedastic one.</td>
 transform the series. It uses the same kernel spot-volatility estimator
 as <code><a href="../reference/radf_kp.html">radf_kp()</a></code>, but as regression weights.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/radf_sbz_union.html">radf_sbz_union()</a></code></td>
 <td>Harvey, Leybourne &amp; Zu (2019)</td>
 <td>Combines <code>supDF</code> (the classic statistic) and
@@ -318,7 +326,7 @@ hedges against by combining <code>supBZ</code> with the classic
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/radf_sbz_union.html">radf_sbz_union</a></span><span class="op">(</span><span class="va">y</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────</span></span>
+<span><span class="co">#&gt; ── radf_sbz_union (minw = 27, nboot = 200, sig_lvl = 95) ───────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;    series  supDF  supBZ      U  p_supDF  p_supBZ    p_U</span></span>
 <span><span class="co">#&gt;   series1  9.329   1.67  9.329        0    0.075  0.015</span></span></code></pre></div>

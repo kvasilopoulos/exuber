@@ -92,6 +92,8 @@ for real-time CUSUM monitoring.
 
 Other volatility-robust tests:
 [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md),
+[`radf_kp_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_cv.md),
+[`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md),
 [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md),
 [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
 [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md),

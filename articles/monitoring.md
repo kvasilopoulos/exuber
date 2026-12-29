@@ -196,10 +196,12 @@ in the monitoring period.
   `monitor(boundary = "fluc")`.
 - If you want a simpler CUSUM-based alternative with its own closed-form
   boundary, use
-  [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md).
-  For the locally best invariant version of Breitung & Diegel, use
+  [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md),
+  with `drift = TRUE` when the series has a drift. For the locally best
+  invariant version of Breitung & Diegel, use
   [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md).
-  Its default is their rule for real-time monitoring.
+  Its default is their rule for real-time monitoring, and it has the
+  same `drift` argument.
 - If you want to monitor a specific quantile of the distribution instead
   of the mean, use
   [`monitor_quantile()`](https://kvasilopoulos.github.io/exuber/reference/monitor_quantile.md).

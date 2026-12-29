@@ -130,19 +130,11 @@ summary(res, cv = cv)
 #> # A tibble: 3 × 5
 #>   stat  tstat  `90`  `95`  `99`
 #>   <fct> <dbl> <dbl> <dbl> <dbl>
-#> 1 adf   0.103 0.945  1.54  1.87
-#> 2 sadf  3.95  2.05   2.35  3.05
-#> 3 gsadf 4.49  2.54   2.89  3.32
+#> 1 adf   -1.25 0.533 0.721 0.958
+#> 2 sadf   1.43 1.33  2.18  3.11 
+#> 3 gsadf  1.66 2.99  3.95  6.53 
 #> 
 datestamp(res, cv = cv)
-#> 
-#> ── Datestamp (min_duration = 0) ──────────────────────── Wild Bootstrap (SBZ) ──
-#> 
-#> series1 :
-#>   Start Peak End Duration   Signal Ongoing
-#> 1    64   82 101       37 positive   FALSE
-#> 2   111  111 113        2 positive   FALSE
-#> 3   114  114 117        3 positive   FALSE
-#> 
+#> Error: Cannot reject H0 at the 5% significance level
 # }
 ```

@@ -141,15 +141,19 @@ same seed.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with bootstrap p-values (<code>p_supDF</code>, <code>p_supBZ</code>,
-<code>p_U</code>) and critical values (<code>supDF_cv</code>, <code>supBZ_cv</code>,
-<code>U_cv</code>) for each series.</p>
+    <p>A list with the statistics (<code>supDF</code>, <code>supBZ</code>, <code>U</code>),
+their bootstrap p-values (<code>p_supDF</code>, <code>p_supBZ</code>, <code>p_U</code>) and
+critical values (<code>supDF_cv</code>, <code>supBZ_cv</code>, <code>U_cv</code>) for each
+series. <code>U</code>, <code>p_U</code> and the critical values are matrices with one
+column for each level (<code>"90%"</code>, <code>"95%"</code> and <code>"99%"</code>),
+because the scaling ratio of <code>U</code> changes with the level.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The value of <code>U</code>, and not only its significance, is defined with a
-bootstrap-calibrated scaling ratio between the 95% critical values of
-<code>supDF</code> and <code>supBZ</code> (Section 2.3 of the paper). The union also keeps
+bootstrap-calibrated scaling ratio between the critical values of
+<code>supDF</code> and <code>supBZ</code> at the level of the test (Section 2.3 of the
+paper), so <code>U</code> has one value for each level. The union also keeps
 its size guarantee (Theorem 3 of the paper) only if the joint bootstrap computes
 <code>supDF</code> and <code>supBZ</code> from the <em>same</em> resampled series in each
 replication. This coupling is why the function stays a single bundled function,
@@ -184,10 +188,9 @@ cross-validation between <code>1/(2T)</code> and <code>1/6</code>, 499 bootstrap
 no lags. The call is <code>radf_sbz_union(y, minw = floor(0.1 * n))</code>. The
 default minimum window of exuber is <code><a href="psy_minw.html">psy_minw</a></code>, as for all its
 tests.
-The paper scales <code>supBZ</code> with the ratio of critical values at the level
-of the test. The function always uses the ratio at the 0.05 level, so <code>U</code>
-is the statistic of the paper for a test at that level. The versions for the
-0.10 and 0.01 levels are not available.</p>
+As in the paper, <code>supBZ</code> is scaled with the ratio of critical values at
+the level of the test. Read the column of <code>U</code>, <code>U_cv</code> and
+<code>p_U</code> for that level.</p>
     </div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
@@ -211,6 +214,8 @@ bootstrap.</p>
 <p>Other volatility-robust tests:
 <code><a href="cusum_test.html">cusum_test()</a></code>,
 <code><a href="radf_kp.html">radf_kp()</a></code>,
+<code><a href="radf_kp_cv.html">radf_kp_cv()</a></code>,
+<code><a href="radf_kp_union.html">radf_kp_union()</a></code>,
 <code><a href="radf_sbz.html">radf_sbz()</a></code>,
 <code><a href="radf_sign.html">radf_sign()</a></code>,
 <code><a href="radf_sign_dm.html">radf_sign_dm()</a></code>,
@@ -226,7 +231,7 @@ bootstrap.</p>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">radf_sbz_union</span><span class="op">(</span><span class="va">y</span>, nboot <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── radf_sbz_union (minw = 27, nboot = 200, sig_lvl = 95) ───────────────────────</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    series  supDF  supBZ      U  p_supDF  p_supBZ  p_U</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   series1  9.264  4.829  9.264        0        0    0</span>

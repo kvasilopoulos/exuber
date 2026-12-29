@@ -73,6 +73,9 @@ Theorem 4.3 the critical values are then those of
 often. In their application the authors use a bootstrap of the factor
 (see
 [`radf_common`](https://kvasilopoulos.github.io/exuber/reference/radf_common.md)).
+As in Phillips, Shi & Yu (2015), the critical value of the `bsadf`
+sequence at each date is that of the SADF statistic for the observations
+up to that date.
 
 ## Status
 

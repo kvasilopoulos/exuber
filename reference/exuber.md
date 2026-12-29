@@ -44,7 +44,10 @@ collapsing bubble processes. Details can be found in Vasilopoulos et al.
 `exuber.global_seed`
 
 - When set, the seed feeds automatically into all functions that
-  generate random numbers. Default: NA
+  generate random numbers. A function that calls other simulations, such
+  as
+  [`sim_coexplosive()`](https://kvasilopoulos.github.io/exuber/reference/sim_coexplosive.md),
+  sets the seed once when it starts. Default: NA
 
 ## See also
 

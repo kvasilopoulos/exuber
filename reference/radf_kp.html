@@ -3,11 +3,15 @@
 Leybourne, Taylor &amp;amp; Zu (2024), which needs no bootstrap. It &quot;purges&quot;
 unconditional heteroskedasticity by dividing each first difference of the series
 by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then
-runs the ordinary radf, with an intercept, on the purged series."><meta property="og:description" content="radf_kp implements the heteroskedasticity-robust PSY test of Harvey,
+runs the recursive Dickey-Fuller test on the purged series, with an intercept
+(\(PSY_\sigma\) in the paper, the default) or without one
+(\(PSY^*_\sigma\))."><meta property="og:description" content="radf_kp implements the heteroskedasticity-robust PSY test of Harvey,
 Leybourne, Taylor &amp;amp; Zu (2024), which needs no bootstrap. It &quot;purges&quot;
 unconditional heteroskedasticity by dividing each first difference of the series
 by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then
-runs the ordinary radf, with an intercept, on the purged series."><meta property="og:image" content="https://kvasilopoulos.github.io/exuber/logo.png"></head><body>
+runs the recursive Dickey-Fuller test on the purged series, with an intercept
+(\(PSY_\sigma\) in the paper, the default) or without one
+(\(PSY^*_\sigma\))."><meta property="og:image" content="https://kvasilopoulos.github.io/exuber/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -67,12 +71,20 @@ runs the ordinary radf, with an intercept, on the purged series."><meta property
 Leybourne, Taylor &amp; Zu (2024), which needs no bootstrap. It "purges"
 unconditional heteroskedasticity by dividing each first difference of the series
 by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then
-runs the ordinary <code><a href="radf.html">radf</a></code>, with an intercept, on the purged series.</p>
+runs the recursive Dickey-Fuller test on the purged series, with an intercept
+(\(PSY_\sigma\) in the paper, the default) or without one
+(\(PSY^*_\sigma\)).</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">radf_kp</span><span class="op">(</span><span class="va">data</span>, minw <span class="op">=</span> <span class="cn">NULL</span>, kernel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="st">"uniform"</span><span class="op">)</span>, h <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">radf_kp</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  minw <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  kernel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="st">"uniform"</span><span class="op">)</span>,</span>
+<span>  h <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  intercept <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -105,31 +117,40 @@ the function returns <code>NA</code> for them with a warning.</p></dd>
 <dd><p>Bandwidth for the spot-volatility estimator. The default is
 <code>0.1 * T^(-0.25)</code>, the setting of the paper (Table I, Section 6).</p></dd>
 
+
+<dt id="arg-intercept">intercept<a class="anchor" aria-label="anchor" href="#arg-intercept"></a></dt>
+<dd><p>Logical. If <code>TRUE</code> (default), each window regression
+has an intercept and the statistic is \(PSY_\sigma\). If <code>FALSE</code>, it
+has none and the statistic is \(PSY^*_\sigma\).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>radf_obj</code> with the same structure as the output of
-<code><a href="radf.html">radf</a></code>, computed on the volatility-purged series, so
-<code><a href="radf_mc_cv.html">radf_mc_cv</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and the other methods apply directly.</p>
+<code><a href="radf.html">radf</a></code>, so <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> and the other methods
+apply directly. With an intercept it is the output of <code><a href="radf.html">radf()</a></code> on the
+purged series, which has one observation fewer than the data. Without an
+intercept the purged series starts at zero and has the length and index of
+the data.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution
-of the purged statistic is identical to the standard homoskedastic GSADF null.
-<code><a href="radf_mc_cv.html">radf_mc_cv</a></code>, the existing and already fast Monte Carlo critical
-values of exuber, therefore apply directly to the result. Unlike
-<code><a href="radf_wb_cv.html">radf_wb_cv</a></code> and <code><a href="radf_sbz_cv.html">radf_sbz_cv</a></code>, no new bootstrap or
-simulation code is needed.</p>
-<p>Only the with-intercept variant (\(PSY_\sigma\) in the paper) is implemented.
-The paper also proposes a variant without an intercept and a union-of-rejections
-test that combines both. They are not implemented here (see the package's
-enhancement notes for the cost and benefit considerations).</p>
+of each purged statistic is the one the same statistic has for a random walk
+with constant volatility. With an intercept that is the standard GSADF null, so
+<code><a href="radf_mc_cv.html">radf_mc_cv</a></code> applies directly to the result. Without an intercept
+it is the null of the no-intercept regression, and <code><a href="radf_kp_cv.html">radf_kp_cv</a></code>
+simulates it.</p>
+<p>The purge makes a constant in the data irrelevant, so the intercept is not
+needed for the test to be valid. Neither version dominates the other in power,
+which depends on the bubble and on the volatility path. The authors therefore
+recommend the union of the two, which <code><a href="radf_kp_union.html">radf_kp_union</a></code> computes.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>The function returns the unmodified output of <code><a href="radf.html">radf</a></code>, so the full
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="datestamp.html">datestamp</a></code>, <code>tidy</code> and <code>autoplot</code>
-pipeline works exactly as it does for plain <code><a href="radf.html">radf()</a></code> (see
+    <p>The function returns a <code>radf_obj</code>, so the full <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>,
+<code><a href="datestamp.html">datestamp</a></code>, <code>tidy</code> and <code>autoplot</code> pipeline works
+exactly as it does for plain <code><a href="radf.html">radf()</a></code> (see
 <code><a href="../articles/naming-and-analysis.html">vignette("naming-and-analysis", package = "exuber")</a></code>).</p>
     </div>
     <div class="section level2">
@@ -142,11 +163,16 @@ call is <code>radf_kp(y, minw = floor(0.1 * n))</code>. The default minimum wind
 of exuber is <code><a href="psy_minw.html">psy_minw</a></code>, as for all its tests.
 The authors compare the statistic with finite-sample critical values simulated
 for the purged statistic. For <code>gsadf</code> at the 0.05 level they are 1.828
-for 100 observations, 1.789 for 200 and 1.935 for 400 (Table I, with
-intercept). The values of <code><a href="radf_mc_cv.html">radf_mc_cv</a></code> are the same in the limit
-and higher in samples of this size, so the test is conservative with them. For
-300 observations and the default window we simulated 1.897 for the purged
-statistic and 2.121 for the ordinary one.</p>
+for 100 observations, 1.789 for 200 and 1.935 for 400 with an intercept, and
+4.158, 3.595 and 3.446 without one (Table I). The values of
+<code><a href="radf_mc_cv.html">radf_mc_cv</a></code> and <code><a href="radf_kp_cv.html">radf_kp_cv</a></code> come from random walks
+that are not purged. They are the same in the limit and higher in samples of
+this size, so the test is conservative with them. For 300 observations and the
+default window we simulated 1.897 for the purged statistic with an intercept
+and 2.169 for the ordinary one. Without an intercept, at 200 observations and
+a window of 20, we simulated 3.537 for the purged statistic and 3.748 for the
+one on random walks. <code><a href="radf_kp_union.html">radf_kp_union</a></code> simulates purged random walks
+and reproduces the values of Table I.</p>
     </div>
     <div class="section level2">
     <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a></h2>
@@ -162,11 +188,14 @@ Journal of Time Series Analysis. <a href="https://doi.org/10.1111/jtsa.12784" cl
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="radf_mc_cv.html">radf_mc_cv</a></code> for the critical values of this test, which are
-unmodified, <code><a href="radf_wb_cv.html">radf_wb_cv</a></code> for a bootstrap-based alternative, and
+    <div class="dont-index"><p><code><a href="radf_mc_cv.html">radf_mc_cv</a></code> and <code><a href="radf_kp_cv.html">radf_kp_cv</a></code> for the
+critical values of this test, <code><a href="radf_kp_union.html">radf_kp_union</a></code> for the union of the
+two versions, <code><a href="radf_wb_cv.html">radf_wb_cv</a></code> for a bootstrap-based alternative, and
 <code><a href="radf_tt.html">radf_tt</a></code> for another alternative that needs no bootstrap.</p>
 <p>Other volatility-robust tests:
 <code><a href="cusum_test.html">cusum_test()</a></code>,
+<code><a href="radf_kp_cv.html">radf_kp_cv()</a></code>,
+<code><a href="radf_kp_union.html">radf_kp_union()</a></code>,
 <code><a href="radf_sbz.html">radf_sbz()</a></code>,
 <code><a href="radf_sbz_union.html">radf_sbz_union()</a></code>,
 <code><a href="radf_sign.html">radf_sign()</a></code>,
@@ -210,6 +239,22 @@ unmodified, <code><a href="radf_wb_cv.html">radf_wb_cv</a></code> for a bootstra
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">res</span>, cv <span class="op">=</span> <span class="va">cv</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="radf_kp-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The version without an intercept and its critical values</span></span></span>
+<span class="r-in"><span><span class="va">res0</span> <span class="op">&lt;-</span> <span class="fu">radf_kp</span><span class="op">(</span><span class="va">y</span>, minw <span class="op">=</span> <span class="fl">20</span>, intercept <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cv0</span> <span class="op">&lt;-</span> <span class="fu"><a href="radf_kp_cv.html">radf_kp_cv</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res0</span>, <span class="st">"n"</span><span class="op">)</span>, minw <span class="op">=</span> <span class="fl">20</span>, intercept <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res0</span>, cv <span class="op">=</span> <span class="va">cv0</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── Summary (minw = 20, lag = 0) ───────────── Kernel-Purged MC (nboot = 2000) ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> series1 :</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   stat  tstat  `90`  `95`  `99`</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> adf   0.272 0.778  1.23  1.97</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> sadf  3.13  2.33   2.67  3.28</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> gsadf 7.41  3.32   3.69  4.68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

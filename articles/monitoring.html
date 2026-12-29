@@ -285,10 +285,11 @@ published constant instead, use
 <code>monitor(boundary = "kurozumi")</code> or
 <code>monitor(boundary = "fluc")</code>.</li>
 <li>If you want a simpler CUSUM-based alternative with its own
-closed-form boundary, use <code><a href="../reference/monitor_cusum.html">monitor_cusum()</a></code>. For the locally
+closed-form boundary, use <code><a href="../reference/monitor_cusum.html">monitor_cusum()</a></code>, with
+<code>drift = TRUE</code> when the series has a drift. For the locally
 best invariant version of Breitung &amp; Diegel, use
 <code><a href="../reference/monitor_lbi.html">monitor_lbi()</a></code>. Its default is their rule for real-time
-monitoring.</li>
+monitoring, and it has the same <code>drift</code> argument.</li>
 <li>If you want to monitor a specific quantile of the distribution
 instead of the mean, use <code><a href="../reference/monitor_quantile.html">monitor_quantile()</a></code>.</li>
 </ul>

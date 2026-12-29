@@ -44,7 +44,7 @@ sim_blan(
 
 - b0:
 
-  The initial value of the bubble.
+  A positive scalar, the initial value of the bubble.
 
 - type:
 

@@ -89,20 +89,20 @@ tidy(mc)
 #> # A tibble: 3 × 4
 #>   sig       adf  sadf gsadf
 #>   <fct>   <dbl> <dbl> <dbl>
-#> 1 90    -0.390   1.03  1.65
-#> 2 95     0.0266  1.31  2.00
-#> 3 99     0.803   1.89  2.56
+#> 1 90    -0.361  0.934  1.65
+#> 2 95    -0.0162 1.28   1.94
+#> 3 99     0.600  1.92   2.43
 
 # Change the minimum window and the number of simulations
 mc2 <- radf_mc_cv(n = 100, nrep = 600, minw = 20)
 
 tidy(mc2)
 #> # A tibble: 3 × 4
-#>   sig      adf  sadf gsadf
-#>   <fct>  <dbl> <dbl> <dbl>
-#> 1 90    -0.411  1.04  1.65
-#> 2 95    -0.130  1.21  1.97
-#> 3 99     0.609  1.80  2.53
+#>   sig       adf  sadf gsadf
+#>   <fct>   <dbl> <dbl> <dbl>
+#> 1 90    -0.439   1.01  1.63
+#> 2 95    -0.0583  1.30  1.91
+#> 3 99     0.413   1.84  2.55
 
 mdist <- radf_mc_distr(n = 100, nrep = 1000)
 

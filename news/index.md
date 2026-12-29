@@ -2,6 +2,115 @@
 
 ## exuber (development version)
 
+- With `options(exuber.global_seed)` set, a function that calls other
+  simulations now sets the seed once, when it starts. Each nested call
+  used to reset the generator to the global seed, so the calls drew the
+  same numbers. `sim_coexplosive(phi_x = 1, phi_z = 1, sigma_y = 0)`
+  returned `y` equal to `2 * x`, because its two series `x` and `z` were
+  the same path. With the global seed set,
+  [`sim_coexplosive()`](https://kvasilopoulos.github.io/exuber/reference/sim_coexplosive.md)
+  with `phi_z` other than 0 now gives different series.
+  [`sim_common()`](https://kvasilopoulos.github.io/exuber/reference/sim_common.md)
+  gives the same ones as before.
+- [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md),
+  [`radf_sbz_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_cv.md),
+  [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md),
+  [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md),
+  `dating_pdc(type = "wls")` and `monitor_cusum(type = "kernel")` now
+  stop with an error when the kernel estimate of the variance is 0 at
+  some date. That happens when the series does not change over a whole
+  kernel window, such as a run of unchanged prices, and the statistics
+  would divide by zero. On 131 observations with 12 equal values in the
+  middle and the uniform kernel,
+  [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md)
+  returned `NaN` for `adf` and `-Inf` for the last `bsadf` values, and
+  [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md)
+  read the `NaN` of the purged series as padding and used only the first
+  62 observations. `monitor_cusum(type = "kernel")` returned `NaN` for
+  every date after such a run, with either kernel, so it could not raise
+  an alarm there.
+- [`radf_common_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.md)
+  now builds the critical values of the `bsadf` sequence as Phillips,
+  Shi & Yu (2015, eq. 7-8) and
+  [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+  do: the value at each date is that of the SADF statistic for the
+  observations up to that date. It used the GSADF statistic of those
+  observations, which is larger by about 0.35 at the 95% level for 5
+  series and 0.24 for 20, so
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  found fewer episodes. On panels of 5 independent random walks of 100
+  observations, 5.3% now have a run of `psy_ds(n)` dates above the 95%
+  values, against 1.7% before, and 2.4% against 0.9% when the GSADF
+  statistic must also reject, as
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md)
+  requires by default
+  (`docs/replication/multivariate/radf_common_bsadf_cv.R`). Dates found
+  with these critical values can change.
+- [`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md)
+  now scales `supBZ` with the ratio of the critical values at the level
+  of the test, as Harvey, Leybourne & Zu (2019, Section 2.3) do. It used
+  the ratio at the 0.05 level for all three levels. `U` and `p_U` are
+  now matrices with one column for each level, like `U_cv`, and
+  [`print()`](https://rdrr.io/r/base/print.html) has an argument
+  `sig_lvl` (default 95). Results at the 0.05 level do not change. On
+  random walks of 150 observations the ratio averages 0.512, 0.575 and
+  0.671 at the 0.10, 0.05 and 0.01 levels, and the union rejects 8.1%,
+  3.6% and 0.5% of 1000 of them.
+- [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md)
+  has a new argument `intercept`. With `intercept = FALSE` the window
+  regressions on the purged series have no intercept, which is the
+  second statistic of Harvey, Leybourne, Taylor & Zu (2024). The default
+  is still `intercept = TRUE`, so results do not change. The new
+  [`radf_kp_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_cv.md)
+  gives the critical values of either version, and the new
+  [`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md)
+  computes the union-of-rejections test of the paper, which the authors
+  recommend because neither version dominates the other in power. Its
+  critical values come from purged random walks, as in Table I of the
+  paper, and reproduce that table: at the 0.05 level they are 3.801 and
+  3.616 for 200 and 400 observations, against 3.804 and 3.598. On the
+  eight volatility paths of the paper the union rejects between 5.4% and
+  6.2% of 1000 random walks of 200 observations at the 5% level.
+- [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)
+  has a new argument `drift` for a series with a linear trend. With
+  `drift = TRUE` the detector cumulates the recursive residuals of the
+  first differences, each difference minus the mean of all earlier ones,
+  as Breitung & Diegel propose in Section 4.1 of their 2024 working
+  paper. The boundary does not change. In 5,000 random walks of 200
+  observations with a training window of 100, 4.1% raise a false alarm
+  at the 5% level whatever their drift, while the default raises one for
+  19.8% of walks with a drift of 0.1 and 47.9% with a drift of 0.2. The
+  alarm comes later: in the first 20 periods of a bubble 7.1% of series
+  have one, against 13.1%. The default is still `drift = FALSE`, so
+  results do not change.
+- [`monitor_cusum()`](https://kvasilopoulos.github.io/exuber/reference/monitor_cusum.md)
+  has a new argument `drift` for a series whose null model is a random
+  walk with drift. With `drift = TRUE` the statistic cumulates the
+  recursive residuals of the first differences and divides by their
+  standard deviation around the mean, as Homm & Breitung (2012) propose,
+  and `boundary = "finite"` uses the constants of part ii of their
+  Table 8. A linear trend then leaves the statistic unchanged. With 50
+  training and 150 monitoring periods and the finite constants at the 5%
+  level, 5.3% of random walks raise a false alarm whatever their drift,
+  while the default statistic raises one for 29.0% of walks with a drift
+  of 0.1 and 95.7% with a drift of 0.3. The default is `drift = FALSE`,
+  so results do not change. The option is available for
+  `type = "standard"` only.
+- When the precomputed store cannot supply the default critical values,
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and the other functions that take `cv` now simulate them and say so in
+  a message. This happens without network access, for n above 4000, for
+  lags above 4, and for a combination the store lacks. These calls used
+  to stop with an error. The simulation is the one the store uses,
+  `radf_mc_cv(n, nrep = 2000, lag = lag)`, with a fixed seed, so the
+  values are the same in every session and the random-number stream of
+  the caller is left unchanged. The result is kept for the rest of the R
+  session. The time grows with the square of n. At n = 2000 the
+  simulation takes about 4 minutes on the 2 threads that a
+  non-interactive session uses and about 1 minute on 16 threads, and at
+  n = 4000 about four times as long.
 - Defaults that depart from the paper are now announced. Where a
   published procedure has poor size, the default is a version that we
   measured to be better, the help page gives the reason with the numbers
@@ -22,6 +131,16 @@
     `require_rejection = FALSE, min_duration = psy_ds(n)` dates every
     run of at least `log(n)` periods above the critical values, as
     Phillips, Shi & Yu (2015) do.
+- [`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
+  has a new argument `intercept`. With `intercept = TRUE` the regression
+  has an intercept, as Guo, Sun & Wang (2019) recommend, and the
+  interval keeps its level when the episode has a drift. In a rerun of
+  their Table 1 (100 observations, 5% level), the test of the true root
+  rejects in 5.3% to 5.7% of samples with an intercept, and without one
+  in 5.5% of samples with no drift and up to 97.1% with a drift of one.
+  The default is still `intercept = FALSE`, so results do not change.
+  The result has a new element `mu`, the fitted intercept.
+  `type = "cauchy"` needs `intercept = FALSE`.
 - [`monitor_lbi()`](https://kvasilopoulos.github.io/exuber/reference/monitor_lbi.md)
   now uses the rule of Breitung & Diegel (2025) for real-time monitoring
   (their Section 4.2) by default: weights with `c_bar = 2.1` and a
@@ -199,11 +318,100 @@
   test added in 2.0.0, which required a drift to leave the bootstrap
   distribution unchanged, checked the wrong property and is replaced by
   one that requires the drift to carry through.
+- The lag chosen with `type = "aic"` or `type = "bic"` in
+  [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md),
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  and the bootstrap boundary of
+  [`monitor()`](https://kvasilopoulos.github.io/exuber/reference/monitor.md)
+  no longer depends on the units of the series. Each candidate lag used
+  to be fitted on its own sample, one observation shorter per lag, and
+  the criteria compared fits of different lengths. For 60 random walks
+  of 120 observations and a maximum of 8 lags, BIC chose lag 8 every
+  time once the series were multiplied by 1000, and lag 0 every time
+  once they were divided by 1000. Every lag is now fitted on the last
+  `n - 1 - max_lag` observations, and BIC chooses lag 0 for 58 of the 60
+  walks in all three units. Selected lags, and with them the critical
+  values, can change.
 - [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md)
   uses the bandwidth `h` that the user gives it. An operator-precedence
   slip multiplied a user-supplied `h` by T^(-0.25), so at n = 400 a
   bandwidth of 0.05 became 0.011. The default bandwidth, 0.1 T^(-0.25),
   was not affected.
+- [`sim_psy1()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy1.md)
+  and
+  [`sim_psy2()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy2.md)
+  round the bubble dates down to whole observations, as their help pages
+  define them (`te = [T r_e]`). The collapse used to happen only at
+  `t == tf + 1`, so a fractional end date gave no collapse, and after
+  its peak the series went on as a random walk. With the default dates
+  this affected 95% of sample sizes from 50 to 400 for
+  [`sim_psy1()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy1.md)
+  and 90% for
+  [`sim_psy2()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy2.md).
+  For example, the bubble of `sim_psy1(150)` ended at 82.5 and never
+  collapsed.
+  [`sim_common()`](https://kvasilopoulos.github.io/exuber/reference/sim_common.md)
+  and
+  [`sim_coexplosive()`](https://kvasilopoulos.github.io/exuber/reference/sim_coexplosive.md)
+  call
+  [`sim_psy1()`](https://kvasilopoulos.github.io/exuber/reference/sim_psy1.md)
+  and are fixed with it. Seeded series change when a date is fractional.
+  With whole-number dates, such as the defaults at n = 100 and 200, they
+  do not.
+- `monitor_cusum(type = "kernel")` now estimates the spot variance as
+  Astill et al. (2023) do. The kernel gives no weight to the current
+  difference (their Assumption 3), and the bandwidth is chosen at each
+  date by cross-validation over the last `h` differences (their eq. 9,
+  with `h = 20` as they recommend). It used to be fixed at `h = 20` and
+  to include the current difference. On the simulation design of the
+  paper (219 training periods, `b_alpha = 0.177`, 2,000 random walks)
+  the false-alarm rate by the 22nd monitoring period is now 9.2%, where
+  the authors report 10%. The old estimator gave 6.4%, and 2.1% when the
+  volatility falls. Detection is the same or slightly higher. The
+  training window must now have at least `2 * h` observations, and the
+  function stops with an error otherwise. With a shorter window, values
+  that are not estimates would enter the statistic and make it depend on
+  the units of the data.
+- [`sim_blan()`](https://kvasilopoulos.github.io/exuber/reference/sim_blan.md)
+  stops with an error when `sigma` or `b0` is not positive. With
+  `sigma = 0` the Blanchard process never returned: after a collapse the
+  bubble is 0, and the function draws again until the value is positive,
+  which zero noise cannot give. With `b0` at or below 0 it failed with
+  an unclear error.
+- [`dating_hlw()`](https://kvasilopoulos.github.io/exuber/reference/dating_hlw.md)
+  passes on errors from
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md).
+  It used to catch every error and warning and report no bubbles, so
+  critical values that do not fit the data, such as
+  `radf_mc_cv(100, minw = 30)` with the default minimum window, gave an
+  empty table and no message. A series that does not reject the null
+  hypothesis still gets an empty table.
+- [`calc_pvalue()`](https://kvasilopoulos.github.io/exuber/reference/calc_pvalue.md)
+  builds its default null distribution with the lag of the
+  [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  result. It used to simulate it without lags, so a lagged statistic was
+  read against the wrong distribution. At n = 100 with `minw = 19` and
+  four lags, the 95% GSADF value is 2.94 with the lags and 1.96 without,
+  and in 1000 random walks the test rejected 23.6% at the 5% level. It
+  now rejects 4.6%.
+  [`calc_pvalue()`](https://kvasilopoulos.github.io/exuber/reference/calc_pvalue.md)
+  also checks that `distr` has the sample size and minimum window of
+  `x`, as [`summary()`](https://rdrr.io/r/base/summary.html) does.
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`datestamp()`](https://kvasilopoulos.github.io/exuber/reference/datestamp.md),
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  [`tidy_join()`](https://kvasilopoulos.github.io/exuber/reference/tidy_join.md),
+  [`augment_join()`](https://kvasilopoulos.github.io/exuber/reference/augment_join.md)
+  and
+  [`calc_pvalue()`](https://kvasilopoulos.github.io/exuber/reference/calc_pvalue.md)
+  now warn when Monte Carlo or Phillips & Shi (2020) bootstrap critical
+  values were simulated with a different lag from the statistics.
+  Before, only the sieve bootstrap of
+  [`radf_sb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_sb_cv.md)
+  was checked. The wild bootstrap of
+  [`radf_wb_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_cv.md)
+  has no lags, and Harvey et al. (2016) pair it with a lagged statistic,
+  so it is not checked.
 - [`radf_wb_ps_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)
   and
   [`radf_wb_ps_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_wb_ps_cv.md)

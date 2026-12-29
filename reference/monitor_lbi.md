@@ -17,7 +17,8 @@ monitor_lbi(
   r_star = 0.5,
   c_bar = 2.1,
   sig_lvl = 95,
-  boundary = c("weighted", "constant")
+  boundary = c("weighted", "constant"),
+  drift = FALSE
 )
 ```
 
@@ -62,6 +63,15 @@ monitor_lbi(
 
   `"weighted"` (default) for a boundary proportional to the weights, or
   `"constant"` for a flat one.
+
+- drift:
+
+  Whether the series may have a linear trend, that is a random walk with
+  drift under the null hypothesis. With `TRUE` the detector cumulates
+  the recursive residuals of the first differences: each difference
+  minus the mean of all earlier ones, scaled to unit variance. The
+  variance is then the one around the mean of the training window. The
+  boundary does not change. The default is `FALSE`.
 
 ## Value
 
@@ -123,6 +133,14 @@ default, 41% with flat weights and 44% with the retrospective detector.
 In the first 20 periods of the bubble the shares are 13.1%, 8.7% and
 0.8%.
 
+For a series with a linear trend the authors remove the mean of the
+earlier differences from each difference (Section 4.1 of the working
+paper, Breitung & Diegel 2024). Use `drift = TRUE` for this version. In
+5000 random walks of 200 observations with a training window of 100, it
+raises a false alarm for 4.1\\ drift, 19.8\\ The price is a later alarm.
+In the comparison above the share with an alarm in the first 20 periods
+of the bubble is 7.1\\ and by the end of the sample it is 40\\
+
 The variance comes from the training window, as in the paper. The
 detector is therefore not robust to a change in volatility after the
 training window.
@@ -135,6 +153,9 @@ training window.
 
 Breitung, J., & Diegel, M. (2025). Sequential detector statistics for
 speculative bubbles. Journal of Time Series Analysis, 46(5), 829-845.
+
+Breitung, J., & Diegel, M. (2024). Sequential detector statistics for
+speculative bubbles. Working paper, SSRN 5065510.
 
 ## See also
 

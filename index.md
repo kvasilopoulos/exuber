@@ -48,10 +48,11 @@ There are several ways to generate critical values:
 When `cv` is omitted, `exuber` uses precomputed Monte Carlo critical
 values. They come from a shared store that covers `lag = 0` to `4` and
 every sample size up to 4000. Each `(n, lag)` combination is fetched
-once and cached on disk.
+once and cached on disk. Without network access, and for other lags or
+larger samples, the same Monte Carlo critical values are simulated on
+your machine, which can take several minutes for a large sample.
 [`radf_mc_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
-and the bootstrap functions work offline, and they are the only option
-for other lags or larger samples.
+and the bootstrap functions compute them directly.
 
 ### Analysis
 

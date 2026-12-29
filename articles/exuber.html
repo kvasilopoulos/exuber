@@ -121,10 +121,10 @@ hypothesis of a unit root in favor of explosive behavior. When
 for the relevant <code>(n, lag)</code> from a shared store. The store
 covers lags 0 to 4 and samples of up to 4000 observations. The first
 fetch needs network access, and later calls read from the disk cache.
-Here we simulate the critical values locally with
-<code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code> and pass the result through <code>cv</code> to
-every downstream call. This offline route is also the one to use for
-other lags or larger samples.</p>
+Without a network, or for other lags or larger samples, they simulate
+the same critical values instead and say so. Here we simulate the
+critical values ourselves with <code><a href="../reference/radf_mc_cv.html">radf_mc_cv()</a></code> and pass the
+result through <code>cv</code> to every downstream call.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv_stocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/radf_mc_cv.html">radf_mc_cv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">NROW</a></span><span class="op">(</span><span class="va">stocks</span><span class="op">)</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">

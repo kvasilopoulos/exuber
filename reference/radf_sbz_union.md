@@ -70,16 +70,20 @@ radf_sbz_union(
 
 ## Value
 
-A list with bootstrap p-values (`p_supDF`, `p_supBZ`, `p_U`) and
-critical values (`supDF_cv`, `supBZ_cv`, `U_cv`) for each series.
+A list with the statistics (`supDF`, `supBZ`, `U`), their bootstrap
+p-values (`p_supDF`, `p_supBZ`, `p_U`) and critical values (`supDF_cv`,
+`supBZ_cv`, `U_cv`) for each series. `U`, `p_U` and the critical values
+are matrices with one column for each level (`"90%"`, `"95%"` and
+`"99%"`), because the scaling ratio of `U` changes with the level.
 
 ## Details
 
 The value of `U`, and not only its significance, is defined with a
-bootstrap-calibrated scaling ratio between the 95% critical values of
-`supDF` and `supBZ` (Section 2.3 of the paper). The union also keeps its
-size guarantee (Theorem 3 of the paper) only if the joint bootstrap
-computes `supDF` and `supBZ` from the *same* resampled series in each
+bootstrap-calibrated scaling ratio between the critical values of
+`supDF` and `supBZ` at the level of the test (Section 2.3 of the paper),
+so `U` has one value for each level. The union also keeps its size
+guarantee (Theorem 3 of the paper) only if the joint bootstrap computes
+`supDF` and `supBZ` from the *same* resampled series in each
 replication. This coupling is why the function stays a single bundled
 function, and does not split into a statistic and a critical-value
 function as most of exuber does. `supBZ` alone has no such coupling, so
@@ -124,11 +128,9 @@ cross-validation between `1/(2T)` and `1/6`, 499 bootstrap draws and no
 lags. The call is `radf_sbz_union(y, minw = floor(0.1 * n))`. The
 default minimum window of exuber is
 [`psy_minw`](https://kvasilopoulos.github.io/exuber/reference/psy_minw.md),
-as for all its tests. The paper scales `supBZ` with the ratio of
-critical values at the level of the test. The function always uses the
-ratio at the 0.05 level, so `U` is the statistic of the paper for a test
-at that level. The versions for the 0.10 and 0.01 levels are not
-available.
+as for all its tests. As in the paper, `supBZ` is scaled with the ratio
+of critical values at the level of the test. Read the column of `U`,
+`U_cv` and `p_U` for that level.
 
 ## Status
 
@@ -154,6 +156,8 @@ for a heteroskedasticity-robust alternative that needs no bootstrap.
 Other volatility-robust tests:
 [`cusum_test()`](https://kvasilopoulos.github.io/exuber/reference/cusum_test.md),
 [`radf_kp()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp.md),
+[`radf_kp_cv()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_cv.md),
+[`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md),
 [`radf_sbz()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz.md),
 [`radf_sign()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign.md),
 [`radf_sign_dm()`](https://kvasilopoulos.github.io/exuber/reference/radf_sign_dm.md),
@@ -169,7 +173,7 @@ y <- sim_psy1(n = 200, te = 120, tf = 200, c = 0.03, alpha = 0, seed = 1,
 res <- radf_sbz_union(y, nboot = 200, seed = 1)
 print(res)
 #> 
-#> ── radf_sbz_union (minw = 27, nboot = 200) ─────────────────────────────────────
+#> ── radf_sbz_union (minw = 27, nboot = 200, sig_lvl = 95) ───────────────────────
 #> 
 #>    series  supDF  supBZ      U  p_supDF  p_supBZ  p_U
 #>   series1  9.264  4.829  9.264        0        0    0

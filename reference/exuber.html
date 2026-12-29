@@ -85,7 +85,8 @@ noticeable cost, and the results of these functions do not depend on the number
 of threads. Default: the number of system cores minus 1 (2 in a non-interactive
 session), capped by the <code>MC_CORES</code> environment variable when it is set.</p></li>
 </ul><p><code>exuber.global_seed</code></p><ul><li><p>When set, the seed feeds automatically into all functions that generate random
-numbers. Default: NA</p></li>
+numbers. A function that calls other simulations, such as
+<code><a href="sim_coexplosive.html">sim_coexplosive()</a></code>, sets the seed once when it starts. Default: NA</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

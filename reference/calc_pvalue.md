@@ -16,7 +16,9 @@ calc_pvalue(x, distr = NULL)
 
 - distr:
 
-  A `radf_distr` object.
+  A `radf_distr` object. The default is a Monte Carlo distribution from
+  [`radf_mc_distr()`](https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.md)
+  with the sample size, minimum window and lag of `x`.
 
 ## Value
 

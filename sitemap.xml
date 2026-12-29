@@ -42,6 +42,7 @@
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.monitor_quantile_obj.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.quantile_test_obj.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_distr.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_kp_union_obj.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_obj.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_recovery_obj.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/autoplot.radf_sbz_union_obj.html</loc></url>
@@ -79,6 +80,8 @@
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_common.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_common_cv.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_kp.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_kp_cv.html</loc></url>
+<url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_mc_cv.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_recovery.html</loc></url>
 <url><loc>https://kvasilopoulos.github.io/exuber/reference/radf_recovery_cv.html</loc></url>

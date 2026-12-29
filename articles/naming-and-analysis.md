@@ -329,9 +329,10 @@ and `monitor_*()` family (including
 itself, despite its ADF-family internals),
 [`contagion_reg()`](https://kvasilopoulos.github.io/exuber/reference/contagion_reg.md),
 [`radf_recovery()`](https://kvasilopoulos.github.io/exuber/reference/radf_recovery.md),
-[`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md)
+[`rootstamp()`](https://kvasilopoulos.github.io/exuber/reference/rootstamp.md),
+[`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md)
 and
-[`radf_sbz_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_sbz_union.md).
+[`radf_kp_union()`](https://kvasilopoulos.github.io/exuber/reference/radf_kp_union.md).
 Their output does not fit the `radf_obj` shape: a dating table is not a
 per-series sup-statistic, and a monitoring alarm is not a critical value
 grid. Forcing them through

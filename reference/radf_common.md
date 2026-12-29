@@ -173,7 +173,7 @@ datestamp(res, cv = cv)
 #> 
 #> series1 :
 #>   Start Peak End Duration   Signal Ongoing
-#> 1    46   55  56       10 positive   FALSE
+#> 1    45   55  56       11 positive   FALSE
 #> 
 # }
 ```

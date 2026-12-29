@@ -1,11 +1,12 @@
 # Confidence Interval and Doubling Time for an Explosive Root
 
-Fits a no-intercept AR(1) regression \\y_t = \rho y\_{t-1} +
-\epsilon_t\\ (the model of Phillips & Magdalinos 2007) and reports
-\\\hat\rho\\ together with a confidence interval and the implied
-**doubling time** \\\log(2)/\log(\hat\rho)\\, which is the number of
-periods the series needs to double in magnitude at the estimated growth
-rate.
+Fits the AR(1) regression \\y_t = \rho y\_{t-1} + \epsilon_t\\ (the
+model of Phillips & Magdalinos 2007), or with `intercept = TRUE` the
+regression \\y_t = \mu + \rho y\_{t-1} + \epsilon_t\\ of Guo, Sun & Wang
+(2019), and reports \\\hat\rho\\ together with a confidence interval and
+the implied **doubling time** \\\log(2)/\log(\hat\rho)\\, which is the
+number of periods the series needs to double in magnitude at the
+estimated growth rate.
 
 ## Usage
 
@@ -13,10 +14,23 @@ rate.
 rootstamp(object, ...)
 
 # Default S3 method
-rootstamp(object, sig_lvl = 95, type = c("normal", "cauchy"), ...)
+rootstamp(
+  object,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+)
 
 # S3 method for class 'radf_obj'
-rootstamp(object, ds, sig_lvl = 95, type = c("normal", "cauchy"), ...)
+rootstamp(
+  object,
+  ds,
+  sig_lvl = 95,
+  type = c("normal", "cauchy"),
+  intercept = FALSE,
+  ...
+)
 ```
 
 ## Arguments
@@ -41,6 +55,12 @@ rootstamp(object, ds, sig_lvl = 95, type = c("normal", "cauchy"), ...)
   `"normal"` (default) for the normal-t interval, or `"cauchy"` for the
   fixed-root Cauchy interval of Phillips & Magdalinos.
 
+- intercept:
+
+  logical. Whether the regression has an intercept (default `FALSE`).
+  Use `TRUE` when the episode may have a drift, as Guo, Sun &
+  Wang (2019) recommend. It works with `type = "normal"` only.
+
 - ds:
 
   (`radf_obj` method only) A
@@ -55,8 +75,8 @@ rootstamp(object, ds, sig_lvl = 95, type = c("normal", "cauchy"), ...)
 ## Value
 
 The default method returns a `rootstamp_est` object, which is a list
-with `rho`, `se`, `t_stat`, `n`, `rho_ci`, `doubling_time` and
-`doubling_time_ci` and has its own
+with `rho`, `mu` (the intercept, 0 without one), `se`, `t_stat`, `n`,
+`rho_ci`, `doubling_time` and `doubling_time_ci` and has its own
 [`print()`](https://rdrr.io/r/base/print.html) method.
 
 The `radf_obj` method returns a `rootstamp_episodes` object, which is a
@@ -119,14 +139,17 @@ for which functions fit that pipeline and which do not.
 ## Settings of the authors
 
 Guo, Sun & Wang recommend the t-statistic from a regression *with* an
-intercept, which is normal with or without a drift. This version is not
-available. We omit the intercept because the series then grows by a
-constant factor, which is what the doubling time measures. The cost is a
-wrong size when the episode has a drift. In their simulations (100
-observations, 5% level) the test without an intercept rejects the true
-root in 5% of samples with no drift and in 28% to 97% of samples with
-one. For serially correlated errors they use a long-run variance and
-Student's t quantiles, and this is not available either.
+intercept, \\y_t = \mu + \rho y\_{t-1} + \epsilon_t\\, which is normal
+with or without a drift. Set `intercept = TRUE` for it. The default
+omits the intercept because the series then grows by a constant factor,
+which is what the doubling time measures. The cost is a wrong size when
+the episode has a drift. In their simulations (100 observations, 5%
+level) the test without an intercept rejects the true root in 5% of
+samples with no drift and in 28% to 97% of samples with one. The test
+with an intercept rejects it in 5% to 6% of them. With an intercept the
+doubling time is that of the distance of the series from its fixed point
+\\\mu/(1-\rho)\\. For serially correlated errors the authors use a
+long-run variance and Student's t quantiles, and this is not available.
 
 The authors end the sample at the highest point of the episode. The
 `radf_obj` method uses all dates from `Start` to `End`, and `End` is the
