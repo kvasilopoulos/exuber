@@ -47,10 +47,15 @@ test_that("radf_sbz_union runs on sim_data and gives internally consistent outpu
   expect_s3_class(res, "radf_sbz_union_obj")
   expect_true(is.finite(res$supDF))
   expect_true(is.finite(res$supBZ))
-  expect_true(is.finite(res$U))
+  expect_true(all(is.finite(res$U)))
   expect_true(res$p_supDF >= 0 && res$p_supDF <= 1)
   expect_true(res$p_supBZ >= 0 && res$p_supBZ <= 1)
-  expect_true(res$p_U >= 0 && res$p_U <= 1)
+  expect_true(all(res$p_U >= 0 & res$p_U <= 1))
+  # Section 2.3: at each level, U scales supBZ by the ratio of the critical
+  # values at that level
+  ratio <- res$supDF_cv[1, ] / res$supBZ_cv[1, ]
+  expect_equal(unname(res$U[1, ]), unname(pmax(res$supDF[[1]], ratio * res$supBZ[[1]])))
+  expect_output(print(res, sig_lvl = 99), "sig_lvl = 99")
   # U's critical values should be at least as large as supDF's alone
   # (union procedure trades a higher hurdle for combined coverage)
   expect_true(all(res$U_cv >= res$supDF_cv - 1e-8))

@@ -44,9 +44,12 @@ reproducible across the parallel and the non-parallel option when you use the
 same seed.}
 }
 \value{
-A list with bootstrap p-values (\code{p_supDF}, \code{p_supBZ},
-\code{p_U}) and critical values (\code{supDF_cv}, \code{supBZ_cv},
-\code{U_cv}) for each series.
+A list with the statistics (\code{supDF}, \code{supBZ}, \code{U}),
+their bootstrap p-values (\code{p_supDF}, \code{p_supBZ}, \code{p_U}) and
+critical values (\code{supDF_cv}, \code{supBZ_cv}, \code{U_cv}) for each
+series. \code{U}, \code{p_U} and the critical values are matrices with one
+column for each level (\code{"90\%"}, \code{"95\%"} and \code{"99\%"}),
+because the scaling ratio of \code{U} changes with the level.
 }
 \description{
 \code{radf_sbz_union} performs the HLST (2016) wild bootstrap, the same
@@ -61,8 +64,9 @@ is more powerful for a given series.
 }
 \details{
 The value of \code{U}, and not only its significance, is defined with a
-bootstrap-calibrated scaling ratio between the 95\% critical values of
-\code{supDF} and \code{supBZ} (Section 2.3 of the paper). The union also keeps
+bootstrap-calibrated scaling ratio between the critical values of
+\code{supDF} and \code{supBZ} at the level of the test (Section 2.3 of the
+paper), so \code{U} has one value for each level. The union also keeps
 its size guarantee (Theorem 3 of the paper) only if the joint bootstrap computes
 \code{supDF} and \code{supBZ} from the \emph{same} resampled series in each
 replication. This coupling is why the function stays a single bundled function,
@@ -95,10 +99,9 @@ cross-validation between \code{1/(2T)} and \code{1/6}, 499 bootstrap draws and
 no lags. The call is \code{radf_sbz_union(y, minw = floor(0.1 * n))}. The
 default minimum window of exuber is \code{\link{psy_minw}}, as for all its
 tests.
-The paper scales \code{supBZ} with the ratio of critical values at the level
-of the test. The function always uses the ratio at the 0.05 level, so \code{U}
-is the statistic of the paper for a test at that level. The versions for the
-0.10 and 0.01 levels are not available.
+As in the paper, \code{supBZ} is scaled with the ratio of critical values at
+the level of the test. Read the column of \code{U}, \code{U_cv} and
+\code{p_U} for that level.
 }
 
 \section{Status}{
