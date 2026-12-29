@@ -26,6 +26,7 @@ suppressMessages({
     monitor = monitor(y_smoke, r_star = 0.5, minw = 20, boundary = "kurozumi"),
     radf_recovery = radf_recovery(y_smoke, minw = 20, nrep = 10, seed = 1),
     radf_sbz_union = radf_sbz_union(y_smoke, minw = 20, nboot = 10, seed = 1),
+    radf_kp_union = radf_kp_union(y_smoke, minw = 20, nrep = 10, seed = 1),
     radf_sbz = radf_sbz(y_smoke, minw = 20),
     radf_tt = radf_tt(y_smoke, minw = 20),
     radf_sign = radf_sign(y_smoke, minw = 20),

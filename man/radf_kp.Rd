@@ -4,7 +4,13 @@
 \alias{radf_kp}
 \title{Kernel-Purged Heteroskedasticity-Robust PSY Test}
 \usage{
-radf_kp(data, minw = NULL, kernel = c("gaussian", "uniform"), h = NULL)
+radf_kp(
+  data,
+  minw = NULL,
+  kernel = c("gaussian", "uniform"),
+  h = NULL,
+  intercept = TRUE
+)
 }
 \arguments{
 \item{data}{A univariate or multivariate numeric time series object, a numeric
@@ -25,36 +31,45 @@ the function returns \code{NA} for them with a warning.}
 
 \item{h}{Bandwidth for the spot-volatility estimator. The default is
 \code{0.1 * T^(-0.25)}, the setting of the paper (Table I, Section 6).}
+
+\item{intercept}{Logical. If \code{TRUE} (default), each window regression
+has an intercept and the statistic is \eqn{PSY_\sigma}. If \code{FALSE}, it
+has none and the statistic is \eqn{PSY^*_\sigma}.}
 }
 \value{
 A \code{radf_obj} with the same structure as the output of
-\code{\link{radf}}, computed on the volatility-purged series, so
-\code{\link{radf_mc_cv}}, \code{tidy()} and the other methods apply directly.
+\code{\link{radf}}, so \code{summary()}, \code{tidy()} and the other methods
+apply directly. With an intercept it is the output of \code{radf()} on the
+purged series, which has one observation fewer than the data. Without an
+intercept the purged series starts at zero and has the length and index of
+the data.
 }
 \description{
 \code{radf_kp} implements the heteroskedasticity-robust PSY test of Harvey,
 Leybourne, Taylor & Zu (2024), which needs no bootstrap. It "purges"
 unconditional heteroskedasticity by dividing each first difference of the series
 by a kernel spot-volatility estimate (eq. 4-5) and cumulating the result. It then
-runs the ordinary \code{\link{radf}}, with an intercept, on the purged series.
+runs the recursive Dickey-Fuller test on the purged series, with an intercept
+(\eqn{PSY_\sigma} in the paper, the default) or without one
+(\eqn{PSY^*_\sigma}).
 }
 \details{
 The paper proves (Theorem 2 and Remark 3.2) that the null limiting distribution
-of the purged statistic is identical to the standard homoskedastic GSADF null.
-\code{\link{radf_mc_cv}}, the existing and already fast Monte Carlo critical
-values of exuber, therefore apply directly to the result. Unlike
-\code{\link{radf_wb_cv}} and \code{\link{radf_sbz_cv}}, no new bootstrap or
-simulation code is needed.
+of each purged statistic is the one the same statistic has for a random walk
+with constant volatility. With an intercept that is the standard GSADF null, so
+\code{\link{radf_mc_cv}} applies directly to the result. Without an intercept
+it is the null of the no-intercept regression, and \code{\link{radf_kp_cv}}
+simulates it.
 
-Only the with-intercept variant (\eqn{PSY_\sigma} in the paper) is implemented.
-The paper also proposes a variant without an intercept and a union-of-rejections
-test that combines both. They are not implemented here (see the package's
-enhancement notes for the cost and benefit considerations).
+The purge makes a constant in the data irrelevant, so the intercept is not
+needed for the test to be valid. Neither version dominates the other in power,
+which depends on the bubble and on the volatility path. The authors therefore
+recommend the union of the two, which \code{\link{radf_kp_union}} computes.
 }
 \note{
-The function returns the unmodified output of \code{\link{radf}}, so the full
-\code{summary()}, \code{\link{datestamp}}, \code{tidy} and \code{autoplot}
-pipeline works exactly as it does for plain \code{radf()} (see
+The function returns a \code{radf_obj}, so the full \code{summary()},
+\code{\link{datestamp}}, \code{tidy} and \code{autoplot} pipeline works
+exactly as it does for plain \code{radf()} (see
 \code{vignette("naming-and-analysis", package = "exuber")}).
 }
 \section{Settings of the authors}{
@@ -65,11 +80,16 @@ call is \code{radf_kp(y, minw = floor(0.1 * n))}. The default minimum window
 of exuber is \code{\link{psy_minw}}, as for all its tests.
 The authors compare the statistic with finite-sample critical values simulated
 for the purged statistic. For \code{gsadf} at the 0.05 level they are 1.828
-for 100 observations, 1.789 for 200 and 1.935 for 400 (Table I, with
-intercept). The values of \code{\link{radf_mc_cv}} are the same in the limit
-and higher in samples of this size, so the test is conservative with them. For
-300 observations and the default window we simulated 1.897 for the purged
-statistic and 2.121 for the ordinary one.
+for 100 observations, 1.789 for 200 and 1.935 for 400 with an intercept, and
+4.158, 3.595 and 3.446 without one (Table I). The values of
+\code{\link{radf_mc_cv}} and \code{\link{radf_kp_cv}} come from random walks
+that are not purged. They are the same in the limit and higher in samples of
+this size, so the test is conservative with them. For 300 observations and the
+default window we simulated 1.897 for the purged statistic with an intercept
+and 2.169 for the ordinary one. Without an intercept, at 200 observations and
+a window of 20, we simulated 3.537 for the purged statistic and 3.748 for the
+one on random walks. \code{\link{radf_kp_union}} simulates purged random walks
+and reproduces the values of Table I.
 }
 
 \section{Status}{
@@ -90,6 +110,11 @@ print(res)
 cv <- radf_mc_cv(n = attr(res, "n"), minw = 20)
 summary(res, cv = cv)
 autoplot(res, cv = cv)
+
+# The version without an intercept and its critical values
+res0 <- radf_kp(y, minw = 20, intercept = FALSE)
+cv0 <- radf_kp_cv(n = attr(res0, "n"), minw = 20, intercept = FALSE)
+summary(res0, cv = cv0)
 }
 
 }
@@ -99,12 +124,15 @@ Harvey, D. I., Leybourne, S. J., Taylor, A. M. R., & Zu, Y.
 Journal of Time Series Analysis. \doi{10.1111/jtsa.12784}
 }
 \seealso{
-\code{\link{radf_mc_cv}} for the critical values of this test, which are
-unmodified, \code{\link{radf_wb_cv}} for a bootstrap-based alternative, and
+\code{\link{radf_mc_cv}} and \code{\link{radf_kp_cv}} for the
+critical values of this test, \code{\link{radf_kp_union}} for the union of the
+two versions, \code{\link{radf_wb_cv}} for a bootstrap-based alternative, and
 \code{\link{radf_tt}} for another alternative that needs no bootstrap.
 
 Other volatility-robust tests:
 \code{\link[=cusum_test]{cusum_test()}},
+\code{\link[=radf_kp_cv]{radf_kp_cv()}},
+\code{\link[=radf_kp_union]{radf_kp_union()}},
 \code{\link[=radf_sbz]{radf_sbz()}},
 \code{\link[=radf_sbz_union]{radf_sbz_union()}},
 \code{\link[=radf_sign]{radf_sign()}},

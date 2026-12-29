@@ -130,6 +130,9 @@ reference:
   - subtitle: radf_kp()
     contents:
       - radf_kp
+      - radf_kp_cv
+      - radf_kp_union
+      - autoplot.radf_kp_union_obj
 
   - title: Dating procedures
     desc: >

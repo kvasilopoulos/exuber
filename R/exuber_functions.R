@@ -9,9 +9,9 @@
 # `family` is a comma-separated string, not a list-column, so a function
 # belonging to more than one family (monitor() is both "adf" and
 # "monitor") is one row, filtered with grepl() rather than needing a second
-# join table for what are, so far, two multi-family cases (radf_sbz_union()
-# is the other: radf_-prefixed and built on the recursive DF grid, but a
-# bundled statistic-plus-critical-value test).
+# join table for what are, so far, three multi-family cases (radf_sbz_union()
+# and radf_kp_union() are the others: radf_-prefixed and built on the
+# recursive DF grid, but bundled statistic-plus-critical-value tests).
 exuber_registry <- function() {
   tibble::tribble(
     ~name              , ~family       , ~description                                                                                                                                                           ,
@@ -28,7 +28,9 @@ exuber_registry <- function() {
     "radf_sign_dm_cv"  , "adf"         , "Critical values for radf_sign_dm()."                                                                                                                                  ,
     "radf_common"      , "adf"         , "Common-bubble detection via PCA + radf() on the leading factor."                                                                                                      ,
     "radf_common_cv"   , "adf"         , "Panel-width-specific critical values for radf_common()."                                                                                                              ,
-    "radf_kp"          , "adf"         , "Kernel-purge heteroskedasticity-robust test; purges volatility, then plain radf()."                                                                                   ,
+    "radf_kp"          , "adf"         , "Kernel-purge heteroskedasticity-robust test; purges volatility, then radf() with or without intercept."                                                               ,
+    "radf_kp_cv"       , "adf"         , "Critical values for radf_kp(); radf_mc_cv() with an intercept, the no-intercept null without."                                                                        ,
+    "radf_kp_union"    , "adf,test"    , "Union of the kernel-purge tests with and without intercept (UPSY); bundles statistics and their purged Monte Carlo critical values."                                  ,
     "radf_recovery"    , "adf"         , "Reverse-regression crisis-origination/recovery dating."                                                                                                               ,
     "radf_recovery_cv" , "adf"         , "Critical values for radf_recovery() (its own null, not radf_mc_cv()'s)."                                                                                              ,
     "monitor"          , "adf,monitor" , "Real-time monitoring (Family A); reuses radf()'s badf/bsadf directly."                                                                                                ,
