@@ -13,9 +13,9 @@
 # (monitor(..., boundary = "fluc")) -- both now implemented.
 #
 # `boundary = "finite"` adds HB's own finite-sample CUSUM boundary
-# constant (their Table 8, "without drift estimation" -- matching this
-# file's own raw-first-difference construction, no mean removal), used
-# in place of the fixed asymptotic `b_alpha = 4.6`. Same shape and same
+# constant (their Table 8, part i "without drift estimation" for the raw
+# first differences, part ii "with drift estimation" for `drift = TRUE`),
+# used in place of the fixed asymptotic `b_alpha = 4.6`. Same shape and same
 # lookup-and-snap pattern as monitor.R's hb_fluc_q()/hb_fluc_table
 # for FLUC's own Table 7 -- a published constant, no new simulation.
 # Applied to both `type = "standard"` and `type = "kernel"` (CUSUMV):
@@ -24,14 +24,14 @@
 # statistics, so extending that same finite-sample table to CUSUMV is a
 # direct, not a new, claim.
 
-# Homm & Breitung (2012) Table 8(i): CUSUM boundary constant b_{k,alpha},
-# without drift estimation, transcribed from a rendered PDF page. Same
-# (n, alpha, k) grid as FLUC's Table 7.
+# Homm & Breitung (2012) Table 8: CUSUM boundary constant b_{k,alpha},
+# part i without drift estimation and part ii with it, transcribed from a
+# rendered PDF page. Same (n, alpha, k) grid as FLUC's Table 7.
 hb_cusum_finite_table <- local({
   k_grid <- c(2, 3, 4, 5, 6, 8, 10)
   n_grid <- c(100, 50, 20)
   alpha_grid <- c(0.10, 0.05, 0.01)
-  q <- rbind(
+  q_i <- rbind(
     c(0.92, 1.39, 1.62, 1.80, 1.92, 2.08, 2.19), # n=100, alpha=0.10
     c(1.51, 2.14, 2.47, 2.73, 2.88, 3.20, 3.36), # n=100, alpha=0.05
     c(2.86, 3.92, 4.57, 4.94, 5.30, 5.72, 6.02), # n=100, alpha=0.01
@@ -42,13 +42,29 @@ hb_cusum_finite_table <- local({
     c(1.27, 1.96, 2.35, 2.53, 2.72, 3.00, 3.13), # n=20,  alpha=0.05
     c(2.61, 3.91, 4.49, 4.97, 5.16, 5.52, 5.74) # n=20,  alpha=0.01
   )
-  tbl <- data.frame(n = rep(n_grid, each = 3), alpha = rep(alpha_grid, times = 3), q)
-  colnames(tbl) <- c("n", "alpha", paste0("k", k_grid))
+  q_ii <- rbind(
+    c(0.92, 1.38, 1.59, 1.78, 1.90, 2.06, 2.16), # n=100, alpha=0.10
+    c(1.45, 2.11, 2.43, 2.66, 2.80, 3.06, 3.18), # n=100, alpha=0.05
+    c(2.76, 3.78, 4.49, 4.84, 5.12, 5.68, 5.96), # n=100, alpha=0.01
+    c(0.91, 1.32, 1.56, 1.69, 1.80, 1.96, 2.08), # n=50,  alpha=0.10
+    c(1.43, 2.03, 2.37, 2.57, 2.75, 2.99, 3.14), # n=50,  alpha=0.05
+    c(2.71, 3.90, 4.39, 4.74, 4.97, 5.43, 5.62), # n=50,  alpha=0.01
+    c(0.83, 1.20, 1.43, 1.60, 1.72, 1.86, 2.00), # n=20,  alpha=0.10
+    c(1.34, 1.90, 2.24, 2.47, 2.67, 2.88, 3.02), # n=20,  alpha=0.05
+    c(2.65, 3.76, 4.42, 4.77, 5.01, 5.53, 5.65) # n=20,  alpha=0.01
+  )
+  tbl <- data.frame(
+    drift = rep(c(FALSE, TRUE), each = 9),
+    n = rep(n_grid, each = 3),
+    alpha = rep(alpha_grid, times = 3),
+    rbind(q_i, q_ii)
+  )
+  colnames(tbl) <- c("drift", "n", "alpha", paste0("k", k_grid))
   tbl
 })
 
 # Same lookup-and-snap convention as monitor.R's hb_fluc_q().
-hb_cusum_finite_q <- function(sig_lvl, n_train, k) {
+hb_cusum_finite_q <- function(sig_lvl, n_train, k, drift = FALSE) {
   choices <- c(90, 95, 99)
   match_idx <- which(abs(sig_lvl - choices) < 1e-8)
   beta <- c(0.10, 0.05, 0.01)[match_idx] # the tables index by test size
@@ -64,7 +80,9 @@ hb_cusum_finite_q <- function(sig_lvl, n_train, k) {
   n_snap <- n_grid[which.min(abs(n_train - n_grid))]
   k_snap <- k_grid[which.min(abs(k - k_grid))]
   row <- hb_cusum_finite_table[
-    hb_cusum_finite_table$n == n_snap & abs(hb_cusum_finite_table$alpha - beta) < 1e-8,
+    hb_cusum_finite_table$drift == drift &
+      hb_cusum_finite_table$n == n_snap &
+      abs(hb_cusum_finite_table$alpha - beta) < 1e-8,
   ]
   row[[paste0("k", k_snap)]]
 }
@@ -78,14 +96,31 @@ hb_cusum_finite_q <- function(sig_lvl, n_train, k) {
 # data is used at each t, unlike monitor()'s training-only wild
 # bootstrap which has to guard against a fixed critical value leaking
 # future information.
-cusum_stat_path <- function(y, T_star, b_alpha) {
+#
+# drift = TRUE is HB's version for a random walk with drift (p. 212 and
+# Section 4.4): each difference is replaced by its recursive residual
+# w_i = sqrt((i - 1) / i) * (dy_i - mean(dy_1, ..., dy_{i-1})), and
+# sigma_hat_t^2 becomes the sample variance of the differences around their
+# mean up to t. Here i counts differences, so dy_i = y_{i+1} - y_i.
+cusum_stat_path <- function(y, T_star, b_alpha, drift = FALSE) {
   n <- length(y)
   dy <- diff(y)
+  cs_dy <- cumsum(dy)
   cs_dy2 <- cumsum(dy^2)
 
   t_idx <- (T_star + 1L):n
-  sigma2_t <- cs_dy2[t_idx - 1L] / (t_idx - 1L)
-  S_t <- (y[t_idx] - y[T_star]) / sqrt(sigma2_t)
+  m <- t_idx - 1L # differences up to y_t
+  if (drift) {
+    i <- seq_along(dy)
+    w <- c(0, sqrt((i[-1] - 1) / i[-1]) * (dy[-1] - cs_dy[-length(dy)] / (i[-1] - 1)))
+    cs_w <- cumsum(w)
+    sigma2_t <- (cs_dy2[m] - cs_dy[m]^2 / m) / (m - 1)
+    num <- cs_w[m] - cs_w[T_star - 1L]
+  } else {
+    sigma2_t <- cs_dy2[m] / m
+    num <- y[t_idx] - y[T_star]
+  }
+  S_t <- num / sqrt(sigma2_t)
   c_t <- sqrt(b_alpha + log(t_idx / T_star))
   boundary_t <- c_t * sqrt(t_idx)
 
@@ -179,10 +214,10 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #'  training window of one fifth of the sample. Use \code{boundary = "finite"} and
 #'  \code{r_star = 0.2} for these. The default is the asymptotic constant because it
 #'  holds for every training length and horizon.
-#'  \item The function assumes no drift under the null hypothesis. For a series with
-#'  a drift Homm & Breitung cumulate recursive residuals and use other constants
-#'  (Table 8, part ii). This version is not available, and an upward trend can raise
-#'  a false alarm.
+#'  \item By default the function assumes a random walk without drift under the null
+#'  hypothesis, and an upward trend can then raise a false alarm. For a series with
+#'  a drift Homm & Breitung cumulate recursive residuals and use the constants of
+#'  part ii of Table 8. Use \code{drift = TRUE} for this version.
 #'  \item Astill et al. (2023) choose the bandwidth of the kernel at each date by
 #'  cross-validation over the last 20 observations, and they leave the current
 #'  observation out of the variance. Here the bandwidth is fixed (\code{h = 20}) and
@@ -218,6 +253,14 @@ cusum_stat_path_kernel <- function(y, T_star, b_alpha, N, kernel) {
 #' @param kernel Kernel for the spot-variance estimator when \code{type = "kernel"},
 #' \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when
 #' \code{type = "standard"}.
+#' @param drift Whether the null hypothesis allows a drift, that is a random walk
+#' whose expected change is not zero (default \code{FALSE}). With \code{TRUE} the
+#' statistic cumulates the recursive residuals of the first differences, each
+#' difference minus the mean of all earlier ones and scaled to unit variance, and
+#' divides by the standard deviation of the differences around their mean (Homm &
+#' Breitung 2012, p. 212 and Section 4.4). \code{boundary = "finite"} then reads part
+#' ii of their Table 8. The asymptotic constant is the same in both cases. Only
+#' \code{type = "standard"} has this option.
 #'
 #' @return An object of class \code{monitor_cusum_obj}: a list with the statistic
 #' path in the monitoring region (\code{S}) and \code{boundary}, the length of the
@@ -274,7 +317,8 @@ monitor_cusum <- function(
   sig_lvl = 95,
   type = c("standard", "kernel"),
   h = 20,
-  kernel = c("gaussian", "uniform")
+  kernel = c("gaussian", "uniform"),
+  drift = FALSE
 ) {
   type <- match.arg(type)
   kernel <- match.arg(kernel)
@@ -282,6 +326,10 @@ monitor_cusum <- function(
   x <- parse_data(data)
   n <- nrow(x)
 
+  stopifnot(isTRUE(drift) || isFALSE(drift))
+  if (drift && type == "kernel") {
+    stop_glue("'drift = TRUE' is only available for type = 'standard'.")
+  }
   T_star <- training_window(r_star, n)
   if (type == "kernel" && T_star <= h) {
     stop_glue(
@@ -291,7 +339,7 @@ monitor_cusum <- function(
     )
   }
   if (boundary == "finite") {
-    b_alpha <- hb_cusum_finite_q(sig_lvl, T_star, n / T_star)
+    b_alpha <- hb_cusum_finite_q(sig_lvl, T_star, n / T_star, drift)
   }
 
   snames <- colnames(x)
@@ -305,7 +353,7 @@ monitor_cusum <- function(
     path <- if (type == "kernel") {
       cusum_stat_path_kernel(x[, j], T_star, b_alpha, h, kernel)
     } else {
-      cusum_stat_path(x[, j], T_star, b_alpha)
+      cusum_stat_path(x[, j], T_star, b_alpha, drift)
     }
     S_path[, j] <- path$S
     boundary_path[, j] <- path$boundary
@@ -332,7 +380,8 @@ monitor_cusum <- function(
       index = idx,
       series_names = snames,
       n = n,
-      b_alpha = b_alpha
+      b_alpha = b_alpha,
+      drift = drift
     ) %>%
     add_class("monitor_cusum_obj")
 }
@@ -362,7 +411,8 @@ print.monitor_cusum_obj <- function(x, digits = max(3L, getOption("digits") - 3L
   cat_line()
   cat_rule(
     left = glue(
-      "monitor_cusum (T* = {x$T_star} / {attr(x, 'n')}, b_alpha = {attr(x, 'b_alpha')})"
+      "monitor_cusum (T* = {x$T_star} / {attr(x, 'n')}, b_alpha = {attr(x, 'b_alpha')}",
+      "{if (isTRUE(attr(x, 'drift'))) ', drift' else ''})"
     )
   )
   cat_line()

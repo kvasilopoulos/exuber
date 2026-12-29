@@ -12,7 +12,8 @@ monitor_cusum(
   sig_lvl = 95,
   type = c("standard", "kernel"),
   h = 20,
-  kernel = c("gaussian", "uniform")
+  kernel = c("gaussian", "uniform"),
+  drift = FALSE
 )
 }
 \arguments{
@@ -59,6 +60,15 @@ when \code{type = "standard"}.}
 \item{kernel}{Kernel for the spot-variance estimator when \code{type = "kernel"},
 \code{"gaussian"} (default) or \code{"uniform"}. It is ignored when
 \code{type = "standard"}.}
+
+\item{drift}{Whether the null hypothesis allows a drift, that is a random walk
+whose expected change is not zero (default \code{FALSE}). With \code{TRUE} the
+statistic cumulates the recursive residuals of the first differences, each
+difference minus the mean of all earlier ones and scaled to unit variance, and
+divides by the standard deviation of the differences around their mean (Homm &
+Breitung 2012, p. 212 and Section 4.4). \code{boundary = "finite"} then reads part
+ii of their Table 8. The asymptotic constant is the same in both cases. Only
+\code{type = "standard"} has this option.}
 }
 \value{
 An object of class \code{monitor_cusum_obj}: a list with the statistic
@@ -112,10 +122,10 @@ their simulations use the finite-sample constants of their Table 8 and a
 training window of one fifth of the sample. Use \code{boundary = "finite"} and
 \code{r_star = 0.2} for these. The default is the asymptotic constant because it
 holds for every training length and horizon.
-\item The function assumes no drift under the null hypothesis. For a series with
-a drift Homm & Breitung cumulate recursive residuals and use other constants
-(Table 8, part ii). This version is not available, and an upward trend can raise
-a false alarm.
+\item By default the function assumes a random walk without drift under the null
+hypothesis, and an upward trend can then raise a false alarm. For a series with
+a drift Homm & Breitung cumulate recursive residuals and use the constants of
+part ii of Table 8. Use \code{drift = TRUE} for this version.
 \item Astill et al. (2023) choose the bandwidth of the kernel at each date by
 cross-validation over the last 20 observations, and they leave the current
 observation out of the variance. Here the bandwidth is fixed (\code{h = 20}) and

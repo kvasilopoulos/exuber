@@ -181,6 +181,48 @@ test_that("hb_cusum_finite_q looks up Homm & Breitung (2012) Table 8(i)
   expect_error(exuber:::hb_cusum_finite_q(93, 100, 2))
 })
 
+test_that("hb_cusum_finite_q looks up Table 8(ii) with drift = TRUE", {
+  expect_equal(exuber:::hb_cusum_finite_q(95, 100, 2, drift = TRUE), 1.45)
+  expect_equal(exuber:::hb_cusum_finite_q(99, 50, 10, drift = TRUE), 5.62)
+  expect_equal(exuber:::hb_cusum_finite_q(90, 20, 5, drift = TRUE), 1.60)
+})
+
+test_that("cusum_stat_path(drift = TRUE) matches a brute-force loop over the
+  recursive residuals of Homm & Breitung (p. 212, Section 4.4)", {
+  set.seed(2)
+  n <- 80
+  T_star <- 30
+  y <- cumsum(0.3 + rnorm(n))
+  res <- exuber:::cusum_stat_path(y, T_star, 4.6, drift = TRUE)
+
+  dy <- diff(y)
+  w <- numeric(length(dy))
+  for (i in 2:length(dy)) {
+    w[i] <- sqrt((i - 1) / i) * (dy[i] - mean(dy[1:(i - 1)]))
+  }
+  S_brute <- numeric(n - T_star)
+  for (k in seq_len(n - T_star)) {
+    t <- T_star + k
+    S_brute[k] <- sum(w[T_star:(t - 1)]) / sd(dy[1:(t - 1)])
+  }
+  expect_equal(res$S, S_brute, tolerance = 1e-10)
+})
+
+test_that("monitor_cusum(drift = TRUE) does not depend on the drift", {
+  set.seed(3)
+  y <- cumsum(rnorm(120))
+  trend <- 0.5 * seq_along(y)
+  a <- monitor_cusum(y, drift = TRUE)
+  b <- monitor_cusum(y + trend, drift = TRUE)
+  expect_equal(a$S, b$S, tolerance = 1e-10)
+  expect_output(print(b), "drift")
+  expect_error(monitor_cusum(y, type = "kernel", drift = TRUE), "type = 'standard'")
+  expect_equal(
+    attr(monitor_cusum(y, r_star = 0.2, boundary = "finite", drift = TRUE), "b_alpha"),
+    2.47 # n = 24 snaps to 20, k = 5
+  )
+})
+
 test_that("monitor_cusum runs end to end with boundary = 'finite', using a
   different (smaller, table-derived) b_alpha than the asymptotic default", {
   set.seed(1)
