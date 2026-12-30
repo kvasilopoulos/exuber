@@ -938,7 +938,8 @@ sim_evans <- function(
 #' @param r A positive value indicating the discount factor.
 #' @param log Logical. If true dividends follow a lognormal distribution.
 #' @param output A character string giving the fundamental price("pf") or
-#' dividend series("d"). Default is `pf`.
+#' dividend series("d"). Default is `pf`. Both are in levels, also when
+#' `log = TRUE`.
 #'
 #' @return A numeric vector of length n.
 #' @export
@@ -960,11 +961,12 @@ sim_evans <- function(
 #' \deqn{\ln(d_t) = \mu + \ln(d_{t-1}) + \epsilon_t}{ln(d[t]) = \mu + ln(d[t-1]) + \epsilon[t],}
 #'
 #' where \eqn{\epsilon \sim \mathcal{N}(0, \sigma^2)}{\epsilon - N(0, \sigma^2)}. Default parameters are
-#' \eqn{\mu = 0.013}, \eqn{\sigma^2 = 0.16}. The fundamental price in this case is:
+#' \eqn{\mu = 0.013}, \eqn{\sigma^2 = 0.016} and \eqn{d_0 = 1.3}{d[0] = 1.3}. The fundamental price in this case is:
 #'
 #' \deqn{F_t = \frac{1+g}{r-g}d_t}{F[t] = (1 + g)/(r -g) * d[t],}
 #'
-#' where \eqn{1+g=\exp(\mu+\sigma^2/2)}{1 + g = exp(\mu + \sigma^2/2)}.
+#' where \eqn{1+g=\exp(\mu+\sigma^2/2)}{1 + g = exp(\mu + \sigma^2/2)}. The price is finite only
+#' when \eqn{r > g}, and the function stops with an error otherwise.
 #' All default parameter values are those suggested by West (1988).
 #'
 #' @references West, K. D. (1988). Dividend innovations and stock price volatility.
@@ -985,7 +987,7 @@ sim_div <- function(n, mu, sigma, r = 0.05, log = FALSE, output = c("pf", "d"), 
     if (log) mu <- 0.013 else mu <- 0.0373
   }
   if (missing(sigma)) {
-    if (log) sigma <- sqrt(0.16) else sigma <- sqrt(0.1574)
+    if (log) sigma <- sqrt(0.016) else sigma <- sqrt(0.1574)
   }
 
   assert_positive_int(n)
@@ -993,18 +995,25 @@ sim_div <- function(n, mu, sigma, r = 0.05, log = FALSE, output = c("pf", "d"), 
   stopifnot(r >= 0)
   stopifnot(is.logical(log))
   return <- match.arg(output)
+  g <- exp(mu + sigma^2 / 2) - 1
+  if (log && return == "pf" && r <= g) {
+    stop_glue("Argument 'r' should be greater than the growth rate of dividends, {signif(g, 3)}")
+  }
 
   set_rng(seed)
-  d <- stats::filter(
-    mu + c(initval, rnorm(n - 1, 0, sigma)),
-    c(1),
-    init = 1.3,
-    method = "recursive"
-  ) %>%
-    as.numeric() # filter coerces to time-series
+  if (log) {
+    d <- initval * exp(cumsum(mu + c(0, rnorm(n - 1, 0, sigma))))
+  } else {
+    d <- stats::filter(
+      mu + c(initval, rnorm(n - 1, 0, sigma)),
+      c(1),
+      init = initval,
+      method = "recursive"
+    ) %>%
+      as.numeric() # filter coerces to time-series
+  }
 
   if (log) {
-    g <- exp(mu + sigma^2 / 2) - 1
     pf <- (1 + g) * d / (r - g)
   } else {
     pf <- mu * (1 + r) * r^(-2) + d / r

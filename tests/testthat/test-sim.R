@@ -11,6 +11,16 @@ test_that("sim_evans", {
 test_that("sim_div", {
   expect_error(sim_div(100, log = TRUE), regexp = NA)
   expect_error(sim_div(100, output = "d"), regexp = NA)
+
+  # West (1988, p. 53): the log dividend has drift 0.013 and variance 0.016
+  d <- as.numeric(sim_div(5000, log = TRUE, output = "d", seed = 1))
+  pf <- as.numeric(sim_div(5000, log = TRUE, seed = 1))
+  g <- exp(0.013 + 0.016 / 2) - 1
+  expect_equal(d[1], 1.3 * exp(0.013))
+  expect_equal(var(diff(log(d))), 0.016, tolerance = 0.05)
+  expect_true(all(pf > 0))
+  expect_equal(pf, (1 + g) / (0.05 - g) * d)
+  expect_error(sim_div(100, log = TRUE, r = 0.02), "growth rate")
 })
 
 test_that("sim_psy1", {

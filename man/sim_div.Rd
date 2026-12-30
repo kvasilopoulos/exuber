@@ -26,7 +26,8 @@ sim_div(
 \item{log}{Logical. If true dividends follow a lognormal distribution.}
 
 \item{output}{A character string giving the fundamental price("pf") or
-dividend series("d"). Default is \code{pf}.}
+dividend series("d"). Default is \code{pf}. Both are in levels, also when
+\code{log = TRUE}.}
 
 \item{seed}{An object specifying if and how the random number generator (rng)
 should be initialized. It is either NULL or an integer, which is passed to
@@ -58,11 +59,12 @@ If log is set to TRUE then dividends follow a lognormal distribution or log(divi
 \deqn{\ln(d_t) = \mu + \ln(d_{t-1}) + \epsilon_t}{ln(d[t]) = \mu + ln(d[t-1]) + \epsilon[t],}
 
 where \eqn{\epsilon \sim \mathcal{N}(0, \sigma^2)}{\epsilon - N(0, \sigma^2)}. Default parameters are
-\eqn{\mu = 0.013}, \eqn{\sigma^2 = 0.16}. The fundamental price in this case is:
+\eqn{\mu = 0.013}, \eqn{\sigma^2 = 0.016} and \eqn{d_0 = 1.3}{d[0] = 1.3}. The fundamental price in this case is:
 
 \deqn{F_t = \frac{1+g}{r-g}d_t}{F[t] = (1 + g)/(r -g) * d[t],}
 
-where \eqn{1+g=\exp(\mu+\sigma^2/2)}{1 + g = exp(\mu + \sigma^2/2)}.
+where \eqn{1+g=\exp(\mu+\sigma^2/2)}{1 + g = exp(\mu + \sigma^2/2)}. The price is finite only
+when \eqn{r > g}, and the function stops with an error otherwise.
 All default parameter values are those suggested by West (1988).
 }
 \examples{
