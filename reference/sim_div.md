@@ -43,7 +43,8 @@ sim_div(
 - output:
 
   A character string giving the fundamental price("pf") or dividend
-  series("d"). Default is `pf`.
+  series("d"). Default is `pf`. Both are in levels, also when
+  `log = TRUE`.
 
 - seed:
 
@@ -78,13 +79,14 @@ log(dividends) follow:
 \$\$\ln(d_t) = \mu + \ln(d\_{t-1}) + \epsilon_t\$\$
 
 where \\\epsilon \sim \mathcal{N}(0, \sigma^2)\\. Default parameters are
-\\\mu = 0.013\\, \\\sigma^2 = 0.16\\. The fundamental price in this case
-is:
+\\\mu = 0.013\\, \\\sigma^2 = 0.016\\ and \\d_0 = 1.3\\. The fundamental
+price in this case is:
 
 \$\$F_t = \frac{1+g}{r-g}d_t\$\$
 
-where \\1+g=\exp(\mu+\sigma^2/2)\\. All default parameter values are
-those suggested by West (1988).
+where \\1+g=\exp(\mu+\sigma^2/2)\\. The price is finite only when \\r \>
+g\\, and the function stops with an error otherwise. All default
+parameter values are those suggested by West (1988).
 
 ## References
 

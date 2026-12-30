@@ -2,6 +2,21 @@
 
 ## exuber (development version)
 
+- `sim_div(log = TRUE)` now returns the exponential of the simulated log
+  dividends, and the price computed from it. It used the log dividends
+  as if they were dividends. The default variance of the shocks is now
+  0.016, the value in West (1988, p. 53), where it was 0.16 by mistake.
+  With 0.16 dividends grow faster than the default `r = 0.05`, so every
+  price was negative. The first dividend is now 1.3 times one period of
+  drift. The function stops with an error when `r` is not above the
+  growth rate, because the price is then infinite. Results with
+  `log = FALSE` do not change.
+- [`radf()`](https://kvasilopoulos.github.io/exuber/reference/radf.md)
+  no longer loses precision when the level of the series is large
+  against its changes, such as a price index in the millions. Adding 1e7
+  to a random walk of 200 observations used to move the statistics by up
+  to about 0.01 with zero to two lags, and now moves them by less than
+  1e-7. For other series only the last digits change.
 - With `options(exuber.global_seed)` set, a function that calls other
   simulations now sets the seed once, when it starts. Each nested call
   used to reset the generator to the global seed, so the calls drew the
@@ -1222,6 +1237,25 @@ CRAN release: 2025-08-31
 
 - Fixed targets not in the package itself nor in the base packages to
   use package anchors, i.e., use
+
+## exuber 1.0.2
+
+CRAN release: 2023-03-22
+
+- [`radf_wb_cv2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  and
+  [`radf_wb_distr2()`](https://kvasilopoulos.github.io/exuber/reference/exuber-deprecated.md)
+  with `type = "aic"` or `type = "bic"` took the value of the
+  information criterion as the lag length, and stopped with the error
+  “wrong embedding dimension”. They now use the lag that minimises the
+  criterion ([\#25](https://github.com/kvasilopoulos/exuber/issues/25)).
+  When `adflag` is 0 there is no lag to choose from, so the functions
+  use no lags and print a message that asks for a larger value.
+- [`tidy_join()`](https://kvasilopoulos.github.io/exuber/reference/tidy_join.md)
+  and
+  [`augment_join()`](https://kvasilopoulos.github.io/exuber/reference/augment_join.md)
+  declare their many-to-many joins with the `relationship` argument that
+  dplyr 1.1.1 introduced.
 
 ## exuber 1.0.1
 
