@@ -401,9 +401,13 @@ void windows_any_lag(const arma::mat& yxmat, const double* y, int start, int tot
 template <class Out>
 void all_windows(const arma::mat& yxmat, int start, int lag, Out& out) {
   const int total = static_cast<int>(yxmat.n_rows) - start + 1;
+  // Every regression has an intercept, so measuring the level from the first
+  // observation leaves the t-statistics unchanged. Without it the sums of
+  // squares lose the digits that the level takes up.
   if (lag == 0) {
     const arma::vec d = yxmat.col(0) - yxmat.col(1);  // regress dy on (1, y_{t-1}): t on gamma = beta - 1
-    windows_lag0(yxmat.colptr(1), d.memptr(), start, total, out);
+    const arma::vec x = yxmat.col(1) - yxmat(0, 1);
+    windows_lag0(x.memptr(), d.memptr(), start, total, out);
     return;
   }
   // Regress dy on (1, y_{t-1}, dy lags). The t-statistic is the same as
@@ -411,12 +415,14 @@ void all_windows(const arma::mat& yxmat, int start, int lag, Out& out) {
   // is no longer a difference of two nearly equal O(y^2) sums when y has
   // large levels.
   const arma::vec y = yxmat.col(0) - yxmat.col(2);
+  arma::mat z = yxmat;
+  z.col(2) -= yxmat(0, 2);
   switch (yxmat.n_cols - 1) {  // regressors (the first column is y): lags 1 to 4
-    case 3: windows_lag<3>(yxmat, y.memptr(), start, total, out); break;
-    case 4: windows_lag<4>(yxmat, y.memptr(), start, total, out); break;
-    case 5: windows_lag<5>(yxmat, y.memptr(), start, total, out); break;
-    case 6: windows_lag<6>(yxmat, y.memptr(), start, total, out); break;
-    default: windows_any_lag(yxmat, y.memptr(), start, total, out);
+    case 3: windows_lag<3>(z, y.memptr(), start, total, out); break;
+    case 4: windows_lag<4>(z, y.memptr(), start, total, out); break;
+    case 5: windows_lag<5>(z, y.memptr(), start, total, out); break;
+    case 6: windows_lag<6>(z, y.memptr(), start, total, out); break;
+    default: windows_any_lag(z, y.memptr(), start, total, out);
   }
 }
 

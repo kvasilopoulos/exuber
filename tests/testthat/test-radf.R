@@ -82,6 +82,18 @@ adf_t_lm <- function(y, r1, r2, lag) {
   unname(fit$coefficients[2] / se)
 }
 
+test_that("radf() does not depend on the level of the series", {
+  set.seed(42)
+  y <- cumsum(rnorm(100))
+  for (lag in 0:2) {
+    a <- radf(y, minw = 19, lag = lag)
+    b <- radf(y + 1e7, minw = 19, lag = lag)
+    for (stat in c("adf", "badf", "sadf", "bsadf", "gsadf")) {
+      expect_lt(max(abs(a[[stat]] - b[[stat]])), 1e-7)
+    }
+  }
+})
+
 test_that("radf() statistics match a brute-force lm() recursion (lag 0 and 1)", {
   set.seed(42)
   y <- cumsum(rnorm(60))
